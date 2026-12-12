@@ -160,27 +160,44 @@ PROGRESS обновлять при значимых checkpoints, а не авт�
 исполнителя не lock. Если ID был выдан и запись исчезла, номер остаётся
 занятым; способ учёта резервов/удалённых legacy ID уточнить перед CLI.
 
-Минимальные metadata: ID, title, milestone (если применимо), design,
+### Согласование №1 — формат метаданных (D11, D14, D18, D20, D26)
+
+**Статус: принято владельцем 2026-12-12.** Стандартный формат метаданных TODO —
+JSON-блок внутри Markdown-файла задачи. Метаданные и текст задачи остаются в
+одном самодостаточном документе; отдельное хранилище метаданных не требуется.
+JSON читается стандартным модулем `json` Python, без внешнего YAML-парсера
+или самодельного парсера YAML. Рассмотрены YAML front matter и плоские Markdown-поля;
+JSON выбран за стандартный парсер, поддержку массивов и вложенных структур,
+однозначность структурированных данных и отсутствие внешних зависимостей.
+Компромисс — более многословный и строгий синтаксис.
+
+Связанные будущие контракты: TODO policy/template, `tools/tasks.py` и его тесты,
+генерируемый TODO_INVENTORY. Точная схема полей, обязательность, правила
+извлечения блока, семантика статусов и переходов ещё подлежат согласованию.
+Формат утверждён, реализация и проверки пока не выполнены.
+
+Предлагаемые metadata: ID, title, milestone (если применимо), design,
 execution, verification, priority (по политике проекта), hard dependencies,
 явный blocker/deferral при наличии, updated. Пример только концептуальный:
 
-```yaml
-id: TODO_002
-title: ResourceBudget
-milestone: CACHE_SCHEDULER
-design: ACCEPTED
-execution: IMPLEMENTED
-verification: FAIL
-priority: P1
-depends_on:
-  - TODO_001
-updated: 2026-12-12
+```json
+{
+  "id": "TODO_002",
+  "title": "ResourceBudget",
+  "milestone": "CACHE_SCHEDULER",
+  "design": "ACCEPTED",
+  "execution": "IMPLEMENTED",
+  "verification": "FAIL",
+  "priority": "P1",
+  "depends_on": ["TODO_001"],
+  "updated": "2026-12-12"
+}
 ```
 
-Не утверждает номер задачи IQScope. Реальный формат metadata выбрать до
-реализации: ограниченный явно описанный формат (например, JSON в Markdown или
-плоские поля) без внешнего YAML parser; не изобретать неполный YAML-парсер.
-Не хранить вычисляемый scheduling вручную как второй источник истины.
+Не утверждает номер задачи IQScope. Не хранить вычисляемый scheduling вручную
+как второй источник истины.
+
+Следующее согласование №2: схема метаданных — обязательные и опциональные поля.
 
 Структура тела: purpose/problem, current/target behavior, scope/non-goals,
 constraints/invariants, ссылки requirements/ADR/spec/contracts, reuse review,
@@ -280,8 +297,9 @@ inventory, active work references. `index` детерминированно ге
 
 1. Открыть README, этот документ, D1–D10 (starter documentation/workflow),
    MIGRATION, VALIDATION, REFERENCES и текущие starter/tools/templates/tests.
-2. Согласовать оставшиеся детали metadata, независимых статусов, dependency
-   semantics, ручной next-order, ID allocation/reservations и acceptance.
+2. Формат metadata (JSON-блок в Markdown) принят 2026-12-12. Согласовать схему
+   полей, независимые статусы, dependency semantics, ручной next-order,
+   ID allocation/reservations и acceptance.
 3. Реализовать D11–D27 в переносимом starter: TODO policy, template, inventory,
    ADR/requirements links, DoD, task details/evidence, обновить AGENTS, ROADMAP,
    PROGRESS, документационные индексы и workflow; убрать дублирующие планы/логи
