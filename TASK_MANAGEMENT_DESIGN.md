@@ -731,7 +731,9 @@ scoped verdict и незакрытые hardware gates. Проверены пол
 листинг каталога; это не аудит всех отчётов, исходников или hardware evidence.
 
 Включение самостоятельной подсистемы Review & Audit Management принято.
-Ниже — проект её деталей для отдельного согласования. Общий reviewer contract и policy
+Дальнейшие согласования ведутся в [REVIEW_MANAGEMENT_DESIGN.md](REVIEW_MANAGEMENT_DESIGN.md):
+R1 / D28 принят 2026-12-13. Ниже сохранён исторический проект деталей;
+актуальные решения Review Management определяются отдельным документом. Общий reviewer contract и policy
 разместить в docs/development/; reviews/REVIEW_NNN_*.md, reviews/evidence/
 и опциональный archive; REVIEW_INVENTORY.md — компактный производный индекс,
 не второй источник verdict или статусов fixes. REVIEW-ID независим от TODO-ID,
