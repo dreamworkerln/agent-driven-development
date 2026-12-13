@@ -813,6 +813,13 @@ prompt, интерфейс CLI/checker и практическую провер�
 
 ## CLI и автоматические проверки
 
+**Уточнение 2026-12-13 (R10.1):** каноническое имя инструмента документации
+в целевом starter — `tools/docs.py`, команда `python3 tools/docs.py check`.
+Вместе с `tools/tasks.py` и `tools/reviews.py` это единая схема имён по
+предметной области. См. принятое [R10.1](REVIEW_MANAGEMENT_DESIGN.md).
+Упоминания `check_docs.py` ниже относятся к прежнему имени инструмента;
+переименование и обновление вызовов — на этапе реализации.
+
 ### Согласование №9 — CLI, целостность и безопасная запись (D12, D14, D16, D18, D21–D27)
 
 **Статус: принято владельцем 2026-12-13.** Концептуальные согласования TODO
@@ -921,9 +928,9 @@ check_docs.py, tasks.py, migration, validation, tests.
 
 1. Открыть README, этот документ, D1–D10 (starter documentation/workflow),
    MIGRATION, VALIDATION, REFERENCES и текущие starter/tools/templates/tests.
-2. Согласования TODO Management №1–9 (D11–D27) приняты 2026-12-12–13.
-   Концептуальное согласование завершено, реализация впереди. Следующий шаг:
-   отдельно согласовать Review & Audit Management (решения начиная с D28).
+2. Согласования TODO Management №1–9 (D11–D27) и Review Management R1–R10
+   (D28–D37, включая уточнение R10.1) завершены 2026-12-13. Следующий шаг:
+   интеграционный анализ D1–D37 перед реализацией обеих подсистем.
 3. После согласования обеих подсистем реализовать D11–D27 в переносимом starter: TODO policy, template, inventory,
    ADR/requirements links, DoD, task details/evidence, обновить AGENTS, ROADMAP,
    PROGRESS, документационные индексы и workflow; убрать дублирующие планы/логи
