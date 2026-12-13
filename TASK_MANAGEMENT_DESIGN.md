@@ -213,8 +213,7 @@ inventory 20–50, генерируемая — компактная строк�
 Обоснование: устраняем дублирование статусов, устаревшие next actions и рост
 inventory/PROGRESS за счёт накопления истории. Связанные будущие контракты:
 TODO policy/template, starter ROADMAP/PROGRESS/AGENTS, tasks.py index/check,
-migration, tests. Реализация не начата. Следующее согласование №7 —
-Acceptance Criteria, Definition of Done, Validation Gates и Evidence.
+migration, tests. Реализация не начата. Согласование №7 принято; см. раздел приёмки.
 
 ## TODO record и ID
 
@@ -514,6 +513,132 @@ check/ready/blocked/graph, inventory, tests. Реализация не нача�
 
 ## Приёмка, evidence и gates
 
+### Согласование №7 — AC, DoD, validation и evidence (D15, D16, D18, D19, D20, D24, D27)
+
+**Статус: принято владельцем 2026-12-13** на уровне принципов и семантики.
+Четыре составляющие приёмки: индивидуальные Acceptance Criteria, общий
+Definition of Done, конкретные Validation Gates и доказательная база Evidence.
+
+- AC описывают проверяемые свойства результата, а не шаги реализации.
+  Локальные ID AC-01, AC-02 и т. д.; полный идентификатор TODO-ID/AC-ID.
+  Согласовать до реализации, не ослаблять ради PASS.
+- Общий DoD определяется один раз в docs/development/WORKFLOW.md: применимые
+  AC, соответствие принятым контрактам, обязательные тесты/анализ/метрики,
+  синхронизация документации, evidence, проверки целостности, сохранение
+  результата и необходимые разрешения по политике проекта. Конкретные
+  инструменты и CI/hardware gates не универсально обязательны.
+- Gates — обязательные и дополнительные проверки. Результаты отдельных
+  gates: NOT_RUN, PARTIAL, PASS, FAIL, INCONCLUSIVE, NOT_APPLICABLE.
+  NOT_APPLICABLE требует обоснования применимости; для общей verification
+  задачи этого статуса нет. Нельзя объявить обязательный gate неприменимым
+  только ради успешной приёмки.
+- Evidence: идентификатор задачи/gate, дата, точная ревизия (при dirty —
+  identity patch/snapshot), окружение/профиль, build/artifact identity при
+  применимости, команда/метод, scope/AC, результат, ссылки на артефакты и
+  ограничения. Короткие записи допустимы в TODO; объёмные материалы —
+  отдельные evidence. Хранить отрицательные результаты и непроверенные gates.
+- Scope-aware evidence validity: релевантные изменения поведения,
+  зависимостей, тестов или конфигурации требуют анализа влияния и повторных
+  проверок затронутого scope. Несвязанные docs-only изменения могут не
+  требовать повторного прогона при обоснованном сохранении применимости.
+  Старый evidence сохраняет исходную ревизию и результат; неопределённая
+  применимость не подтверждает текущий PASS.
+- Агрегация verification по применимым обязательным gates, с учётом
+  подтверждённой актуальности evidence: достоверный FAIL имеет приоритет;
+  затем PASS, если все применимые обязательные gates PASS; NOT_RUN, если все
+  они NOT_RUN; INCONCLUSIVE при наличии недостоверного/недостаточного
+  результата; иначе PARTIAL. Пустое множество применимых обязательных
+  проверок — ошибка определения приёмки (не новый статус, не автоматический
+  PASS); некодовые задачи требуют хотя бы применимой проверки их AC.
+  Дополнительный FAIL не блокирует автоматически, но подтверждённое нарушение
+  обязательного AC/контракта игнорировать нельзя.
+- Checker проверяет формальную структуру, согласованность статусов и
+  наличие ссылок/идентификаторов, где это возможно. Достоверность evidence,
+  достаточность AC, обоснованность NOT_APPLICABLE, соответствие контрактам
+  и применимость результатов требуют инженерного review.
+- Запрещены имитация проверки, несанкционированное отключение тестов,
+  ослабление thresholds, suppressions и исключение сценариев ради PASS.
+  Коррекция объективно некорректной проверки допускается с обоснованием,
+  сохранением истории и требуемым согласованием.
+
+Обоснование: независимость инженерной приёмки от факта реализации, проверяемые
+результаты без обязательного повторения дорогих нерелевантных прогонов,
+переносимость между программными, аппаратными и исследовательскими задачами.
+Связанные будущие контракты: TODO policy/template, WORKFLOW DoD, validation
+evidence format, tasks.py check, migration/validation/tests.
+Реализация не начата. Точный машинно-читаемый формат gates, закрытие,
+переоткрытие, декомпозиция и архивирование — дальнейшее согласование №8.
+
+### Дополнительный открытый вопрос 2026-12-13 — независимые ревью и ИАР
+
+Владелец предложил включить существующий механизм Chatter: отдельные reports
+в reviews/ с evidence, независимый REVIEW-ID, reviewer operating contract,
+review management policy, инженерный аудит реализации (ИАР / implementation
+engineering audit) и команду «разбери ревью на TODO». Это дополнительное
+направление, не автоматически утверждённые новые нормы D11–D27.
+
+Изученные документы Chatter зафиксированы на ref
+470cde09b61bd2ac9428d0492bf3842434e8917a:
+- [REVIEWER.md](https://github.com/dreamworkerln/lora-sack-protocol/blob/470cde09b61bd2ac9428d0492bf3842434e8917a/chatter/REVIEWER.md)
+- [REVIEW_MANAGEMENT_POLICY.md](https://github.com/dreamworkerln/lora-sack-protocol/blob/470cde09b61bd2ac9428d0492bf3842434e8917a/chatter/REVIEW_MANAGEMENT_POLICY.md)
+- [REVIEW_INVENTORY.md](https://github.com/dreamworkerln/lora-sack-protocol/blob/470cde09b61bd2ac9428d0492bf3842434e8917a/chatter/REVIEW_INVENTORY.md)
+- [reviews/](https://github.com/dreamworkerln/lora-sack-protocol/tree/470cde09b61bd2ac9428d0492bf3842434e8917a/chatter/reviews)
+
+Наблюдение: реестр содержит REVIEW_001–013, включая независимые и self-review,
+snapshot/диапазонные ИАР, импорт и повторные проверки. Существуют отдельно
+reviews/evidence и ссылки на TODO. Есть пример различия между номером
+внешнего импортированного отчёта и локальным ID, а также dirty patch identity,
+scoped verdict и незакрытые hardware gates. Проверены политики, реестр и
+листинг каталога; это не аудит всех отчётов, исходников или hardware evidence.
+
+Предложение к согласованию (не принято): выделить Review & Audit Management
+как связанную, самостоятельную подсистему. Общий reviewer contract и policy
+разместить в docs/development/; reviews/REVIEW_NNN_*.md, reviews/evidence/
+и опциональный archive; REVIEW_INVENTORY.md — компактный производный индекс,
+не второй источник verdict или статусов fixes. REVIEW-ID независим от TODO-ID,
+каждый новый review pass получает новый ID; findings имеют локальные F001 и
+полную ссылку REVIEW-ID/Fxxx. Точная схема JSON metadata, поля, инструмент
+генерации и проверки, ID reservations и хранение triage — отдельное согласование.
+Не копировать специфичные для Chatter RF/GDI/CI правила как универсальные.
+
+ИАР — широкая независимая оценка реализации относительно задач и контрактов,
+регрессий, состояний, ошибок/частичных отказов/восстановления, concurrency,
+таймингов/границ/сохранности/совместимости, сложности, сопровождаемости,
+диагностики и качества тестов; targeted repro/differential/fault injection
+при необходимости и наличии разрешений. Green CI — свидетельство, не
+доказательство корректности. ИАР может быть полным snapshot review, ревью
+BASE..TARGET или определённой подсистемы. Это не security audit/pentest по
+умолчанию; не разрешает исправления исходников, коммиты/push, hardware
+runs или создание TODO без соответствующего задания. Review output сохраняется
+по правилам проекта, кроме явно chat-only/read-only режима.
+
+Отдельно фиксировать exact target (при dirty — patch/snapshot), base или
+N/A/UNKNOWN, scope, coverage/exclusions, авторство independent/self/imported,
+severity, location, failure scenario, impact, confidence, evidence и acceptance
+criteria findings. Предлагаемые отдельные оси из Chatter: review status
+IN_PROGRESS/COMPLETE/BLOCKED/CANCELLED; scoped verdict
+NOT_ISSUED/GREEN/RED/INCONCLUSIVE. COMPLETE + RED допустимо; GREEN в software
+scope не закрывает hardware/release gates. Исторический verdict не изменяется
+после fixes; повторный проход с новым ID проверяет прежние findings и ищет
+новые, допускает FIXED/STILL_PRESENT/RETRACTED/NOT_CHECKED со ссылками.
+
+«Разбери ревью на TODO» — отдельное действие triage: проверить finding,
+dedup с активными/архивными TODO, создать/дополнить профильные задачи,
+зафиксировать соответствия REVIEW-ID/Fxxx ↔ TODO-ID, отметить полный/частичный
+разбор и сохранить непринятые/оставшиеся findings; не считать triage fix,
+acceptance или новым review pass. Исходные evidence/выводы сохраняются,
+служебные ссылки и датированные уточнения допустимы. Не дублировать отчёт
+в TODO, не превращать каждый finding автоматически в отдельную задачу.
+TODO evidence и review evidence могут ссылаться друг на друга; один артефакт
+хранится один раз. Независимый review gate для задач — по политике и scope
+проекта, не обязательный для каждого локального изменения.
+
+Открыто: утвердить включение подсистемы; определить её собственные решения
+после D27, форму metadata/inventory/triage, границы policy и универсального
+reviewer prompt, интерфейс CLI/checker и практическую проверку. Не начинать
+реализацию или миграцию Chatter без согласования. Продолжить №8 после
+обсуждения либо параллельно с отдельным проектированием Review Management.
+
 - Acceptance Criteria конкретной задачи: проверяемые свойства, scope и
   ожидаемые результаты (например CacheLease: pinned не evict, invalidation
   не разрушает активную lease, учёт памяти до освобождения payload).
@@ -575,9 +700,10 @@ inventory, active work references. `index` детерминированно ге
 
 1. Открыть README, этот документ, D1–D10 (starter documentation/workflow),
    MIGRATION, VALIDATION, REFERENCES и текущие starter/tools/templates/tests.
-2. Согласования №1–6 приняты 2026-12-12–13: metadata, статусы, scheduling,
-   ID allocation/reservations, inventory/ROADMAP/PROGRESS и next-order.
-   Согласовать AC/DoD/validation/evidence (№7) и остальные детали.
+2. Согласования №1–7 приняты 2026-12-12–13: metadata, статусы, scheduling,
+   ID allocation/reservations, inventory/ROADMAP/PROGRESS, AC/DoD/validation/evidence.
+   Согласовать №8 (формат gates, closure/reopening и archive) и остальные детали;
+   отдельно обсудить предложенную подсистему Review & Audit Management.
 3. Реализовать D11–D27 в переносимом starter: TODO policy, template, inventory,
    ADR/requirements links, DoD, task details/evidence, обновить AGENTS, ROADMAP,
    PROGRESS, документационные индексы и workflow; убрать дублирующие планы/логи
