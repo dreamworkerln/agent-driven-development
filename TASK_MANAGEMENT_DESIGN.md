@@ -353,6 +353,7 @@ execution, verification, priority (по политике проекта), hard d
 | tags | array | Опциональное; тематический поиск |
 | validation_gates | array | Опциональное; обязательно определить применимые gates перед closure (№8) |
 | cancellation_reason | string | Опциональное; обязательно при CANCELLED (№8) |
+| origin_findings | array of strings | Опциональное; полные REVIEW-ID/Finding-ID; взаимные связи с Finding Triage по [R7 / D34](REVIEW_MANAGEMENT_DESIGN.md#r7--d34--finding-triage-и-связь-с-todo) (принято 2026-12-13) |
 
 Правила: UTF-8; одна секция `## Metadata` с одним fenced JSON-блоком в начале
 TODO-документа; корневой JSON-объект; даты YYYY-MM-DD; дубликаты ключей и
