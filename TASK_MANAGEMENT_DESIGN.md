@@ -696,8 +696,8 @@ diagnostics/exit codes offline и deep evidence checks, правила обра�
 
 Связанные будущие контракты: TODO/REVIEW policy/templates, WORKFLOW,
 check_docs.py, tasks.py, migration/validation/tests. Реализация не начата.
-Далее согласовать CLI, безопасность записи, проверку ссылок и оставшиеся
-детали (включая внешний evidence), затем перейти к Review Management.
+CLI, безопасность записи и проверка ссылок согласованы в №9 ниже;
+точные технические схемы уточнить при реализации.
 
 ### Дополнение 2026-12-13 — независимые ревью и ИАР
 
@@ -775,8 +775,8 @@ TODO evidence и review evidence могут ссылаться друг на д�
 Открыто: определить собственные решения Review Management начиная с D28,
 форму metadata/inventory/triage, границы policy и универсального reviewer
 prompt, интерфейс CLI/checker и практическую проверку. Не начинать реализацию
-или миграцию Chatter без согласования. По принятому порядку сначала завершить
-TODO Management, начиная с №8, затем детализировать Review Management.
+или миграцию Chatter без согласования. По принятому порядку TODO Management концептуально согласован (№1–9);
+следующий шаг — детализировать Review Management.
 
 - Acceptance Criteria конкретной задачи: проверяемые свойства, scope и
   ожидаемые результаты (например CacheLease: pinned не evict, invalidation
@@ -808,43 +808,119 @@ TODO Management, начиная с №8, затем детализировать
   порядок checkpoint/acceptance определяется его workflow; не выдавать план
   за разрешение, не ослаблять проверку при FAIL.
 
-## CLI и автоматические проверки (проект, не реализация)
+## CLI и автоматические проверки
 
-Сохраняем `tools/check_docs.py` для архитектуры. Один дополнительный
-`tools/tasks.py` (Python standard library, без БД/сервера) вместо множества
-скриптов; данные читаются без CLI. Предложенный интерфейс:
+### Согласование №9 — CLI, целостность и безопасная запись (D12, D14, D16, D18, D21–D27)
 
-```sh
-python3 tools/tasks.py check
-python3 tools/tasks.py index
-python3 tools/tasks.py ready
-python3 tools/tasks.py blocked
-python3 tools/tasks.py show TODO_012
-python3 tools/tasks.py search "cache"
-python3 tools/tasks.py graph
-python3 tools/tasks.py new "Task name"
-```
+**Статус: принято владельцем 2026-12-13.** Концептуальные согласования TODO
+Management №1–9 (D11–D27) завершены. Реализация и практическая проверка впереди.
 
-`check` read-only: уникальность ID (active/archive/reserved), имена/metadata,
-ссылки, допустимые состояния, зависимости/циклы, roadmap/ADR references,
-наличие evidence и согласованность CLOSED с обязательными gates, stale
-inventory, active work references. `index` детерминированно генерирует только
-производную секцию, сохраняет ручную координацию. `new` не разрешает реализацию,
-проверяет dedup/выдачу ID, создаёт запись только по разрешённому действию.
-Объём автоматизации семантических checks, точный формат gates/DoD и CLI output,
-конфликтные записи, атомарность записи/политика overwrite и generated section
-уточнить до реализации. Отдельно согласовать подключение к обязательному CI.
+Два входных инструмента: tools/check_docs.py для документации и Markdown-ссылок,
+tools/tasks.py для TODO-модели. Общие механизмы при необходимости выносить
+во внутренние модули, не дублировать. Python standard library, локальный
+checkout, работа offline без обязательной БД, сервера, MCP, GitHub API или CI.
+Документы доступны для непосредственного чтения и редактирования без CLI.
+
+| Команда tasks.py | Назначение | Запись |
+| --- | --- | --- |
+| check | Формальная целостность | Нет |
+| index | Детерминированная генерация inventory | Да |
+| ready | Технически готовые нетерминальные TODO | Нет |
+| blocked | WAITING/BLOCKED/DEFERRED и все причины | Нет |
+| show TODO_042 | Данные задачи | Нет |
+| search "cache" | Поиск, включая архив | Нет |
+| graph | Hard dependencies | Нет |
+| new "Task name" | Создание задачи по разрешённому действию | Да |
+| evidence TODO_042 | Доступность необходимых evidence | Нет |
+| evidence TODO_042 --hash | Проверка размера и digest артефактов | Нет |
+
+Не вводить обязательные start/close/cancel/reopen/assign и подобные команды:
+изменения статусов — осознанное редактирование документов с последующим
+checker. READY не разрешает реализацию и не выбирает следующий приоритет.
+
+Check read-only: JSON/типы/обязательные/неизвестные поля, ID/filename/duplicates
+(active/archive), reservations/retired, зависимости (включая self/cycles),
+допустимые состояния, gates/verification/CLOSED, evidence records/locators,
+stale inventory, next-action/PROGRESS references, terminal archive,
+supersession target/cycles. Некорректный граф не выдаёт ложный READY.
+Диагностика ERROR (нарушение), WARNING (потенциальная проблема), INFO,
+SKIPPED (не проверено/недоступно). Exit 0 — формальных ошибок нет,
+1 — нарушения целостности, 2 — ошибка запуска/аргументов/конфигурации.
+Код 0 не доказывает корректность кода и проверку внешнего evidence.
+
+check_docs.py расширить на корневые entry points, docs/, todos/ (details,
+evidence, archive), в дальнейшем reviews/ и REVIEW_INVENTORY. Один механизм
+проверки Markdown-ссылок; отличать внутренние пути/anchors, ссылки на source,
+commits и внешние ресурсы. Не проверять все внешние URL по умолчанию.
+Не интерпретировать примеры внутри fenced code blocks как реальные ссылки.
+Документировать поддерживаемый синтаксис ссылок/anchors и покрыть тестами,
+не обещать полноценный Markdown-движок.
+
+Внешнее evidence: три уровня — check (структура/внутренняя запись/locator),
+evidence TODO-ID (доступность хранилища, run, manifest и нужных файлов),
+evidence TODO-ID --hash (размер/digest). Семантический повторный анализ —
+инженерная работа. Пример machine-local конфигурации evidence.local.json
+(вне Git): {"storages":{"experiment_journal":"/mnt/experiments"}}.
+Пример переносимой ссылки: {"storage":"experiment_journal","run_id":
+"20261213T110000_IQ_CAPTURE","manifest":"run.json"}. Это примеры, не
+окончательная схема. Обычный check: отсутствующая внутренняя ссылка ERROR,
+неподключённое внешнее хранилище SKIPPED, отсутствие raw artifact и hash
+не проверяются автоматически. Явная проверка обязательного evidence:
+недоступность — незавершённая проверка с ненулевым exit; отсутствующий файл
+или несовпадение digest — ERROR. PASS только по фактически проверенному
+уровню. Не читать гигабайты при обычном check; не переписывать исторический
+PASS из-за недоступного хранилища. Точные схемы locator/manifest,
+конфигурации и exit mapping явных проверок определить при реализации.
+
+Task Deduplication Gate (D22): до new искать по active/archive TODO, findings,
+aliases/симптомам, компонентам, evidence, архитектуре и исходникам; определить
+reuse/extension/new scope. Скрипт помогает искать по ID/title/tags/text,
+не гарантирует смысловую дедупликацию. Изменение scope согласовывается.
+Перед существенной реализацией: Task Deduplication Gate, Architecture Reuse
+Gate (D1–D10), Consistency Gate (D24: requirements/ADR/spec/contracts/TODO/
+AC/plan), затем разрешённая реализация. D23: принятые постоянные контракты
+переносить в нормативные документы; TODO не единственное место нормы.
+
+Safe writing: check ничего не меняет; index только generated section,
+ручную часть сохраняет; new не перезаписывает существующий TODO.
+При ошибке parsing, маркеров, обнаруженной конкурентной правке запись
+запрещена. Для существующего файла — временный файл в том же каталоге,
+проверка содержимого, атомарная замена; проверить актуальность исходного
+снимка перед заменой. Детерминированный index. Это не транзакция нескольких
+файлов и не распределённая координация: при частичном результате сообщить
+точно изменённые файлы, не уничтожать чужую работу. Без обязательных БД/
+сервера/распределённых locks. Точные способы координации и безопасной выдачи
+ID внутри reservation уточнить в реализации в рамках №5.
+
+Минимум TODO по стадии: DRAFT — heading, metadata, problem/description;
+до реализации — согласованный scope и AC; до closure — фактические
+результаты, применимые gates, evidence и DoD. Не требовать пустых секций.
+
+Тесты обязательны: parser (duplicate keys/types), ID/archive/reservations/
+retired, graph/supersession/cycles, states/gates/closure, scheduling,
+deterministic index/manual preservation, safe writes/concurrent changes,
+external evidence/missing/hash mismatch, portability (paths with spaces,
+UTF-8), migration preserving ID/history/evidence. Допустим unittest и
+temporary directories. CI не универсально обязателен.
+
+Обоснование: минимальный переносимый инструментарий, проверяемая формальная
+целостность, отделение семантического анализа и разрешений, безопасность
+ручных и автоматических правок, работа с большими данными без привязки
+к инфраструктуре. Связанные контракты: TODO policy/template, WORKFLOW,
+check_docs.py, tasks.py, migration, validation, tests.
+
+Следующее согласование — Review & Audit Management, отдельный блок начиная
+с D28. Не начинать реализацию до согласования обеих подсистем. Технические
+детали, не меняющие принятые контракты, определяются при реализации;
+новые нормативные решения подлежат отдельному согласованию.
 
 ## Продолжение разработки универсального шаблона
 
 1. Открыть README, этот документ, D1–D10 (starter documentation/workflow),
    MIGRATION, VALIDATION, REFERENCES и текущие starter/tools/templates/tests.
-2. Согласования №1–8 приняты 2026-12-12–13: metadata, статусы, scheduling,
-   ID allocation/reservations, inventory/ROADMAP/PROGRESS, AC/DoD/validation/evidence,
-   closure/reopening/archive и допустимость внешнего evidence.
-   Согласовать CLI, безопасную запись, проверки и оставшиеся детали;
-   после завершения согласования TODO Management детализировать принятую
-   подсистему Review & Audit Management (решения начиная с D28).
+2. Согласования TODO Management №1–9 (D11–D27) приняты 2026-12-12–13.
+   Концептуальное согласование завершено, реализация впереди. Следующий шаг:
+   отдельно согласовать Review & Audit Management (решения начиная с D28).
 3. После согласования обеих подсистем реализовать D11–D27 в переносимом starter: TODO policy, template, inventory,
    ADR/requirements links, DoD, task details/evidence, обновить AGENTS, ROADMAP,
    PROGRESS, документационные индексы и workflow; убрать дублирующие планы/логи
