@@ -1,0 +1,360 @@
+# Интеграционный анализ Agent-Driven Architecture and Project Development
+
+Дата: 2026-12-13.
+Проверенный снимок: [5fa39c26bac1828bb94280728fb8af48e22e928d](https://github.com/dreamworkerln/agent-driven-development/tree/5fa39c26bac1828bb94280728fb8af48e22e928d).
+Статус: **анализ выполнен; предложения по открытым стыкам ожидают согласования**.
+Не новый нормативный контракт, не отчёт о реализованном инструментарии.
+
+## 1. Scope и источники
+
+Сверены принятые соглашения №1–9 в [TASK_MANAGEMENT_DESIGN.md](TASK_MANAGEMENT_DESIGN.md),
+R1–R10 и R10.1 в [REVIEW_MANAGEMENT_DESIGN.md](REVIEW_MANAGEMENT_DESIGN.md)
+с текущими [DOCUMENTATION](starter/docs/development/DOCUMENTATION.md),
+[WORKFLOW](starter/docs/development/WORKFLOW.md), [AGENTS](starter/AGENTS.md),
+навигацией starter, ROADMAP/PROGRESS, BUILD/TESTING/PERFORMANCE, PLAN/EVIDENCE
+templates, MIGRATION/VALIDATION. Получено полное дерево Git снимка
+(recursive tree, truncated=false); прочитаны существующие checker и его tests.
+D1–D10 рассматриваются по их реализованному starter-контракту, без выдумывания
+дословного реестра номеров, которого нет в прочитанных источниках.
+Внешние исследования повторно не проводились; продуктовые репозитории не
+изменялись. Это source/document analysis, не запуск тестов, не независимый
+ИАР реализации нового инструментария и не доказательство эффективности
+методологии. Исторический результат 7/7 checker tests не переиздаётся как
+свежий PASS.
+
+## 2. Согласованная единая модель (синтез, без новых нормативных решений)
+
+| Артефакт | Вопрос | Источник истины |
+| --- | --- | --- |
+| AGENTS / development | Как действовать и кто разрешает? | Правила/полномочия проекта |
+| Requirements/specs/contracts | Как должно работать? | Принятый нормативный контракт |
+| ADR | Почему принято решение? | История и обоснование архитектурного выбора |
+| SYSTEM_MAP/cards | Где механизм, кто owner, что о нём известно? | Навигация и scoped сведения |
+| ROADMAP | Каковы этапы и exit criteria? | Стратегический план |
+| TODO | Что изменить и как принять работу? | Scope, AC, gates, metadata |
+| TODO_INVENTORY | Какие задачи есть и каков согласованный порядок? | Generated table + отдельная ручная очередь |
+| PROGRESS | Что сейчас происходит, с какого checkpoint продолжать? | Оперативный снимок, не история |
+| REVIEW/finding | Что проверено и что обнаружено? | Историческая scoped инженерная оценка |
+| Finding Triage | Как организована дальнейшая работа? | Согласованные связи с TODO |
+| REVIEW_INVENTORY | Какие ревью есть? | Производная таблица |
+| Source/test/evidence | Что реализовано и доказано? | Фактическое состояние и результаты |
+
+L0–L4 — логическая глубина архитектурной документации, а не иерархия всех
+сущностей. TODO/REVIEW/ADR являются самостоятельными связанными категориями.
+Не создавать L5/L6 только для новых подсистем.
+
+Статусы принадлежат разным объектам: card/spec Design/Implementation/Verification
+(D1–D10), TODO design/execution/verification + derived scheduling (№3–4),
+REVIEW status/verdict + derived triage (R5/R7). Не объединять эти enum ради
+косметического единообразия и не вычислять статус карточки по одному TODO или
+GREEN review. Точное состояние системы требует анализа соответствующего scope.
+Общие правила JSON применяются к TODO и REVIEW, а не требуют миграции всех
+существующих ADR и карточек в JSON.
+
+Роль агента: AGENTS + актуальный PROGRESS и относящиеся к заданию политики.
+Реализатор: TODO/AC/depends_on → Task Deduplication (перед new), Architecture
+Reuse (перед новым механизмом), Consistency → разрешённая implementation →
+validation/evidence → checkpoint/closure. Reviewer: REVIEWER + review policy →
+exact target/scope/contracts → actual source/evidence → findings/verdict/report.
+Triage: finding/evidence → dedup → TODO scope/AC → взаимные ссылки.
+Ни один режим не даёт неявного разрешения на другую роль или внешние действия.
+Обязательный независимый review gate — только по проектному scope/политике.
+
+## 3. Стыки, уже разрешимые принятыми решениями
+
+| ID | Наблюдение / риск | Действие при реализации | Основание |
+| --- | --- | --- | --- |
+| A01 | starter 0.1 docs/plans/active, completed и docs/progress, PLAN/EVIDENCE destinations образуют потенциальный второй backlog | Task-specific plans/history в TODO/details/evidence; общепроектные материалы оставить только с отдельным назначением; не удалять уникальные данные при миграции | D13,D17,D23, №6/8 |
+| A02 | starter AGENTS требует один общий маршрут и ещё не маршрутизирует review/triage | Компактная role-specific навигация, общие permissions и gates один раз | D1–D10,R1/R2,R7 |
+| A03 | DOCUMENTATION и checker используют legacy architecture statuses, а новые документы имеют свои состояния | Оставить разные типы сущностей и их validators, явно назвать scope | №3,R5 |
+| A04 | Старый checker ограничен root entry points + docs/**/*.md, не проверяет anchors и игнорирует JSON в fences | Переиспользовать поддерживаемый Markdown subset, отдельный JSON extractor, расширить scope на inventory/records/details/evidence/archive; точная грамматика ниже | №1/2/9,R4/R6/R10 |
+| A05 | Старое имя check_docs.py и прежние команды в starter, tests, validation, migration | Переименовать в docs.py check, обновить вызовы/тесты/документацию; legacy wrapper только при необходимости | R10.1 |
+| A06 | EVIDENCE template использует общий PASS без явного разделения результата эксперимента и проверяемого свойства | Единый evidence contract, отделить execution/observation/contract result и provenance | №7/8,R8 |
+| A07 | README старой структуры, HANDOFF с прежним этапом и исторические “открыто” внутри design | Обновить навигацию и ссылку на актуальный checkpoint; preserve historical rationale, не читать старые предложения как активную норму | AGENTS, №6 |
+| A08 | TODO/REVIEW evidence может находиться вне root, обычные Markdown links не должны обходить границы | Различать внутреннюю Markdown-ссылку и типизированный внешний evidence locator; не рекурсировать в raw data | №8/9,R8 |
+| A09 | Tests размещены в tests/ репозитория шаблона, не starter/tools/tests; existing test imports old filename | Сохранить регрессии в исходных тестах, проверять копию starter и реальные CLI subprocess; окончательное размещение reusable tests уточнить при реализации | №9,R10 |
+
+Не требуются новая база данных, issue tracker, обязательный RAG, дополнительный
+планировщик, четвёртая подсистема Evidence или универсальный status engine.
+Общие low-level utilities не должны смешивать доменные правила TODO и REVIEW.
+
+## 4. Открытые стыки, требующие явного решения владельца
+
+Ниже — предложения I1–I6, не новые принятые D-ID. Нумерация локальна этому
+анализу; при принятии внести дополнения в канонические документы. Остальные
+технические уточнения (раздел 6) не должны менять принятые нормы.
+
+### I1. Историческая приёмка и открывшиеся зависимости (приоритет: высокий)
+
+№4: hard dependency удовлетворена только CLOSED. №8: reopening не меняет
+исторические статусы зависимых автоматически. Если закрытая B зависела от A,
+а A переоткрыли, B была законно принята раньше; текущий граф уже не подтверждает
+её readiness для новой приёмки. Предлагается:
+- Не считать исторический CLOSED ошибкой только из-за нынешнего состояния
+  предшественника, не переоткрывать автоматически. Выдать WARNING о необходимости
+  impact review; запретить новую closure зависимой задачи до устранения deps.
+- Отсутствующий ID и циклы остаются ERROR, даже в архиве. Сохранить датированный
+  checkpoint первоначальной приёмки, связи и причину изменения.
+- Если найдена несостоятельность прежней приёмки, действовать по №8: явно
+  reopen/новая regression task, а не менять прошлое задним числом.
+Тест: A и B CLOSED, reopen A, B сохраняет запись, предупреждение; новая
+незакрытая C с depends_on A становится WAITING.
+
+### I2. Review gate и циклическая координация (высокий)
+
+Планировать review через TODO разрешено; hard dependencies требуют CLOSED;
+review может быть обязательным gate исходной задачи. Если TODO-B “проверить
+TODO-A” зависит от A=CLOSED, а A требует review B, возникает логический
+deadlock (даже если обычный depends_on DAG формально корректен).
+Предлагается: для review gate проверять IMPLEMENTED-кандидат до closure,
+не добавлять hard dependency на CLOSED задачи, которую должен принять этот
+review. Обычно отдельный REVIEW, без обязательного TODO на саму проверку.
+Если работа действительно требует отдельного планирования, выделить
+самостоятельно принимаемый deliverable или coordination вне hard dependency.
+Не вводить новый условный dependency type и не ослаблять №4.
+Ревью оценивает source/scope; последующее изменение только report/inventory/
+acceptance metadata не требует бесконечного review самого отчёта, но
+применимость evidence должна быть обоснована по №7.
+
+### I3. Противоречие historical verdict и последующего опровержения (высокий)
+
+R9 сохраняет первоначальный GREEN/RED и разрешает addendum об утрате
+достоверности; R5 допускает GREEN как evidence PASS. Нельзя использовать
+опровергнутый GREEN как новый PASS только из-за исходного enum.
+Предлагается: сохранить исторический verdict без изменения; addendum
+с явно идентифицируемым affected verdict/finding, автором, датой, evidence,
+оценкой применимости. Явно отмечать отменённую доказательную применимость
+при чтении отчёта/в summary (без нового verdict и без автоматического
+пересмотра исторического CLOSED). Перед новой приёмкой читать addenda
+и при необходимости получить новый REVIEW. Машинная пометка не заменяет
+инженерную оценку scope. Точный минимальный формат отметки согласовать.
+Тест: исходный GREEN + addendum, опровергающий conclusion, не даёт новый
+review gate PASS без дополнительной проверки.
+
+### I4. Finding Triage и жизненный цикл связанных TODO (высокий)
+
+R7 требует взаимные ссылки; R9 хранит историю. Если TRACKED TODO отменён,
+заменён или перестал покрывать часть finding, наличие ID не означает, что
+работа по-прежнему организована. Предлагается: сигнализировать о необходимости
+triage review; не считать CANCELLED/SUPERSEDED автоматически обработкой
+finding, не перепривязывать по superseded_by без анализа scope. После решения
+обновить текущие взаимные связи и disposition, сохранить прежние соответствия
+в датированном пояснении/Git. PENDING/DEFERRED/DISPUTED остаются нерешёнными;
+TRACKED не означает FIXED. Не удалять старые findings/evidence. Наличие
+другой достаточной активной/принятой задачи может покрывать тот же scope,
+поэтому checker выдаёт предупреждение, а не сам назначает disposition.
+Уточнить: как хранить исторические origin_findings без нарушения взаимности
+(предлагается текущие связи в JSON, старые в истории; не две активные схемы).
+
+### I5. Импорт отчётов с неполной историей (высокий)
+
+R4/R8 запрещают выдумывать target, а R5 требует exact target для COMPLETE.
+При миграции могут встретиться уже COMPLETE GREEN/RED без recoverable SHA,
+base или full snapshot. Предлагается: допускается явно помеченный исторический
+импорт с неполной provenance и исходным verdict; это исключение только для
+imported_from, не для новых review. Неполные поля обозначать явно (не
+фиктивный hash); ограничение видно в отчёте/реестре и проверяется checker.
+Такой отчёт сам по себе не даёт PASS нового обязательного gate. Оригинальный
+текст/автор/дата сохраняются; при необходимости новый review точного target.
+Точный JSON вариант unknown/imported target согласовать в общей схеме.
+
+### I6. Каноническая структура политик и активация (средний)
+
+Общие evidence правила сейчас описаны в обеих design-моделях. Предлагается
+один общий EVIDENCE_POLICY.md в docs/development (не четвёртая подсистема),
+WORKFLOW содержит DoD и маршрут, TODO/REVIEW policies ссылаются на evidence
+policy. Оставить TESTING/BUILD/PERFORMANCE проектно-специфичными. Удалять
+legacy plans/progress только из нового starter при замене их назначения;
+в существующем проекте миграция по карте. В поставляемом starter предусмотреть
+короткий пустой TODO_INVENTORY с реальными маркерами, без фиктивных TODO;
+Review policy/CLI/templates доступны, но reviews/ и REVIEW_INVENTORY
+создаются при активации. Если оба отсутствуют и нет review references —
+review check информирует “not activated”, не ERROR; если записи/ссылки
+существуют, требуется валидная структура. Создание отсутствующего inventory
+при явной активации — не молчаливый ремонт повреждённого файла.
+Сохранение project-wide history, не относящейся к задачам, допускается
+по её отдельному назначению. Точное имя EVIDENCE_POLICY и выбор минимального
+starter — проектное предложение, не принятое решение.
+
+## 5. Предлагаемая целевая структура starter
+
+Не создавать все показанные папки заранее: дерево показывает назначение.
+
+```text
+project/
+  AGENTS.md
+  README.md
+  ROADMAP.md
+  PROGRESS.md
+  TODO_INVENTORY.md
+  REVIEW_INVENTORY.md             # при активации
+  docs/
+    README.md
+    ARCHITECTURE.md
+    REQUIREMENTS.md
+    GLOSSARY.md
+    architecture/
+      SYSTEM_MAP.md
+      systems/
+      specifications/
+      contracts/
+    adr/
+    requirements/
+    formats/
+    references/
+    development/
+      README.md
+      DOCUMENTATION.md
+      WORKFLOW.md
+      TODO_MANAGEMENT_POLICY.md
+      REVIEW_MANAGEMENT_POLICY.md
+      REVIEWER.md
+      EVIDENCE_POLICY.md           # предложение I6
+      BUILD.md
+      TESTING.md
+      PERFORMANCE.md
+  todos/
+    TODO_NNN_NAME.md
+    TODO_NNN_DETAILS/
+    ID_RESERVATIONS.json           # при необходимости
+    evidence/
+    archive/
+  reviews/                         # при необходимости
+    REVIEW_NNN_NAME.md
+    ID_RESERVATIONS.json
+    evidence/
+    archive/
+  tools/
+    docs.py
+    tasks.py
+    reviews.py
+    <shared Python modules>/
+  <project source and tests>
+```
+
+Методология отдельно: корневые design records, INTEGRATION_ANALYSIS,
+MIGRATION/VALIDATION/REFERENCES, starter, templates и tests.
+В templates сохранить architecture/ADR/requirement/format templates;
+добавить TODO, REVIEW, общую evidence запись, inventory skeletons при
+необходимости. PLAN переориентировать на task details / milestone plan,
+не второй backlog. Не добавлять пустые example TODO/REVIEW в активный реестр.
+Исходные raw logs/IQ/experiment journal — вне дерева по правилам evidence.
+Существующее starter 0.1 не изменено настоящим анализом.
+
+## 6. Технические уточнения для реализации
+
+Это проект технического интерфейса в пределах принятых норм; окончательные
+детали зафиксировать до кодирования соответствующего модуля. Если потребуется
+новая семантика, согласовать её, а не внедрять молча.
+
+- Root: общий явный --root (default текущий каталог, не место policy);
+  запуск из вложенного проекта поддерживать через указание корня. Python
+  3.9+ как существующая минимальная версия, без сторонних пакетов.
+- Markdown subset: один scanner fences/headings с поддержкой существующих
+  ссылок, anchors ограниченного документированного синтаксиса; JSON extraction
+  только из designated sections, не из любых примеров. TODO/REVIEW ## Metadata,
+  REVIEW ## Findings / ### FNNN — title, локальный JSON каждой секции;
+  ## Finding Triage и ## Previous Findings Reassessment — отдельные объекты.
+  Не искать запись по шаблону файла внутри evidence/details. Точные правила
+  распознавания archive/records и стабильных anchors закрепить в schemas/examples.
+  Требовать содержание по стадии, не четырнадцать пустых секций; семантическая
+  достаточность текста проверяется человеком/агентом.
+- Shared parser: strict JSON (duplicate keys, nonstandard NaN/Infinity,
+  boolean vs number, dates, unknown fields), ограниченные схемы по типу
+  record/section, диагностировать файл/секцию. Не ломать legacy ADR/card.
+- ID: раздельные namespaces; canonical number width >=3 без альтернативного
+  spelling того же номера; sorted numeric IDs. Ordinary allocation max occupied
+  (incl reserved/retired)+1; reserved allocation только согласованный диапазон.
+  Не выдавать assignee за доказательство владения диапазоном или lock.
+  Exclusive create, проверка всего дерева до интеграции; local check не видит
+  независимую ветку. Owner coordination остается обязательной.
+- Index: точные маркеры, изменять только байты generated block, сохранить
+  остальной текст и line endings, deterministic Markdown escaping для titles,
+  correct relative paths; index repair разрешён только при корректном input
+  и маркерах. Отделить malformed source records от stale derived inventory,
+  иначе нельзя будет исправить сам stale index. Сортировка по номеру.
+- Shared evidence: компактная repo-запись является обязательной опорой для
+  acceptance, даже если raw external. Предпочтительный locator object
+  storage/run_id/manifest (и artifact relative path при необходимости),
+  локальная mapping evidence.local.json вне Git, без secrets. Gate evidence
+  пока string на компактную Markdown-запись; внешний locator внутри записи.
+  При выборе общей JSON-схемы не создавать два формата для TODO и REVIEW.
+  Защитить traversal/absolute escape, symlink boundaries, не сканировать
+  гигабайты и не разрешать arbitrary shell commands из records. Размер/digest
+  проверяются только при соответствующем explicit command. Обычная offline
+  проверка сообщает SKIPPED, explicit unavailable — ненулевой exit с
+  INCOMPLETE/SKIPPED, не fake PASS. Согласовать точный exit code mapping и
+  manifest fields при разработке общего evidence module. Не обещать, что
+  checksum доказывает правильность эксперимента или истинность provenance.
+- Dependency/gate aggregate: отделить сохранённое историческое evidence от
+  текущей declared applicability. Пустые gates допустимы в ранней стадии;
+  для closure обязательны applicable gates. Checker может вычислять
+  согласованность формальных значений, но не устанавливает актуальность
+  по одному HEAD; даты и hashes не доказывают scope. При review gate читать
+  target, mode, verdict, scope и addenda (I3). Не заменять runtime проверки.
+- Cross-reference: typed ID resolver общий, отличать Markdown path от
+  TODO-ID/Finding-ID; проверить references в обе стороны; related_todos не
+  равнозначно fixes; previous_reviews отдельный DAG. Существующий retired ID
+  не заменяет отсутствующий канонический record; при migration отдельно
+  сохранять неизвестные ссылки/историческое происхождение, не придумывать
+  задачу или evidence. Не скрывать malformed graph через empty result.
+- Checker discovery: root navigation + managed docs/records/details/evidence
+  Markdown; не следовать за внешними хранилищами; учитывать symlink policy.
+  Generated index не единственный источник обнаружения файлов. Reachability
+  для docs сохранить; TODO/REVIEW должны быть доступны через актуальный
+  inventory, но его stale состояние не блокирует команду index. JSON refs
+  проверять domain checker, Markdown links — docs checker. Missing entry
+  points только для активированных подсистем; реальная битая ссылка ошибка.
+- Safe writing: expected-content check, exclusive creation, temp file same
+  dir + replace, no overwrite при конфликте; это не atomic compare-and-swap
+  между процессами и не транзакция нескольких файлов. Проверять результат,
+  сообщать частичные изменения, не обещать полную защиту от race без общей
+  координации. Не генерировать/переписывать ручной текст из read-only commands.
+- New: required metadata без фиктивного evidence; TODO DRAFT/OPEN/NOT_RUN,
+  REVIEW IN_PROGRESS/NOT_ISSUED с фактически установленным target и reviewer.
+  При отсутствии необходимой информации не изобретать SHA/identity.
+  Параметры CLI для title/type/target/reservation и порядок init/index —
+  детализировать до реализации. Отдельная команда triage остаётся read-only.
+
+## 7. План реализации и проверяемые выходы
+
+Предложенная последовательность, не автоматическое разрешение на работу.
+
+| Этап | Результат | Критерий перехода |
+| --- | --- | --- |
+| P0 | Закрыть I1–I6; закрепить schema/CLI/evidence grammar | Все изменения норм согласованы; нет противоречивых правил |
+| P1 | Обновить starter policies, role routing, templates, migration/validation | Один канонический источник нормы; нет параллельного backlog; примеры не выдаются за факты |
+| P2 | Переиспользовать существующий checker как docs.py check, shared parsing/IDs/safe writes | Сохранены 7 legacy regression tests, новые негативные/CLI tests на ссылки/sections |
+| P3 | TODO discovery/schema/dependency/lifecycle, index/check, read-only views/new | Проверены инварианты №1–9 и безопасные мутации |
+| P4 | REVIEW discovery/schema/findings/verdict/triage/reassessment, index/check/views/new | Проверены R1–R10 и взаимные связи TODO ↔ finding |
+| P5 | Общая evidence model/locator/manifest и explicit availability/hash checks | Offline/available/missing/mismatch, provenance, scope и отказ от fake PASS |
+| P6 | Интеграционные тесты, чистая копия starter, synthetic migration, independent review | Все обязательные тесты фактически выполнены; негативные случаи и переносимость подтверждены |
+| P7 | Пилот IQScope по отдельному заданию | Migration map, сохранены исходные контракты/ID/evidence, navigation/reuse measurement |
+| P8 | Refine, затем bootstrap; Chatter по отдельному заданию | Практическая пригодность по результатам пилота; исторические записи не утрачены |
+
+P2–P5 могут иметь малые промежуточные коммиты, но не публиковать незавершённый
+starter как принятую новую версию. Shared helpers выделять по реальному reuse.
+Интеграционные тесты: minimal architecture-only/optional review, full
+TODO+REVIEW, архив+reservations, stale index repair preserving manual bytes,
+duplicate ID across different filenames, cycles, malformed JSON, unknown refs,
+reopen prerequisite, review gate before closure, triage many-to-many and
+cancelled successor, addendum/old GREEN, re-review branches, import unknown
+target, dirty snapshot, external storage offline/explicit checks, path spaces/
+UTF-8, concurrent modification/no overwrite. Unit tests + actual CLI runs in
+temporary checkout. Сохранить исторические negative results. Не вводить
+mandatory CI; перед новым acceptance реально выполнить проверки, не
+ссылаться на старый 7/7 результат. Пилот измеряет прочитанные файлы/байты/
+строки на одинаковом задании и возможность продолжить без истории чата.
+
+## 8. Вывод
+
+Системы концептуально совместимы: фундаментальные принципы (Git/Markdown,
+progressive disclosure, canonical sources, независимость design/work/
+verification, exact evidence, явные полномочия) не конфликтуют. Обнаружены
+пограничные случаи I1–I6, которые необходимо уточнить до кодирования
+соответствующих контрактов. Отдельной новой инфраструктуры не требуется.
+
+Следующий checkpoint: рассмотреть I1–I6 с владельцем, записать утверждённые
+уточнения в профильные design documents; после этого подготовить согласованную
+реализацию. Настоящий анализ не разрешает работу над IQScope/Chatter, CI,
+аппаратные прогоны или bootstrap. Код, starter и tests не изменялись.
