@@ -569,7 +569,16 @@ evidence format, tasks.py check, migration/validation/tests.
 Реализация не начата. Точный машинно-читаемый формат gates, закрытие,
 переоткрытие, декомпозиция и архивирование — дальнейшее согласование №8.
 
-### Дополнительный открытый вопрос 2026-12-13 — независимые ревью и ИАР
+### Дополнение 2026-12-13 — независимые ревью и ИАР
+
+**Статус: включение Review & Audit Management принято владельцем 2026-12-13.**
+Три самостоятельные взаимосвязанные подсистемы методологии: Architecture
+Management (нормативная архитектура), TODO Management (инженерные задачи),
+Review & Audit Management (независимая оценка реализации и evidence).
+Сначала завершить согласование TODO Management, затем отдельно детализировать
+REVIEW Management блоком решений начиная с D28. Принято именно включение
+подсистемы и порядок дальнейших согласований, не все предложенные ниже
+форматы, статусы и CLI-контракты. Реализация пока не начата.
 
 Владелец предложил включить существующий механизм Chatter: отдельные reports
 в reviews/ с evidence, независимый REVIEW-ID, reviewer operating contract,
@@ -591,8 +600,8 @@ reviews/evidence и ссылки на TODO. Есть пример различи
 scoped verdict и незакрытые hardware gates. Проверены политики, реестр и
 листинг каталога; это не аудит всех отчётов, исходников или hardware evidence.
 
-Предложение к согласованию (не принято): выделить Review & Audit Management
-как связанную, самостоятельную подсистему. Общий reviewer contract и policy
+Включение самостоятельной подсистемы Review & Audit Management принято.
+Ниже — проект её деталей для отдельного согласования. Общий reviewer contract и policy
 разместить в docs/development/; reviews/REVIEW_NNN_*.md, reviews/evidence/
 и опциональный archive; REVIEW_INVENTORY.md — компактный производный индекс,
 не второй источник verdict или статусов fixes. REVIEW-ID независим от TODO-ID,
@@ -633,11 +642,11 @@ TODO evidence и review evidence могут ссылаться друг на д�
 хранится один раз. Независимый review gate для задач — по политике и scope
 проекта, не обязательный для каждого локального изменения.
 
-Открыто: утвердить включение подсистемы; определить её собственные решения
-после D27, форму metadata/inventory/triage, границы policy и универсального
-reviewer prompt, интерфейс CLI/checker и практическую проверку. Не начинать
-реализацию или миграцию Chatter без согласования. Продолжить №8 после
-обсуждения либо параллельно с отдельным проектированием Review Management.
+Открыто: определить собственные решения Review Management начиная с D28,
+форму metadata/inventory/triage, границы policy и универсального reviewer
+prompt, интерфейс CLI/checker и практическую проверку. Не начинать реализацию
+или миграцию Chatter без согласования. По принятому порядку сначала завершить
+TODO Management, начиная с №8, затем детализировать Review Management.
 
 - Acceptance Criteria конкретной задачи: проверяемые свойства, scope и
   ожидаемые результаты (например CacheLease: pinned не evict, invalidation
@@ -703,8 +712,9 @@ inventory, active work references. `index` детерминированно ге
 2. Согласования №1–7 приняты 2026-12-12–13: metadata, статусы, scheduling,
    ID allocation/reservations, inventory/ROADMAP/PROGRESS, AC/DoD/validation/evidence.
    Согласовать №8 (формат gates, closure/reopening и archive) и остальные детали;
-   отдельно обсудить предложенную подсистему Review & Audit Management.
-3. Реализовать D11–D27 в переносимом starter: TODO policy, template, inventory,
+   после завершения согласования TODO Management детализировать принятую
+   подсистему Review & Audit Management (решения начиная с D28).
+3. После согласования обеих подсистем реализовать D11–D27 в переносимом starter: TODO policy, template, inventory,
    ADR/requirements links, DoD, task details/evidence, обновить AGENTS, ROADMAP,
    PROGRESS, документационные индексы и workflow; убрать дублирующие планы/логи
    только после определения их назначения. Обновить migration/validation guides.
