@@ -10,14 +10,14 @@
 
 ## Реестр направлений
 
-D28–D30 приняты. D31–D37 — предложенные номера и темы, не утверждённые контракты.
+D28–D31 приняты. D32–D37 — предложенные номера и темы, не утверждённые контракты.
 
 | ID | Согласование | Тема | Статус |
 | --- | --- | --- | --- |
 | D28 | R1 | Repository-native Review Management | Принято 2026-12-13 |
 | D29 | R2 | Independent Reviewer Operating Contract | Принято 2026-12-13 |
 | D30 | R3 | Implementation Engineering Audit (ИАР) | Принято 2026-12-13 |
-| D31 | R4 | REVIEW-ID и JSON metadata | Предложено |
+| D31 | R4 | REVIEW-ID и JSON metadata | Принято 2026-12-13 |
 | D32 | R5 | Review Status и Verdict | Предложено |
 | D33 | R6 | Findings, severity, confidence | Предложено |
 | D34 | R7 | Finding Triage и связь с TODO | Предложено |
@@ -249,5 +249,88 @@ security audit/pentest; обычный анализ ошибок, malformed inpu
 при недостаточном покрытии и смешение review с implementation.
 Связанные будущие контракты: REVIEWER.md, REVIEW_MANAGEMENT_POLICY.md,
 AGENTS routing, review template, evidence/coverage guidance, validation.
-Реализация не начата. Следующее согласование R4 / D31 — идентификаторы,
-JSON metadata и формат REVIEW-файла. R5–R10 открыты.
+Реализация не начата. R4 / D31 принят; см. следующий раздел. R5–R10 открыты.
+
+## R4 / D31 — REVIEW-ID, метаданные и формат отчёта
+
+**Принято владельцем 2026-12-13.** Переиспользовать согласованные принципы
+TODO Management №1–2, №5, №8–9 и общий инструментарий, где применимо.
+Отчёт reviews/REVIEW_NNN_SHORT_STABLE_NAME.md; постоянный REVIEW-ID,
+независимая от TODO последовательность (минимум три цифры, после 999 —
+1000). Номера не переиспользуются, архивные/retired/reserved ID учитываются;
+при параллельной работе допускается отдельный reviews/ID_RESERVATIONS.json
+по принципам №5. Каждый новый проход получает новый ID. Совпадающий scope
+не обязательно дублирование: независимые ревью одного состояния полезны;
+Task Deduplication Gate не переносить механически на review.
+
+Одна секция Metadata с JSON в Markdown; общие правила parser/UTF-8,
+duplicate/unknown fields, dates YYYY-MM-DD как в TODO №1–2. Обязательные поля:
+
+| Поле | Тип / назначение |
+| --- | --- |
+| id | string, REVIEW-ID |
+| title | string |
+| type | enum вида review |
+| status | enum состояния review, R5 |
+| verdict | enum scoped verdict, R5 |
+| reviewer | string, идентификация ревьюера |
+| review_mode | enum независимости |
+| created | date, создание записи |
+| updated | date, последнее содержательное изменение |
+| target | object, точное проверенное состояние |
+
+Опциональные поля: base (объект базовой ревизии), previous_reviews (связи
+с предыдущими REVIEW-ID), related_todos (TODO-ID, являющиеся предметом
+проверки, не перечень будущих fixes), tags, imported_from (объект provenance),
+blockers, cancellation_reason. Условная обязательность по состоянию:
+imported_from для импорта; остальные правила уточнить в R5–R9.
+Связи findings с исправляющими TODO — R7.
+
+type: CODE_REVIEW, IMPLEMENTATION_ENGINEERING_AUDIT, ARCHITECTURE_REVIEW,
+TEST_REVIEW, DOCUMENTATION_REVIEW, OTHER. Scope определяет область и
+технологию, не создавать отдельный type для каждой подсистемы.
+review_mode: INDEPENDENT, SELF_REVIEW, UNKNOWN. Импорт — отдельная ось
+provenance, не синоним независимости.
+
+Пример target для чистого checkout (иллюстративные данные):
+
+```json
+{
+  "repository": "https://github.com/example/project",
+  "branch": "master",
+  "commit": "<full commit SHA>",
+  "checkout": "CLEAN"
+}
+```
+
+Для DIRTY checkout дополнительно snapshot_evidence (например
+evidence/REVIEW_014/snapshot.md) с точной идентификацией проверенных
+изменений, включая необходимые untracked files. Не выдавать dirty state
+за чистый HEAD. Base: {"commit":"<full base SHA>","reason":"Previously
+accepted implementation"}. Для snapshot без сравнения base необязателен.
+Если база нужна, но неизвестна, записать ограничение; не делать вывод
+об отсутствии регрессий. Точные пограничные случаи detached HEAD,
+импорта неполного provenance и идентификации snapshot уточнить в R8/R10.
+
+Markdown body по необходимости: Scope/exclusions, Governing Contracts,
+Audit Coverage (R3), Findings (R6), Validation, External Evidence,
+Assessment, Limitations. Сохранять результаты фактического review в
+теле, metadata — формальная информация о записи. Evidence может быть
+внутренним или внешним согласно TODO №8–9. Не подменять исходный вердикт
+последующим исправлением; допустимы служебные связи и датированные
+уточнения. Новый проход — новый отчёт, R9. Не требовать искусственного
+заполнения пустых секций; точный minimum по стадиям уточнить с R5–R8.
+
+При импорте внешнего отчёта выделяется локальный REVIEW-ID, сохраняются
+исходный автор, дата, идентификатор, target и evidence/provenance.
+Пример imported_from: {"original_id":"REVIEW_006","source":"<original
+report locator>","original_date":"2026-10-21"}. Импорт не является новым
+проходом инженерной проверки и не подтверждает чужие claims автоматически.
+
+Обоснование: единая легко проверяемая модель JSON + Markdown, постоянная
+идентификация отчётов и происхождения, разделение вида проверки,
+независимости и provenance, точный target без смешения с текущим HEAD.
+Связанные будущие контракты: REVIEW template, review policy, metadata parser,
+ID allocation, evidence locator, inventory, migration/tests.
+Реализация не начата. Следующее согласование R5 / D32 — Review Status
+и Verdict. R6–R10 открыты.
