@@ -10,7 +10,7 @@
 
 ## Реестр направлений
 
-D28–D36 приняты. D37 — предложенный контракт, ожидает согласования.
+D28–D37 приняты; открыто уточнение единообразного именования CLI (R10).
 
 | ID | Согласование | Тема | Статус |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ D28–D36 приняты. D37 — предложенный контракт, о�
 | D34 | R7 | Finding Triage и связь с TODO | Принято 2026-12-13 |
 | D35 | R8 | Review Evidence и внешние журналы прогонов | Принято 2026-12-13 |
 | D36 | R9 | Re-review, история, архивирование | Принято 2026-12-13 |
-| D37 | R10 | REVIEW_INVENTORY, CLI и проверки целостности | Предложено |
+| D37 | R10 | REVIEW_INVENTORY, CLI и проверки целостности | Принято 2026-12-13; уточнение имён CLI открыто |
 
 ## R1 / D28 — структура и каноническая ответственность
 
@@ -711,5 +711,104 @@ references/result и отсутствие циклов previous_reviews; termina
 проверку и прослеживаемость без потери evidence.
 Связанные будущие контракты: REVIEW template/policy, REVIEWER, triage,
 evidence, inventory, checker/CLI/tests.
-Реализация не начата. Следующее согласование R10 / D37 —
-REVIEW_INVENTORY, CLI и проверки целостности.
+Реализация не начата. R10 / D37 принят; см. следующий раздел.
+
+## R10 / D37 — REVIEW_INVENTORY, CLI и проверки целостности
+
+**Принято владельцем 2026-12-13 с уточнением:** требуется единообразное
+именование CLI всех трёх подсистем. Функциональный контракт принят;
+конкретные имена entry points ещё согласовать (см. открытый вопрос ниже).
+D28–D37 концептуально согласованы, реализация впереди.
+
+REVIEW_INVENTORY.md — производный реестр из канонических REVIEW-файлов,
+включая архив. Колонки ID (Markdown-ссылка), Title, Type, Mode, Status,
+Verdict, Target (сокращённая идентификация; точный target в отчёте),
+Findings (число), Triage (вычисляемый). Не дублировать статусы исправления.
+Раздел Generated Review Inventory ограничен точными маркерами:
+```markdown
+<!-- BEGIN GENERATED REVIEW INVENTORY -->
+
+... generated table ...
+
+<!-- END GENERATED REVIEW INVENTORY -->
+```
+Детерминированная генерация, сохранение ручных разделов, отказ от записи
+при повреждённых маркерах/metadata. Нет обязательного Agreed Next-Action
+Order для REVIEW; планировать аудит можно через TODO.
+
+Три CLI-интерфейса по областям documentation, TODO, review с общей
+внутренней Python-реализацией. Переиспользовать Markdown/JSON parser,
+ID allocation, reference graph, evidence locators, safe writes,
+diagnostics и inventory helpers где применимо; не создавать лишние
+абстракции заранее. Точное разбиение модулей определить при реализации.
+Документальный checker — Markdown-ссылки и архитектурная документация;
+task CLI — TODO metadata, lifecycle, dependencies и task inventory;
+review CLI — REVIEW metadata, status/verdict, findings, triage,
+re-review history и review inventory. Общие проверки evidence, ID
+reservations и TODO ↔ finding references доступны обоим CLI через общие
+функции. Не дублировать реализацию.
+
+Review CLI:
+| Команда | Назначение | Запись |
+| --- | --- | --- |
+| check | Формальная целостность REVIEW | Нет |
+| index | REVIEW_INVENTORY | Да |
+| show REVIEW_014 | Просмотр отчёта | Нет |
+| search "cache" | Поиск review и findings | Нет |
+| pending | IN_PROGRESS/BLOCKED | Нет |
+| triage | Findings, требующие разбора | Нет |
+| history REVIEW_014 | Фактический граф связанных review | Нет |
+| new "Review name" | Создание REVIEW по разрешению | Да |
+| evidence REVIEW_014 | Доступность evidence | Нет |
+| evidence REVIEW_014 --hash | Размер/digest артефактов | Нет |
+
+triage — только просмотр, не создание TODO и не принятие решений.
+«Разбери ревью на TODO» — инженерное задание агента согласно R7.
+history сохраняет ветвление, не выдумывает линейную последовательность.
+Checker проверяет межсистемные ссылки (architecture/ADR/specs, TODO,
+review/findings), включая взаимность origin_findings ↔ Finding Triage.
+Формальная целостность ссылок не доказывает соответствие реализации
+архитектуре. Checker не назначает verdict/confidence/FIXED и не закрывает
+TODO.
+
+Общая проверка проекта — последовательный запуск трёх checker-интерфейсов.
+Не вводить отдельный check_all.py до практической необходимости; при
+необходимости тонкая оболочка над существующими проверками. Если Review
+Management не активирован, отсутствие reviews и REVIEW_INVENTORY не
+ошибка; реальные ссылки на отсутствующие записи всё равно ошибка.
+Применять общие инварианты TODO №9: read-only check, детерминированный index,
+сохранение ручного текста, безопасная выдача ID и запись, отсутствие
+молчаливого overwrite, диагностика/exit codes, Python stdlib, offline,
+без обязательных GitHub API, БД или CI.
+
+Обязательные тесты: review parser/conditional fields, identity/reservations/
+archive/import, status/verdict, findings, triage/aggregation, cross-references,
+history/cycles/reassessment, provenance/dirty snapshot/external evidence,
+inventory, safe writing, migration preserving historical reports/verdicts,
+optional activation. Общие тесты механизмов переиспользовать; проверить
+интеграцию трёх CLI и отсутствие ложных ошибок при частичной активации.
+
+Обоснование: минимальный переносимый инструментарий, единые формальные
+проверки и прослеживаемость всех трёх подсистем, не подменяющие инженерные
+решения. Связанные контракты: REVIEW_INVENTORY, review policy/template,
+TODO policy, DOCUMENTATION/WORKFLOW, checker/CLI/tests, migration/validation.
+Точные технические схемы и детали parser/diagnostics разрешить при
+интеграционном анализе и реализации без изменения принятых норм.
+
+### Открытое уточнение R10 — единообразное именование CLI
+
+Владелец 2026-12-13 потребовал согласованного именования: прежний набор
+check_docs.py / tasks.py / reviews.py неоднороден. Рассмотрены вариант
+docs.py / tasks.py / reviews.py, префикс check_ у всех трёх, либо другой
+единый подход. Предложение для согласования: именовать по предметной
+области (docs.py, tasks.py, reviews.py), а операцию проверки выражать
+одинаковой подкомандой check. Причина: tasks/reviews имеют и mutating
+операции index/new, поэтому check_ в имени инструмента не отражает его
+назначение. Существующий check_docs.py пока не переименовывать.
+При реализации проверить прежние вызовы и ссылки; переходная оболочка
+для совместимости только при необходимости и без второй реализации.
+Это предложение, конкретные имена ещё не утверждены.
+
+Следующий шаг: закрыть уточнение именования, затем интеграционный анализ
+D1–D37 (согласованность, переиспользование, структура starter, план
+реализации); не начинать новый инструментарий до анализа.
