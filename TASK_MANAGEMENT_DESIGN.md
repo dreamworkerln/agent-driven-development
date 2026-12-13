@@ -151,6 +151,71 @@ PROGRESS обновлять при значимых checkpoints, а не авт�
 снимок Git датирован и не подтверждает будущий checkout. Несколько workstreams
 или отсутствие активной задачи допустимы.
 
+### Согласование №6 — ROADMAP, TODO_INVENTORY и PROGRESS (D13, D14, D17, D18, D21, D26, D27)
+
+**Статус: принято 2026-12-13.** Ответ владельца «продолжаем» после предложения
+№6 трактуется как согласие перейти к следующему согласованию.
+
+ROADMAP — стратегические цели, milestone/release deliverables, крупные
+зависимости и собственные exit criteria этапов. Допустимы ссылки на TODO;
+не копировать вручную статусы и подробные планы задач. Закрытие milestone
+не выводится только из количества закрытых TODO.
+
+TODO остаётся каноническим источником task metadata, scope и acceptance.
+TODO_INVENTORY.md состоит из ручной секции Agreed Next-Action Order
+(ссылки на ID, согласованный порядок и ближайшие действия) и генерируемого
+реестра (одна компактная строка на задачу, ссылки ID на фактические файлы,
+title, design, execution, verification, scheduling). Все записи, включая
+архивные, учитываются при чтении и проверках. Генерируемая секция:
+
+```markdown
+## Generated Task Inventory
+
+<!-- BEGIN GENERATED TODO INVENTORY -->
+
+| ID | Title | Design | Execution | Verification | Scheduling |
+|---|---|---|---|---|---|
+<!-- END GENERATED TODO INVENTORY -->
+```
+
+Команда `tasks.py index` заменяет только содержимое между маркерами.
+Генерация детерминирована, повторный запуск без изменений даёт тот же
+результат, ручная часть сохраняется неизменной. Отсутствующие, повреждённые
+или дублированные маркеры, ошибки исходных metadata запрещают перезапись.
+`tasks.py check` выявляет stale inventory, не исправляет его автоматически.
+Точные правила сортировки, отображения дополнительных полей, синтаксис
+ручной секции и безопасной записи уточнить в CLI-контракте.
+
+Next-Action Order — согласованная последовательность, не priority, dependency,
+scheduling или permission. Может включать будущие WAITING/BLOCKED/DEFERRED
+задачи; это не разрешает начать их до снятия препятствий. Агент не меняет
+порядок самовольно. Ссылка на терминальную задачу как на предстоящую работу
+сигнализируется checker как устаревшая; checker не перепланирует проект.
+
+PROGRESS.md — короткий перезаписываемый checkpoint, не журнал: дата,
+branch/source revision, текущая цель, активные workstreams/задачи, blockers,
+фактические проверки и publication status со ссылками на evidence, ближайшее
+согласованное действие. Допустимы несколько workstreams или их отсутствие.
+Обновлять при значимых изменениях/передаче работы, не после каждого сообщения.
+Перед перезаписью сохранять уникальные факты в TODO/details/evidence;
+ревизия checkpoint описывает фактический снимок, не будущий HEAD.
+
+При значимом checkpoint: актуализировать TODO и evidence, регенерировать
+inventory, обновить PROGRESS, выполнить tasks.py check и check_docs.py,
+сохранить результат согласно проектному workflow. CI не становится
+обязательным. История остаётся в Git, TODO details и evidence.
+
+Ориентиры, не лимиты: ROADMAP 100–200 строк, PROGRESS 80–150, ручная часть
+inventory 20–50, генерируемая — компактная строка на задачу. Разбиение
+активного/архивного индекса или по milestone отложено до практических
+измерений. Не сокращать необходимую информацию ради формального размера.
+
+Обоснование: устраняем дублирование статусов, устаревшие next actions и рост
+inventory/PROGRESS за счёт накопления истории. Связанные будущие контракты:
+TODO policy/template, starter ROADMAP/PROGRESS/AGENTS, tasks.py index/check,
+migration, tests. Реализация не начата. Следующее согласование №7 —
+Acceptance Criteria, Definition of Done, Validation Gates и Evidence.
+
 ## TODO record и ID
 
 ### Согласование №5 — идентификаторы и параллельная работа (D12, D17, D18, D22, D25, D26)
@@ -223,8 +288,7 @@ Checker проверяет уникальность ID (активные и ар
 без обязательной БД, сервера, распределённой блокировки или GitHub.
 UUID и префиксы агентов не выбраны; центральный сервер не требуется.
 Связанные контракты: TODO policy/template, tasks.py new/check, inventory,
-migration и tests. Реализация не начата. Следующее согласование №6 —
-TODO_INVENTORY, ROADMAP и PROGRESS, ручной next-action order.
+migration и tests. Реализация не начата. Согласование №6 принято; см. раздел authority.
 
 ### Согласование №1 — формат метаданных (D11, D14, D18, D20, D26)
 
@@ -511,9 +575,9 @@ inventory, active work references. `index` детерминированно ге
 
 1. Открыть README, этот документ, D1–D10 (starter documentation/workflow),
    MIGRATION, VALIDATION, REFERENCES и текущие starter/tools/templates/tests.
-2. Формат metadata, базовая схема полей, независимые статусы, scheduling
-   и ID allocation/reservations (№1–5) приняты 2026-12-12. Согласовать
-   inventory/ROADMAP/PROGRESS и ручной next-order (№6), acceptance и остальные детали.
+2. Согласования №1–6 приняты 2026-12-12–13: metadata, статусы, scheduling,
+   ID allocation/reservations, inventory/ROADMAP/PROGRESS и next-order.
+   Согласовать AC/DoD/validation/evidence (№7) и остальные детали.
 3. Реализовать D11–D27 в переносимом starter: TODO policy, template, inventory,
    ADR/requirements links, DoD, task details/evidence, обновить AGENTS, ROADMAP,
    PROGRESS, документационные индексы и workflow; убрать дублирующие планы/логи
