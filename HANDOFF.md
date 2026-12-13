@@ -5,6 +5,18 @@
 контракт, не второй PROGRESS и не разрешение на выполнение всех перечисленных
 работ. При расхождениях сверять действующие документы и явные решения владельца.
 
+## Актуализация 2026-12-13
+
+Этот handoff ниже сохраняет исторический контекст 2026-12-12. Текущий маршрут:
+[AGENTS](AGENTS.md) → [README](README.md) → [PROGRESS](PROGRESS.md) →
+[ROADMAP](ROADMAP.md) → [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md).
+D11–D27 (№1–9) и D28–D37 (R1–R10, включая R10.1) концептуально согласованы;
+см. [TODO design](TASK_MANAGEMENT_DESIGN.md) и [Review design](REVIEW_MANAGEMENT_DESIGN.md).
+Интеграционный анализ выполнен; ближайшее действие — согласовать I1–I6,
+начиная с I1. Не повторять уже завершённые согласования по историческому
+маршруту ниже. Реализация новых инструментов ещё не начата; не менять
+IQScope/Chatter, CI или bootstrap без соответствующего задания.
+
 ## 1. Как продолжить в новом чате
 
 Работаем в [dreamworkerln/agent-driven-development](https://github.com/dreamworkerln/agent-driven-development),
