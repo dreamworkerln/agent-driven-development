@@ -424,6 +424,7 @@ verification, exact evidence, явные полномочия) не конфли
 пограничные случаи I1–I6, которые необходимо уточнить до кодирования
 соответствующих контрактов. Отдельной новой инфраструктуры не требуется.
 
-Следующий checkpoint: I1–I6 приняты; закрепить технические schema/CLI/evidence
-contracts и подготовить реализацию по согласованному плану. Настоящий анализ не разрешает работу над IQScope/Chatter, CI,
+Checkpoint 2026-12-14: I1–I6.1 приняты, P0 технические контракты сохранены в
+[TECHNICAL_CONTRACTS.md](TECHNICAL_CONTRACTS.md). Следующее действие P1–P6:
+starter policies/templates, implementation, actual tests и инженерная проверка. Настоящий анализ не разрешает работу над IQScope/Chatter, CI,
 аппаратные прогоны или bootstrap. Код, starter и tests не изменялись.
