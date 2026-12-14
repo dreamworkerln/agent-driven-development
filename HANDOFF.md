@@ -12,9 +12,10 @@
 [ROADMAP](ROADMAP.md) → [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md).
 D11–D27 (№1–9) и D28–D37 (R1–R10, включая R10.1) концептуально согласованы;
 см. [TODO design](TASK_MANAGEMENT_DESIGN.md) и [Review design](REVIEW_MANAGEMENT_DESIGN.md).
-Интеграционный анализ выполнен; I1–I6 приняты. Ближайшее действие —
-закрепить технические schema/CLI/evidence contracts и реализовать согласованные
-нормы по плану P0–P8. Не повторять завершённые согласования по историческому
+Интеграционный анализ выполнен; I1–I6 и I6.1 приняты. P0: технические
+schema/CLI/evidence contracts сохранены в [TECHNICAL_CONTRACTS.md](TECHNICAL_CONTRACTS.md).
+Ближайшее действие — P1 (starter policies/templates/navigation и migration/validation),
+далее реализация и проверки по плану P0–P8. Не повторять завершённые согласования по историческому
 маршруту ниже. Реализация новых инструментов ещё не начата; не менять
 IQScope/Chatter, CI или bootstrap без соответствующего задания.
 
