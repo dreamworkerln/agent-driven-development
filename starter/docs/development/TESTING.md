@@ -10,3 +10,7 @@ performance, soak/hardware — по scope отдельной приёмки.
 pass/fail/skip/not run и ограничения. Отдельно отличать факт запуска, завершение
 и успешную приёмку. Не ослаблять analyzer/CI gates для прохождения тестов без
 согласования. Конкретные команды, пороги и профили пока не заданы.
+Общий DoD — [WORKFLOW](WORKFLOW.md), индивидуальные AC/gates —
+[TODO policy](TODO_MANAGEMENT_POLICY.md), сохранение Recipe/Result/Run —
+[EVIDENCE_POLICY](EVIDENCE_POLICY.md). Проверка независимым ревьюером —
+[REVIEWER](REVIEWER.md), не замена остальным gates.
