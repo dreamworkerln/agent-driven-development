@@ -50,12 +50,15 @@ project/
       REVIEW_MANAGEMENT_POLICY.md
       REVIEWER.md
   todos/
-    TODO_NNN_*.md
+    TODO_NNN_NAME/
+      TODO.md
     evidence/
     archive/
   reviews/
-    REVIEW_NNN_*.md
-    evidence/
+    REVIEW_NNN_NAME/
+      REVIEW.md
+      evidence/                    # собственное evidence, если нужно
+    evidence/                      # общие evidence, если нужны
     archive/
   tools/
     check_docs.py
@@ -69,8 +72,8 @@ project/
 | docs/development/REVIEWER.md | Инженерная методика и role-specific contract |
 | docs/development/REVIEW_MANAGEMENT_POLICY.md | Правила хранения и обработки результатов |
 | REVIEW_INVENTORY.md | Компактный реестр ревью; детали формирования R10 |
-| reviews/REVIEW_NNN_*.md | Канонический отчёт конкретного ревью |
-| reviews/evidence/ | Доказательства выводов; допустим внешний storage |
+| reviews/REVIEW_NNN_NAME/REVIEW.md | Канонический отчёт конкретного ревью (I6.1) |
+| evidence/ внутри каталога REVIEW; reviews/evidence/ | Собственные/общие доказательства; допустим внешний storage |
 | reviews/archive/ | Исторические отчёты; детали архивирования R9 |
 | todos/ | Работы по устранению findings |
 
@@ -96,6 +99,31 @@ REVIEW_INVENTORY создаются по необходимости. Пусто�
 activated); существующие записи без необходимого inventory и битые ссылки
 — ERROR. Не создавать фиктивные ревью. Общая логическая структура и
 обоснование — [INTEGRATION_ANALYSIS.md](INTEGRATION_ANALYSIS.md), I6.
+
+**Уточнение I6.1 — принято владельцем 2026-12-14 (D28/D31/D36/D37).**
+Каждый REVIEW, маленький и большой, имеет отдельный каталог
+`reviews/REVIEW_NNN_SHORT_STABLE_NAME/` с каноническим `REVIEW.md`;
+архивный путь `reviews/archive/REVIEW_NNN_SHORT_STABLE_NAME/REVIEW.md`.
+В малом отчёте достаточно REVIEW.md; крупный может содержать дополнительные
+аналитические файлы и собственный evidence/ по необходимости. Findings,
+metadata, verdict, Finding Triage и reassessment/Addenda остаются в основной
+записи согласно R4–R10/I3; подробности могут быть адресно связаны с ней.
+Не требовать пустых каталогов, фиксированного набора дополнительных файлов
+или второго REVIEW-NNN_DETAILS. Общие evidence (например reviews/evidence/)
+и внешние run остаются отдельно, не дублировать данные. Архивирование
+переносит каталог с собственными материалами; общие/внешние evidence
+не перемещаются автоматически. Сохранять ID и имя каталога, обновлять
+ссылки/индекс. Checker/new/index/search распознают ровно один REVIEW.md
+в каталоге записи, сверяют ID каталога и metadata, проверяют дубликаты
+active/archive, не воспринимают вложенные материалы как отдельные review.
+Заменено прежнее плоское расположение REVIEW_NNN_NAME.md; выбрана единая
+структура для TODO и REVIEW вместо файла+соседней папки или смешанной схемы.
+Причины: предсказуемый discovery, стабильные пути при увеличении отчёта,
+единое архивирование и один элемент верхнего уровня на запись. Миграция
+сохраняет исходные ID, provenance, verdict и evidence; постоянный dual-format
+не обязателен. См. I6.1 в [TODO design](TASK_MANAGEMENT_DESIGN.md) и
+[интеграционном анализе](INTEGRATION_ANALYSIS.md). Связанные контракты:
+R4/R9/R10, review policy/templates, migration/tests.
 
 Запрос review сам по себе не разрешает исправление исходников, изменение
 архитектурных контрактов, создание/закрытие TODO, commit/push, hardware
@@ -266,7 +294,7 @@ AGENTS routing, review template, evidence/coverage guidance, validation.
 
 **Принято владельцем 2026-12-13.** Переиспользовать согласованные принципы
 TODO Management №1–2, №5, №8–9 и общий инструментарий, где применимо.
-Отчёт reviews/REVIEW_NNN_SHORT_STABLE_NAME.md; постоянный REVIEW-ID,
+Отчёт reviews/REVIEW_NNN_SHORT_STABLE_NAME/REVIEW.md (I6.1); постоянный REVIEW-ID,
 независимая от TODO последовательность (минимум три цифры, после 999 —
 1000). Номера не переиспользуются, архивные/retired/reserved ID учитываются;
 при параллельной работе допускается отдельный reviews/ID_RESERVATIONS.json
@@ -315,7 +343,7 @@ provenance, не синоним независимости.
 ```
 
 Для DIRTY checkout дополнительно snapshot_evidence (например
-evidence/REVIEW_014/snapshot.md) с точной идентификацией проверенных
+evidence/snapshot.md) с точной идентификацией проверенных
 изменений, включая необходимые untracked files. Не выдавать dirty state
 за чистый HEAD. Base: {"commit":"<full base SHA>","reason":"Previously
 accepted implementation"}. Для snapshot без сравнения base необязателен.
@@ -752,7 +780,7 @@ FIXED означает существовавший и затем устранё
 {
   "REVIEW_014/F001": {
     "result": "FIXED",
-    "evidence": "evidence/REVIEW_015/F001.md"
+    "evidence": "evidence/F001.md"
   },
   "REVIEW_014/F002": {
     "result": "STILL_PRESENT",
@@ -828,10 +856,12 @@ INVALIDATED для VERDICT не обосновывает новый review gate 
 контракты: R5, R9–R10, TODO №7–8/I1, evidence, inventory, checker/tests.
 
 Архивирование опционально: только COMPLETE/CANCELLED, перенос в
-reviews/archive/ без смены ID/filename, не новый status и не доказательство
+reviews/archive/ каталога записи целиком, без смены ID/имени каталога и
+REVIEW.md (I6.1), не новый status и не доказательство
 исправления. Архив входит в поиск, inventory, triage, re-review, проверку
 ID и связей. Актуализировать входящие/исходящие ссылки и inventory; evidence
-не обязано перемещаться вместе с отчётом и не удаляется автоматически.
+внутри каталога переносится вместе с ним; общие и внешние evidence не обязаны
+перемещаться и не удаляются автоматически.
 Архивный RED остаётся RED. Переиспользовать принципы TODO №8.
 
 Checker: existence previous REVIEW/finding, корректность reassessment
