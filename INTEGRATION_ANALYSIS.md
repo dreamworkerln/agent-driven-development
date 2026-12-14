@@ -2,7 +2,7 @@
 
 Дата: 2026-12-13.
 Проверенный снимок: [5fa39c26bac1828bb94280728fb8af48e22e928d](https://github.com/dreamworkerln/agent-driven-development/tree/5fa39c26bac1828bb94280728fb8af48e22e928d).
-Статус: **анализ выполнен; I1–I2 приняты 2026-12-13, I3–I6 приняты 2026-12-14; интеграционные согласования завершены**.
+Статус: **анализ выполнен; I1–I2 приняты 2026-12-13, I3–I6 приняты 2026-12-14; интеграционные согласования завершены; I6.1 (каталог на запись) принято 2026-12-14**.
 Не новый нормативный контракт, не отчёт о реализованном инструментарии.
 
 ## 1. Scope и источники
@@ -219,7 +219,27 @@ TODO_INVENTORY и опциональным REVIEW_INVENTORY утверждены
 plans/progress убрать из нового starter как дублирующую структуру,
 существующие проекты мигрировать только с сохранением уникальных данных.
 
-## 5. Согласованная логическая структура starter (I6)
+### I6.1. Единый каталог для каждой записи TODO и REVIEW
+
+**Принято владельцем 2026-12-14.** Заменить прежнюю схему плоского
+основного файла и опционального соседнего DETAILS-каталога. Рассмотрены:
+(1) файл + optional details, (2) файл для малых записей, каталог для крупных,
+(3) отдельный каталог для каждой записи. Выбран вариант 3 одновременно для
+TODO и REVIEW: TODO_NNN_NAME/TODO.md и REVIEW_NNN_NAME/REVIEW.md.
+Малые записи имеют только основной файл; дополнительные материалы и
+собственный evidence/ добавляются по необходимости. Общие/внешние evidence
+сохраняют отдельное хранение и правила I6/R8. Архивирование переносит
+каталог записи с собственными материалами; ID и имя каталога неизменны,
+ссылки и inventory актуализируются. Checker различает main records и
+supplements, сверяет ID каталога и metadata, учитывает active/archive.
+Не поддерживать два постоянных канонических расположения; при миграции
+сохранить ID, исходные данные и связи. Причина: один элемент верхнего
+уровня на запись, единая схема, отсутствие переноса main file при росте
+записи и простая навигация агента по inventory. Канонические уточнения
+в [TODO design](TASK_MANAGEMENT_DESIGN.md) и [Review design](REVIEW_MANAGEMENT_DESIGN.md).
+Точные технические контракты и код ещё впереди.
+
+## 5. Согласованная логическая структура starter (I6/I6.1)
 
 Не создавать все показанные папки заранее: дерево показывает назначение.
 
@@ -257,15 +277,19 @@ project/
       TESTING.md
       PERFORMANCE.md
   todos/
-    TODO_NNN_NAME.md
-    TODO_NNN_DETAILS/
+    TODO_NNN_NAME/
+      TODO.md
+      DESIGN.md                    # optional
+      evidence/                    # optional, собственное evidence
     ID_RESERVATIONS.json           # при необходимости
-    evidence/
+    evidence/                      # optional, общее evidence
     archive/
   reviews/                         # при необходимости
-    REVIEW_NNN_NAME.md
+    REVIEW_NNN_NAME/
+      REVIEW.md
+      evidence/                    # optional, собственное evidence
     ID_RESERVATIONS.json
-    evidence/
+    evidence/                      # optional, общее evidence
     archive/
   tools/
     docs.py
@@ -298,8 +322,11 @@ MIGRATION/VALIDATION/REFERENCES, starter, templates и tests.
   только из designated sections, не из любых примеров. TODO/REVIEW ## Metadata,
   REVIEW ## Findings / ### FNNN — title, локальный JSON каждой секции;
   ## Finding Triage и ## Previous Findings Reassessment — отдельные объекты.
-  Не искать запись по шаблону файла внутри evidence/details. Точные правила
-  распознавания archive/records и стабильных anchors закрепить в schemas/examples.
+  По I6.1 искать основные записи только в каталогах TODO_NNN_NAME/TODO.md
+  и REVIEW_NNN_NAME/REVIEW.md непосредственно под domain root или archive/.
+  Не считать вложенные evidence/details отдельными записями. Проверять
+  ID каталога и metadata, наличие main file, уникальность ID active/archive.
+  Точную грамматику discovery и anchors закрепить в schemas/examples.
   Требовать содержание по стадии, не четырнадцать пустых секций; семантическая
   достаточность текста проверяется человеком/агентом.
 - Shared parser: strict JSON (duplicate keys, nonstandard NaN/Infinity,
@@ -379,7 +406,7 @@ P2–P5 могут иметь малые промежуточные коммит
 starter как принятую новую версию. Shared helpers выделять по реальному reuse.
 Интеграционные тесты: minimal architecture-only/optional review, full
 TODO+REVIEW, архив+reservations, stale index repair preserving manual bytes,
-duplicate ID across different filenames, cycles, malformed JSON, unknown refs,
+duplicate ID across different record directories, cycles, malformed JSON, unknown refs,
 reopen prerequisite, review gate before closure, triage many-to-many and
 cancelled successor, addendum/old GREEN, re-review branches, import unknown
 target, dirty snapshot, external storage offline/explicit checks, path spaces/
