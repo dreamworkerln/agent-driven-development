@@ -1,96 +1,109 @@
 # Agent-driven architecture and project development
 
-Переносимый Markdown/Git-шаблон для разработки людьми и coding agents. Версия
-шаблона: **0.1 (pilot)**. Не привязан к языку, GUI, RTOS, Git-хостингу, CI или
-способу доставки коммитов. Цель: подробно хранить архитектуру, загружать только
-нужный контекст, переиспользовать существующие механизмы и не путать намерение,
-реализацию и проверку.
+Переносимая Markdown/Git-методология для людей и coding agents. Цель:
+сохранять инженерную глубину и историю, загружать только нужный контекст,
+переиспользовать существующие механизмы, различать намерение, реализацию
+и проверку. Не привязана к языку, GUI, RTOS, Git-хостингу или CI.
 
-## Текущая доработка пилота
+## Текущее состояние
 
-D1–D10 реализованы в starter 0.1. Дополнение [Repository-native task management
-(D11–D27)](TASK_MANAGEMENT_DESIGN.md) сохраняет результаты исследования, модель
-TODO, открытые детали и план реализации. Пока TODO CLI и новый starter не
-реализованы. Концептуальные согласования TODO Management №1–9 завершены 2026-12-13. 2026-12-13 принята третья
-самостоятельная подсистема Review & Audit Management наряду с Architecture
-Management и TODO Management; её [проект решений](REVIEW_MANAGEMENT_DESIGN.md)
-пока не является реализованным контрактом. R1–R10 / D28–D37 приняты 2026-12-13;
-уточнение R10.1 также принято: docs.py, tasks.py, reviews.py с подкомандой check.
-[Интеграционный анализ D1–D37](INTEGRATION_ANALYSIS.md) выполнен 2026-12-13;
-I1–I6 приняты 2026-12-14. До миграции первого проекта проверить шаблон.
+Историческая реализованная версия 0.1 (pilot) покрывает D1–D10.
+Следующая версия в разработке: D1–D37, R10.1 и I1–I6.2 согласованы,
+[P0 technical contracts](TECHNICAL_CONTRACTS.md) сохранены,
+P1 — политики/шаблоны и навигация интегрированы. Новый инструментарий
+ещё не реализован; это не принятая версия для миграции продукта.
+Следующий шаг P2 — docs.py check и общие Python helpers с сохранением
+существующих регрессионных тестов; P3–P6 — TODO, REVIEW, evidence и проверки.
 
-## Разработка самого шаблона
+## Три подсистемы и общий evidence
 
-Все дальнейшие согласования, дополнения, открытые вопросы и результаты
-проверок сохраняются в этом каталоге по [локальным правилам](AGENTS.md).
-Технические интерфейсы зафиксированы в [TECHNICAL_CONTRACTS.md](TECHNICAL_CONTRACTS.md) (P0, 2026-12-14).
-Текущий следующий шаг — P1: доработать starter policies/templates и migration/validation,
-затем реализовать и проверить инструменты обеих подсистем по согласованному плану. См. собственные [ROADMAP](ROADMAP.md) и
-[PROGRESS](PROGRESS.md). История чата не является обязательным источником
-контекста. Пока работаем обычным редактированием файлов; bootstrap собственной
-системы выполняется после получения пригодного шаблона.
+| Область | Каноническая политика |
+| --- | --- |
+| Architecture Management | [DOCUMENTATION](starter/docs/development/DOCUMENTATION.md) |
+| TODO Management | [TODO_MANAGEMENT_POLICY](starter/docs/development/TODO_MANAGEMENT_POLICY.md) |
+| Review & Audit Management | [REVIEWER](starter/docs/development/REVIEWER.md), [REVIEW_MANAGEMENT_POLICY](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md) |
+| Общий workflow / DoD | [WORKFLOW](starter/docs/development/WORKFLOW.md) |
+| Evidence, эксперименты, внешние журналы | [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md) |
 
 ## Как пользоваться
 
-- [`starter/`](starter/README.md) — минимальный каркас нового проекта. Для
-  существующего проекта это образец, **не копировать поверх действующих файлов**.
-- [`templates/README.md`](templates/README.md) — шаблоны для карточек, спецификаций,
-  ADR, требований, задач, доказательств и карты миграции.
-- [Организация документации](starter/docs/development/DOCUMENTATION.md) —
-  L0–L4, канонические источники, статусы и навигация.
-- [Правила разработки](starter/docs/development/WORKFLOW.md) — обязательный
-  reuse-before-invention, границы согласования, тестирование, handoff.
-- [Миграция](MIGRATION.md) — безопасное применение к существующему репозиторию.
-- [Проверка](VALIDATION.md) — автоматические и ручные проверки.
-- [Источники подхода](REFERENCES.md) — происхождение принципов; не стандарт.
+- [starter/](starter/README.md) — каркас, для существующего проекта образец,
+  не перезаписывать его действующие файлы.
+- [templates/](templates/README.md) — документы, TODO, REVIEW, внешние
+  request/response, recipe/result и карта миграции.
+- [MIGRATION](MIGRATION.md) — сохранение контрактов, ID, истории и evidence.
+- [VALIDATION](VALIDATION.md) — текущие и целевые проверки.
+- [REFERENCES](REFERENCES.md) — происхождение подхода и пределы исследований.
 
-## Структура starter 0.1 (существующий пилот)
-
-Целевая структура следующей версии согласована в [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md), I6/I6.1: одна папка на TODO или REVIEW с основным TODO.md или REVIEW.md. Ниже — исторически реализованный каркас 0.1, до миграции на TODO/Review Management.
+## Целевая структура (I6/I6.1/I6.2)
 
 ```text
 project/
-  AGENTS.md                       # L0 — обязательные правила и маршрут
-  ROADMAP.md                      # этапы, зависимости, scope
-  PROGRESS.md                     # текущее состояние, blockers, next action
+  AGENTS.md
+  README.md
+  ROADMAP.md
+  PROGRESS.md
+  TODO_INVENTORY.md
+  REVIEW_INVENTORY.md           # только при активации
   docs/
-    README.md                     # индекс видов документации
-    ARCHITECTURE.md                # L1 — принципы, границы и зависимости
-    REQUIREMENTS.md               # общие требования и ссылки
+    README.md
+    ARCHITECTURE.md
+    REQUIREMENTS.md
     GLOSSARY.md
     architecture/
-      SYSTEM_MAP.md               # L1 — каталог существующих/будущих механизмов
-      systems/                    # L2 — короткие карточки
-      specifications/             # L3 — подробные контракты
-      contracts/                  # L3 — сквозные ограничения
-    adr/                          # решения и обоснования, отдельно от L0–L4
-    development/                  # workflow, build, CI, testing, performance
-    requirements/                 # детальные требования
-    formats/                      # форматы данных / протоколы / схемы
-    plans/active/                 # текущие планы
-    plans/completed/              # завершённые планы
-    progress/                     # история и ссылки на evidence
-    references/                   # внешние первоисточники
-  tools/check_docs.py             # необязательная механическая проверка
-  <source / tests / evidence>     # L4 — фактический код и результаты
+      SYSTEM_MAP.md
+      systems/
+      specifications/
+      contracts/
+    adr/
+    requirements/
+    formats/
+    references/
+    development/                # policies, workflow, build/testing/performance
+  todos/
+    TODO_NNN_NAME/
+      TODO.md
+      experiments/              # optional, reproducible recipe
+      evidence/                 # optional, compact results
+    archive/
+  reviews/
+    REVIEW_NNN_NAME/
+      REVIEW.md
+      evidence/                 # optional, compact evidence
+    archive/
+  tools/
+    docs.py                     # target; currently check_docs.py
+    tasks.py                    # target
+    reviews.py                  # target
+  <source / tests>
+journal_of_experiments/          # outside Git, actual runs/logs
+journal_of_reviews/              # outside Git, original packages
 ```
 
-L2 и L3 — логические уровни: небольшая подсистема может иметь один документ с
-коротким обзором и детальной частью. Не нужны пустые файлы будущих компонентов,
-второй набор спецификаций или обязательная база данных/RAG. Создавать разделы по
-необходимости. В `starter/` есть лишь короткие индексы для демонстрации маршрута.
+Дерево показывает назначение; не создавать пустые каталоги, фиктивные
+записи или REVIEW_INVENTORY без активации. L2/L3 логические, могут
+совмещаться в одном документе. Один каталог на каждую задачу/ревью.
+В Git остаются канонические records, versioned experiment recipe и
+компактный result. Внешние журналы могут находиться в другом согласованном
+месте, не входят в Git clone.
+
+## Разработка самой методологии
+
+Правила: [AGENTS](AGENTS.md). Состояние: [PROGRESS](PROGRESS.md),
+[ROADMAP](ROADMAP.md). Канонические design records и основания:
+[TODO design](TASK_MANAGEMENT_DESIGN.md), [Review design](REVIEW_MANAGEMENT_DESIGN.md),
+[Integration analysis](INTEGRATION_ANALYSIS.md), [Technical contracts](TECHNICAL_CONTRACTS.md).
+[HANDOFF](HANDOFF.md) сохраняет исторический контекст, не заменяет актуальные
+решения. Все значимые согласования сохранять в репозитории; не требуется
+история чата. Пока обычное редактирование, bootstrap после пригодной версии.
 
 ## Границы пилота
 
-Этот каталог — шаблон, а не действующие инструкции хост-проекта. При внедрении
-сначала сверить его с существующими правилами и согласовать изменения. Правила
-репозитория, принятые архитектурные контракты и ограничения пользователя не
-отменяются шаблоном. Технические параметры (путь checkout, частота сохранения,
-профили CI, инструменты, аппаратные ограничения) задаёт конкретный проект.
-Не копировать фиктивные результаты или незаполненные шаблоны в действующую карту.
-
-Первый пилот — IQScope: реорганизация документации, затем проверка на реальных
-задачах. Шаблон уже выделен в самостоятельный репозиторий по решению владельца
-от 2026-12-12, до пилотного внедрения. Адаптация LoRa Chatter — после пилота и
-по отдельному заданию. Само наличие каркаса не доказывает эффективность
-навигации или соответствие кода архитектуре.
+Универсальная методология не отменяет проектные разрешения, принятые
+контракты, CI/анализаторы и аппаратные ограничения. До внедрения проверить
+шаблон и согласовать конкретный проектный workflow. Не переносить фиктивные
+результаты или placeholders. IQScope — первый пилот после P6, затем
+доработка и bootstrap; LoRa Chatter — по отдельному заданию с сохранением
+ID и evidence. Само наличие каркаса не доказывает эффективность navigation
+или корректность реализации. Продуктовые репозитории не изменять по одному
+только заданию разработки методологии.
