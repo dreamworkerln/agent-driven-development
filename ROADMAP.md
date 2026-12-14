@@ -11,6 +11,7 @@
 - [x] Согласовать стыки I1–I6 из [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md) (завершено 2026-12-14).
 - [x] Согласовать I6.1: один каталог на каждый TODO и REVIEW (2026-12-14).
 - [x] Закрепить [технические schema/CLI/evidence contracts](TECHNICAL_CONTRACTS.md) перед реализацией (P0, 2026-12-14).
+- [x] Согласовать I6.2: Experiment Recipe/Result/Run и Review Exchange (2026-12-14).
 - [ ] Доработать starter, шаблоны, миграцию и проверки; реализовать согласованные инструменты TODO и Review Management с тестами.
 - [ ] Проверить пригодность и переносимость шаблона.
 - [ ] По отдельному заданию применить его в IQScope, проверить навигацию и reuse, устранить недостатки.
