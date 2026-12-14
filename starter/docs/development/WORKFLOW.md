@@ -24,6 +24,16 @@ protocol/codec, resource owner, API и аналогичные архитекту
 5. После изменения обновить карту, карточку и контракт, если обнаружен пробел.
    Не объявлять не найденный механизм отсутствующим без адресного поиска.
 
+## Consistency Gate and task deduplication
+
+Перед новой задачей — [Task Deduplication Gate](TODO_MANAGEMENT_POLICY.md#records-and-identity).
+Перед существенной реализацией проверить согласованность requirements,
+ADR/spec/contracts, scope, AC, plan, dependencies, affected source/tests,
+reuse и разрешений. При противоречии записать обе стороны и согласовать
+решение; не менять контракт или критерий молча. Проверить, что review gate
+не образует логический цикл приёмки. Не выбирать работу автоматически по
+READY, приоритету или ID. Разрешение на design не равно implementation.
+
 ## Task lifecycle
 
 - Проверить задачу, scope, HEAD/branch и рабочее дерево. Уважать чужие изменения.
@@ -42,6 +52,32 @@ protocol/codec, resource owner, API и аналогичные архитекту
   устанавливать системные зависимости без требуемого разрешения.
 - При handoff указать exact HEAD/ref, scope, actual checks + evidence, blockers,
   незавершённое, публикацию/CI по фактическому статусу и next action.
+
+## Definition of Done and closure
+
+Общий DoD применим к инженерным TODO; конкретные AC и gates в задаче,
+project-specific test/quality profiles в BUILD/TESTING/PERFORMANCE.
+Перед закрытием проверить: принятые scope/AC и архитектурные контракты;
+завершённую реализацию; применимые mandatory checks (unit/integration,
+static/complexity, performance/hardware/independent review, если требуются);
+актуальные достаточные evidence с exact revision, реальный результат и
+ограничения; синхронизацию требований/spec/cards/ADR/tests; hard dependencies;
+сохранение/публикацию и разрешения согласно проекту. Не требовать фиктивных
+неприменимых gates. Не ослаблять AC или настройки проверок ради PASS.
+CLOSED только после явного Task Closure Gate по TODO policy; checker,
+успешная сборка или GREEN review сами по себе не закрывают задачу.
+
+Результаты и оснастку хранить по [EVIDENCE_POLICY](EVIDENCE_POLICY.md):
+Recipe/Result в Git, полные Run/логи и оригинальные внешние review packages
+вне Git. Не удалять evidence самостоятельно. Перед новой приёмкой подтвердить
+применимость/доступность обязательных evidence или согласовать повтор.
+
+Checkpoint: обновить соответствующие TODO/REVIEW и compact evidence,
+сгенерировать inventory, сохранить unique facts и переписать PROGRESS,
+выполнить доступные согласованные проверки, затем сохранить/опубликовать
+по проектному workflow. Явно сообщить, что выполнено, какие файлы изменены,
+точные команды/результаты, ограничения, blockers, commit/push/CI факты.
+Новые CLI применять только после реализации; см. project README.
 
 ## Project-specific policy (fill before use)
 
