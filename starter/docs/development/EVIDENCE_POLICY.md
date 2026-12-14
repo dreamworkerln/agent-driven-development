@@ -133,8 +133,39 @@ storage ID, относительный путь к manifest и нужным ар
 }
 ```
 
-Машинный locator размещается в секции ## Evidence Locators; форматы
-manifest и CLI определены техническим контрактом. Абсолютный внешний путь
+Машинный locator размещается в секции ## Evidence Locators (один fenced
+json object; optional local и runs arrays, без неизвестных полей).
+local entry: path относительно содержащего record, внутри project root;
+optional size (неотрицательное целое), sha256 (64 lowercase hex).
+Для явно обозначенного legacy внешнего файла допустим absolute_path
+вместо path, с предупреждением переносимости. Run locator: storage
+(логический ID ASCII letters/digits/underscore/hyphen), run_id (один
+portable path component), manifest (relative file внутри run), optional
+artifacts (unique relative paths). Вместо storage допускается
+absolute_run_path, с предупреждением. Local mapping задаёт storage root;
+run_id добавляется только к storage root. Не разрешать traversal,
+symlink escape, drive/UNC substitution и expansion команд/переменных.
+
+Минимальный manifest внешнего record/run:
+
+```json
+{"run_id":"20261214T130000_TODO038_STAGE_D","artifacts":[{"path":"logs/stress.log","size":128}]}
+```
+
+run_id совпадает с locator; paths уникальны, size обязательный, sha256
+опциональный; optional informational target,created,environment,method,
+scope,result,limitations. Пример иллюстративный, не реальные измерения.
+Если artifacts в locator опущен, явная проверка охватывает все объявленные
+manifest artifacts. --hash проверяет размер и объявленный digest; отсутствие
+digest при запрошенной проверке не считать PASS. Ordinary check не читает
+raw данные. Explicit unavailable/missing digest -> SKIPPED с ненулевым
+exit (2), integrity violation -> ERROR (1) с приоритетом; missing configured
+artifact/hash mismatch ERROR. Не переписывать исторический результат.
+Для review journal использовать тот же locator/manifest: run_id обозначает
+stable external record key, не новый experiment; package transport manifest
+может быть отдельным. Оригинальные request/response identity и digest
+сохранять в компактной записи. Схема locator общая для TODO/REVIEW.
+ Абсолютный внешний путь
 допустим по контракту с оговоркой переносимости; не включать секреты.
 В обычных относительных ссылках не выходить из project root. Не выполнять
 команды или разворачивать небезопасные пути из чужих записей.
