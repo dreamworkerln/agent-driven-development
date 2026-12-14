@@ -268,7 +268,7 @@ verdict needs new REVIEW. No semantic truth judgment by checker.
 
 ## 6. Shared evidence syntax
 
-Accepted I6.2 experiment storage refinement (2026-12-14): see [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md). Experiment Recipe (scripts/config/inputs/instructions/version pins) and compact significant Experiment Result are versioned in Git; full Experiment Run, logs, captures and bulky generated outputs remain in external journal_of_experiments. ZIP is allowed for recipe, not full run archives. Record actual recipe revision/identity and run ID in compact result text; no additional mandatory JSON schema or CLI introduced. Local evidence locators still cover compact results and necessary reproducibility files, not authorization to commit full logs. Lost raw data does not change historical verdict; repeat run receives new ID. External review-package import semantics remain separately open.
+Accepted I6.2 experiment storage refinement (2026-12-14): see [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md). Experiment Recipe (scripts/config/inputs/instructions/version pins) and compact significant Experiment Result are versioned in Git; full Experiment Run, logs, captures and bulky generated outputs remain in external journal_of_experiments. ZIP is allowed for recipe, not full run archives. Record actual recipe revision/identity and run ID in compact result text; no additional mandatory JSON schema or CLI introduced. Local evidence locators still cover compact results and necessary reproducibility files, not authorization to commit full logs. Lost raw data does not change historical verdict; repeat run receives new ID. External review-package import semantics are approved in I6.2 Review Exchange (below).
 
 Engineering facts (exact target, date, provenance, scope, command/method,
 environment/profile, actual result and meaning, limitations, links) in
@@ -492,3 +492,37 @@ diagnostics) implement the approved principles. They are implementation
 specification, not new independent policy. Any meaningful normative change
 discovered during P1–P6 must be presented separately. Current starter/code
 not changed by this document.
+
+## 10. Review Exchange (I6.2, accepted 2026-12-14)
+
+Canonical REVIEW.md and compact request facts in Git; complete outgoing
+packages and original responses in external journal_of_reviews. Use the
+existing evidence.local.json logical storage mapping, e.g. review_journal,
+and Evidence Locators with a stable external package/record identity
+(the existing run_id field is the external record key, not a claim that
+the review is an experiment). A locator can reference its manifest.json
+and selected request/response files; manifest run_id matches the external
+record key. Original request/response package manifests preserve file
+paths, sizes, digests and identity; archive digest or deterministic
+manifest identifies the received package. Package ID/request ID and
+local REVIEW-ID need not coincide. Preserve mapping and actual original
+provenance in compact record; reuse imported_from for imported report
+and its original source, original_id/date, limitations as applicable.
+No new status axis or automatic import command required. Never infer
+verified SHA from current HEAD or silently use incomplete historical
+exceptions as new precise acceptance evidence.
+
+Authorized project agent handles manual export/import using review policy:
+safe staging/extraction, preserve original, match request/snapshot,
+deduplicate repeated digest plus provenance, allocate/reuse ID only for
+same pass, normalize report preserving author/claims, update index/check.
+New review pass gets new REVIEW-ID; supplements/errors in completed report
+use R9 addenda. Ordinary checker remains offline, does not scan incoming/
+outgoing or auto-import; existing structure/availability/integrity levels
+apply to external locators. Separate engineering verification, triage,
+acceptance, implementation and publication. P1 templates REVIEW.md,
+REVIEW_REQUEST.md, REVIEW_RESPONSE.md, REVIEW_PACKAGE_MANIFEST.json.
+Test synthetic repeated import, distinct pass, incomplete provenance,
+loss of external package with preserved record, reciprocal finding links,
+and safe handling of malformed archive paths. These are future verification
+scenarios, not implemented importer or test results.
