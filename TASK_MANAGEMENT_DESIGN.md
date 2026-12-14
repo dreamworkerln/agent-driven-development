@@ -668,6 +668,18 @@ CLOSED с WARNING, незакрытая C с depends_on A становится W
 CANCELLED требует cancellation_reason; SUPERSEDED требует superseded_by
 и описания причины/переносимого scope. Ни один из них не равен CLOSED.
 
+**Уточнение I4 — принято владельцем 2026-12-14.** При CANCELLED/SUPERSEDED
+или существенном изменении scope TODO, связанного с review findings, проверить
+покрытие исходных findings/AC. Для отменённой/заменённой связанной задачи
+checker выдаёт WARNING, не меняет disposition и не переносит ссылки сам.
+Поле origin_findings содержит актуальные обратные связи к Finding Triage;
+после согласованной замены обновить обе стороны и сохранить прежние связи
+в датированном Markdown-пояснении и Git. Архивирование не разрывает связи.
+Отсутствующие ID и несогласованные взаимные ссылки — ERROR. Канонический
+контракт — R7/I4 в [Review design](REVIEW_MANAGEMENT_DESIGN.md), основания
+в [интеграционном анализе](INTEGRATION_ANALYSIS.md). Связанные контракты:
+№2/8, R7/R9, tasks.py/reviews.py checker, tests.
+
 Декомпозиция: checklist для шагов одной задачи, details для объёмных
 материалов, отдельные TODO с собственным scope/AC и depends_on для
 самостоятельно принимаемых работ. Не вводить обязательные Epic/Story/Subtask,
