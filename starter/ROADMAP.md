@@ -8,4 +8,4 @@
 | — | Заполнить при внедрении | — | — | Not scheduled |
 
 Текущая работа: [PROGRESS](PROGRESS.md). Детальные планы —
-[active/completed](docs/plans/README.md). Требования — [requirements](docs/REQUIREMENTS.md).
+в канонических задачах из [TODO_INVENTORY](TODO_INVENTORY.md), если применимо. Стратегические milestone имеют собственные цели и критерии выхода, не дублируют backlog. Требования — [requirements](docs/REQUIREMENTS.md).
