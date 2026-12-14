@@ -268,6 +268,8 @@ verdict needs new REVIEW. No semantic truth judgment by checker.
 
 ## 6. Shared evidence syntax
 
+Accepted I6.2 experiment storage refinement (2026-12-14): see [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md). Experiment Recipe (scripts/config/inputs/instructions/version pins) and compact significant Experiment Result are versioned in Git; full Experiment Run, logs, captures and bulky generated outputs remain in external journal_of_experiments. ZIP is allowed for recipe, not full run archives. Record actual recipe revision/identity and run ID in compact result text; no additional mandatory JSON schema or CLI introduced. Local evidence locators still cover compact results and necessary reproducibility files, not authorization to commit full logs. Lost raw data does not change historical verdict; repeat run receives new ID. External review-package import semantics remain separately open.
+
 Engineering facts (exact target, date, provenance, scope, command/method,
 environment/profile, actual result and meaning, limitations, links) in
 compact Markdown evidence record, can be main TODO/REVIEW or separate
