@@ -9,8 +9,9 @@
 | Требования | [REQUIREMENTS](REQUIREMENTS.md) |
 | Форматы и протоколы | [formats](formats/README.md) |
 | Разработка и проверка | [development](development/README.md) |
-| Планы | [plans](plans/README.md) |
-| История и evidence | [progress](progress/README.md) |
+| Инженерные задачи и планы | [TODO inventory](../TODO_INVENTORY.md) |
+| Ревью и ИАР | [review policy](development/REVIEW_MANAGEMENT_POLICY.md); REVIEW_INVENTORY при активации |
+| Evidence и журналы | [EVIDENCE_POLICY](development/EVIDENCE_POLICY.md) |
 | Внешние источники | [references](references/README.md) |
 | Термины | [GLOSSARY](GLOSSARY.md) |
 
