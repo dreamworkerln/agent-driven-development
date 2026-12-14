@@ -20,8 +20,8 @@
 
 ## Tooling status
 
-Development snapshot (P1): policies/templates of the target revision are
-being integrated. Existing tools/check_docs.py remains the 0.1 checker.
+Development snapshot after P1: policies/templates of the target revision are
+integrated; implementation and full validation remain pending. Existing tools/check_docs.py remains the 0.1 checker.
 Target tools/docs.py check, tasks.py and reviews.py are specified but not
 yet implemented; do not claim new checks passed or adopt this unfinished
 snapshot as an accepted release. Fill real project permissions and tool
