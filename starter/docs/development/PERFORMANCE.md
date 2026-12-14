@@ -9,3 +9,6 @@ percentiles, throughput, ресурсы и состояние diagnostics. Ра�
 сопоставимости. Отдельно отмечать incomplete/cancelled/failed; неизвестное не
 равно нулю. Не сравнивать несовместимые режимы/версии нагрузки без пояснения.
 Конкретные метрики, пороги и способы хранения определяет проект.
+Компактные значимые results и versioned recipe сохранять в Git; полные
+прогоны, raw logs/captures и объёмные derived outputs — внешний журнал
+по [EVIDENCE_POLICY](EVIDENCE_POLICY.md).
