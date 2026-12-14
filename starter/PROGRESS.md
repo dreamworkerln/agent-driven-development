@@ -6,8 +6,16 @@
 - Design / implementation / verification: not assessed.
 - Current blockers and unresolved decisions: not recorded.
 - Latest build / CI / benchmark evidence (exact revision, scope, status, link): none.
-- Next action: agree project-specific scope and workflow.
 - Uncommitted / unpublished state: not assessed; verify actual repository.
 
-Подробная история: [progress archive](docs/progress/README.md).
-Порядок работ: [ROADMAP](ROADMAP.md). Не накапливать здесь полный исторический лог.
+## Active Work
+
+No active tasks recorded. [TODO inventory](TODO_INVENTORY.md).
+
+## Next Action
+
+Agree project-specific scope and workflow.
+
+Стратегия: [ROADMAP](ROADMAP.md). Краткий заменяемый checkpoint; уникальные
+решения/результаты перенести в соответствующие TODO/REVIEW, архитектуру или
+compact evidence перед перезаписью. Не накапливать здесь исторический лог.
