@@ -8,3 +8,4 @@
 явно. Не выдавать host build за target/hardware verification.
 
 Ссылки на реальные конфиги и скрипты добавлять после проверки пути.
+Versioned experiment recipe, build pins и compact results — по [EVIDENCE_POLICY](EVIDENCE_POLICY.md).
