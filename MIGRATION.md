@@ -178,6 +178,7 @@ severity/confidence или GREEN/RED. Local import dates не выдавать �
 
 ## 6. Evidence и большие журналы
 
+По принятому I6.2 (experiments), [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md), различать Recipe (воспроизводимая оснастка, Git), Result (компактный значимый итог, Git) и Run (полный экземпляр прогона, внешний журнал). Из существующих run directories сохранять необходимую оснастку и компактные результаты, фактическую версию recipe, source/build pins и необходимые восстановимые dirty inputs, без копирования общих runner. Не считать наличие оснастки доказательством повторяемости. Не переносить полный run или его ZIP в Git. Удаление внешних данных не часть миграции.
 Не переносить raw IQ, дампы, профили или логи в Git ради новой структуры.
 Один артефакт может использоваться TODO/REVIEW/architecture. Сохранить
 исходную компактную запись и exact target, provenance, scope, method,
