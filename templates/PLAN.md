@@ -1,8 +1,12 @@
 # <Task / milestone plan>
 
-- Status: Draft plan
+- Related TODO / milestone: <actual identity>
 - Base ref/HEAD: <verified revision>
 - Scope / non-goals: <approved scope>
+
+Это supplementary plan, не независимая task record или источник task status.
+Основной scope, AC/gates и metadata остаются в TODO.md; milestone plan
+допустим при самостоятельном общепроектном назначении.
 
 ## Required context
 <Relevant map entries, cards, specifications, ADR, contracts and requirements.>
