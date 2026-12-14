@@ -46,7 +46,7 @@ I1–I6 приняты 2026-12-14. До миграции первого прое
 
 ## Структура starter 0.1 (существующий пилот)
 
-Целевая структура следующей версии согласована в [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md), I6. Ниже — исторически реализованный каркас 0.1, до миграции на TODO/Review Management.
+Целевая структура следующей версии согласована в [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md), I6/I6.1: одна папка на TODO или REVIEW с основным TODO.md или REVIEW.md. Ниже — исторически реализованный каркас 0.1, до миграции на TODO/Review Management.
 
 ```text
 project/
