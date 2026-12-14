@@ -12,7 +12,9 @@
 - [x] Согласовать I6.1: один каталог на каждый TODO и REVIEW (2026-12-14).
 - [x] Закрепить [технические schema/CLI/evidence contracts](TECHNICAL_CONTRACTS.md) перед реализацией (P0, 2026-12-14).
 - [x] Согласовать I6.2: Experiment Recipe/Result/Run и Review Exchange (2026-12-14).
-- [ ] Доработать starter, шаблоны, миграцию и проверки; реализовать согласованные инструменты TODO и Review Management с тестами.
+- [x] P1: интегрировать starter policies, role routing, templates, migration/validation (2026-12-14); полная проверка впереди.
+- [ ] P2: docs.py check и shared helpers; сохранить legacy regression tests.
+- [ ] P3–P6: tasks.py, reviews.py, evidence и интеграционные тесты/независимая проверка.
 - [ ] Проверить пригодность и переносимость шаблона.
 - [ ] По отдельному заданию применить его в IQScope, проверить навигацию и reuse, устранить недостатки.
 - [ ] После получения пригодной версии провести bootstrap разработки самой методологии.
