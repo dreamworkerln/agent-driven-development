@@ -86,6 +86,17 @@ Progressive Disclosure: AGENTS → REVIEWER → REVIEW_MANAGEMENT_POLICY →
 записей или активации Review Management в проекте, которому это пока не нужно;
 политика и шаблоны доступны в универсальной методологии.
 
+**Уточнение I6 — принято владельцем 2026-12-14.** Общий evidence contract
+для architecture/TODO/REVIEW — `docs/development/EVIDENCE_POLICY.md`;
+REVIEW_MANAGEMENT_POLICY определяет review records/triage/verdict,
+REVIEWER — инженерную методику. WORKFLOW определяет общий DoD и маршрут.
+Review policy, templates и CLI поставляются в starter, а reviews/ и
+REVIEW_INVENTORY создаются по необходимости. Пустой валидный реестр
+допустим; отсутствие records/inventory без review references — INFO (not
+activated); существующие записи без необходимого inventory и битые ссылки
+— ERROR. Не создавать фиктивные ревью. Общая логическая структура и
+обоснование — [INTEGRATION_ANALYSIS.md](INTEGRATION_ANALYSIS.md), I6.
+
 Запрос review сам по себе не разрешает исправление исходников, изменение
 архитектурных контрактов, создание/закрытие TODO, commit/push, hardware
 runs вне разрешений, удаление evidence или переписывание исторических
