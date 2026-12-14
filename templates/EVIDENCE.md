@@ -1,6 +1,7 @@
 # <Milestone / test evidence>
 
 - Date: <actual time/timezone>
+- Producer / provenance / actual verification: <who produced data and what was checked>
 - Ref / HEAD / build identity: <verified or unknown>
 - Experiment Recipe / revision / manifest: <actual version and link; if applicable>
 - Experiment Run ID / external locator: <actual identity; if applicable>
