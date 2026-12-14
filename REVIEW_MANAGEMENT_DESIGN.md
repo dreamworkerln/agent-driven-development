@@ -726,6 +726,10 @@ logs, profiles, raw data. Это пример, не обязательное и�
 универсальная схема run.json. TODO/REVIEW ссылаются на один run.
 Не переносить большие данные в Git только для передачи ревьюеру.
 
+**Уточнение I6.2 (experiments) — принято владельцем 2026-12-14.**
+Каноническая [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md) разделяет Experiment Recipe (воспроизводимая оснастка, Git), Experiment Result (компактный значимый итог, Git) и Experiment Run (полный экземпляр прогона, внешний journal_of_experiments). Полные логи и run archives не помещать в Git. Сохранять recipe и значимые results, необходимые source/config pins и восстановимые dirty inputs; общий runner переиспользовать. Утрата raw данных ограничивает проверку исторического результата; повторный опыт — новый run ID, не замена старого. Агент не удаляет журналы самостоятельно. Реализация CLI и проверка воспроизводимости ещё впереди.
+Review-generated experiments используют ту же модель. Согласование external review packages и Review Importer остаётся открытым.
+
 Повторное использование: совпадение target допускает применение после
 оценки; другой scope не расширять автоматически; изменения ревизии —
 impact analysis; недоступность — явное ограничение; сомнение —
