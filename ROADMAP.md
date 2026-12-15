@@ -13,7 +13,7 @@
 - [x] Закрепить [технические schema/CLI/evidence contracts](TECHNICAL_CONTRACTS.md) перед реализацией (P0, 2026-12-14).
 - [x] Согласовать I6.2: Experiment Recipe/Result/Run и Review Exchange (2026-12-14).
 - [x] P1: интегрировать starter policies, role routing, templates, migration/validation (2026-12-14); полная проверка впереди.
-- [ ] P2: docs.py check и shared helpers; сохранить legacy regression tests.
+- [x] P2: docs.py check и shared helpers, 7 legacy + 23 новых тестов PASS (2026-12-15).
 - [ ] P3–P6: tasks.py, reviews.py, evidence и интеграционные тесты/независимая проверка.
 - [ ] Проверить пригодность и переносимость шаблона.
 - [ ] По отдельному заданию применить его в IQScope, проверить навигацию и reuse, устранить недостатки.

@@ -20,9 +20,14 @@
 
 ## Tooling status
 
-Development snapshot after P1: policies/templates of the target revision are
-integrated; implementation and full validation remain pending. Existing tools/check_docs.py remains the 0.1 checker.
-Target tools/docs.py check, tasks.py and reviews.py are specified but not
-yet implemented; do not claim new checks passed or adopt this unfinished
-snapshot as an accepted release. Fill real project permissions and tool
-configuration before use.
+Development snapshot after P2: documentation checker and shared Python
+helpers implemented. Run from the project root:
+
+```sh
+python3 tools/docs.py check
+```
+
+Python 3.9+ standard library; the old check_docs.py name is retired.
+The task/review CLI and evidence checks (P3–P5), full integration and
+independent review (P6) remain pending. Do not treat this snapshot as an
+accepted release. Fill real project permissions and configuration before use.

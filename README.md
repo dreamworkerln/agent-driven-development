@@ -10,10 +10,10 @@
 Историческая реализованная версия 0.1 (pilot) покрывает D1–D10.
 Следующая версия в разработке: D1–D37, R10.1 и I1–I6.2 согласованы,
 [P0 technical contracts](TECHNICAL_CONTRACTS.md) сохранены,
-P1 — политики/шаблоны и навигация интегрированы. Новый инструментарий
-ещё не реализован; это не принятая версия для миграции продукта.
-Следующий шаг P2 — docs.py check и общие Python helpers с сохранением
-существующих регрессионных тестов; P3–P6 — TODO, REVIEW, evidence и проверки.
+P1 — политики/шаблоны и навигация интегрированы. P2 — docs.py check и
+общие Python helpers реализованы, 30 локальных тестов PASS (см. [VALIDATION](VALIDATION.md)).
+Следующий шаг P3 — tasks.py; затем P4–P6 (REVIEW, evidence, integration).
+Это ещё не принятая версия для миграции продукта.
 
 ## Три подсистемы и общий evidence
 
@@ -72,7 +72,7 @@ project/
       evidence/                 # optional, compact evidence
     archive/
   tools/
-    docs.py                     # target; currently check_docs.py
+    docs.py                     # implemented in P2
     tasks.py                    # target
     reviews.py                  # target
   <source / tests>

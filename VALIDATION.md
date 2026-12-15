@@ -2,31 +2,58 @@
 
 ## Status and scope
 
-P1 integrates policies/templates; the target tools are not yet implemented.
+P1 integrated policies/templates; P2 implements docs.py and shared helpers. The domain CLI and full validation remain pending.
 Distinguish historical starter 0.1 results, documentation smoke checks on
 the current snapshot, new-tool unit/integration tests, and practical pilot
 acceptance. Record actual revision, commands, results, environment and
 limitations. A successful mechanical checker is not product acceptance.
 
-## Existing checker (0.1 compatibility)
+## Current checker (P2)
 
-Until P2, the available checker and regression tests are:
+Available checker and regression tests:
 
 ```sh
-python3 starter/tools/check_docs.py --root starter
+python3 starter/tools/docs.py --root starter check
 python3 -m unittest discover -s tests -v
 ```
 
-This checker is Python 3.9+ stdlib, read-only. It checks root entry points,
-local Markdown link targets, reachability of docs/, unique numeric ADR IDs,
-ADR status/replacement and structured L2/L3 fields; warns for large AGENTS.
-Scope: inline Markdown links/reference definitions, excluding fences/inline
-code, relative paths/URL escapes. It does not check heading fragments,
-raw HTML, GitHub-specific slug rules, arbitrary extensions or external URL
-availability. Linked directories with README.md route to it. Only root
-entry points and docs/**/*.md are scanned. Index README exempt from
-architecture metadata. It does not implement TODO/REVIEW/evidence schemas.
-Preserve existing seven regression tests when renaming/extending.
+Python 3.9+ stdlib, read-only. Checks root entry points and optional inventories,
+Markdown under docs/todos/reviews (including archive), local paths and supported
+ATX heading fragments, docs reachability, numeric ADR IDs/status/replacement,
+and L2/L3 fields; warns for large AGENTS. Linked directories with README.md
+route to it. Fences, same-line inline code and HTML comments are excluded from
+link scanning; supported anchors use lowercase, punctuation removal (underscore
+and hyphen retained), whitespace-to-hyphen and duplicate suffixes. Raw HTML,
+full GitHub rendering and external URL availability are not checked; unsupported
+or unscanned Markdown fragments are reported SKIPPED, source line fragments
+check existence only. Symlink trees/documents are not scanned; relative targets
+cannot escape the project root. No TODO/REVIEW/evidence semantic validation yet.
+
+### P2 actual validation (2026-12-15)
+
+Baseline candidate 576150488a6e04fbce8891d1184a8f4293d1f1e4:
+34/34 starter and test files reconstructed via connector and matched Git blob
+SHA; local Linux Python 3.13.5, 26/26 unittest PASS. Additional targeted probes
+reproduced a final callback source-change race, inline-code comment false skip,
+and read-only CLI bytecode creation. Fixed and covered with regression tests;
+also enforced one H1 and reservation recheck at creation. Tested code candidate
+[5db04595](https://github.com/dreamworkerln/agent-driven-development/commit/5db04595cea7c4d51f95b0f4acea5dcc26f626f0),
+all five modified code/test blobs match local tested bytes. After the starter
+README/DOCUMENTATION refresh, reran:
+
+```sh
+python3 starter/tools/docs.py --root starter check
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
+```
+
+27 Markdown documents, 0 errors, 0 warnings, 0 skipped; 30/30 tests PASS
+(7 preserved legacy + 23 new). CLI subprocess test removes the bytecode env
+flag and checks file set and contents in a copied checkout; exit 0/1/2 tested.
+Tested starter README blob 912cc94db40c832195ed603c213c11bc41511c41,
+DOCUMENTATION blob 09ec60bff5f419561207a1c183e24cde0e4ac5f1.
+No CI, Python 3.9 runtime or Windows test; full integration/independent IAR
+remain P6. Shared helpers perform structural checks and optimistic rechecks,
+not distributed locking or semantic acceptance.
 
 ## Target mechanical checks (after P2–P5 implementation)
 
