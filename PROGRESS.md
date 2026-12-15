@@ -48,6 +48,8 @@
 
 ## Следующее действие
 
-Выполнить пилот P7 на IQScope. ИАР1 F006 остаётся отложенным до практической оценки.
+Миграционный scope P7 на IQScope прошёл независимую проверку.
+[Отчёт, ограничения и GDI](IQSCOPE_P7_REPORT.md). P7 открыт до решения владельца.
+ИАР1 F006 остаётся отложенным As Needed.
 
 Маршрут: [AGENTS](AGENTS.md) · [README](README.md) · [ROADMAP](ROADMAP.md) · [TASK_MANAGEMENT_DESIGN](TASK_MANAGEMENT_DESIGN.md) · [REVIEW_MANAGEMENT_DESIGN](REVIEW_MANAGEMENT_DESIGN.md).
