@@ -761,6 +761,57 @@ If findings recur or iterations fail to converge, diagnose their cause.
 No compulsory new regulation, CI or bootstrap. Navigation metrics describe
 observed work only, not a guaranteed context saving.
 
+## P6 после третьего RED (2026-12-15)
+
+SELF_REVIEW, не независимый ИАР. Исходный master
+`18ea4055f070ef8195407376b3f7396e49e7c39e` содержит неизменённую реализацию
+`6382252934781f38bc7c3b5dc3fec11484d73725` и отдельный [ИАР3](AUDIT_P6_RECHECK_2.md).
+Владелец поручил исправить все четыре замечания, без нового глобального
+пересмотра методологии. Исторические RED сохранены; ниже только оценка
+исполнителя. P6 открыт, P7 не начат.
+
+| Finding ИАР3 | Причина и принятое решение | Контроль |
+| --- | --- | --- |
+| F001 (HIGH) | Глобальное маскирование code spans до распознавания link destination уничтожало реальные рёбра. Один последовательный inline token walk сначала различает code в текущем контексте, label (включая code), raw destination и title; изображения потребляются без рёбер. Code внутри link destination/title не открывает code span в следующей прозе. | Raw/percent-encoded destination, единственный и смешанный маршруты в обоих CLI; storage IDs, конкретные SHA-256 success/error и excluded neighbor; missing original/target. |
+| F002 | Same-file target исключался до разбора fragment. Локальные и linked AC теперь объединяются по единому ключу `(resolved path, source line)`; используется уже разобранный текущий документ, без рекурсии. | Same-file anchor, пересечение с локальным AC и истинный дубль; сохранены прежние cross-file проверки. |
+| F003 | Удаление маски inline code склеивало части статуса или теряло лишний токен. Маска остаётся позиционно точной и непустой. | ADR и L2/L3 status fields, invalid prefix/infix/suffix, literal examples и валидные значения. |
+| F004 | Неоднозначность существующего контракта, не доказанный пропуск. Сохранено фактическое поведение: typed finding включает прямые shared locators, верхнеуровневый Evidence как общую опору и Evidence выбранного finding; не соседний finding/Validation/history данного REVIEW. Частную опору помещать в собственное поле. | Четыре различимых storage IDs; независимо ожидаемые три включённых и один исключённый. |
+
+SELF_REVIEW обнаружил дополнительный смежный случай F001: открывающий
+backtick в destination мог влиять на определение code span вокруг HTML
+comment после ссылки. `code_spans` и `link_uses` теперь используют общий
+`inline_tokens`; `strip_comments` не перезапускает разбор посреди label
+после каждого code span. Добавлены контроли с настоящим code, HTML comments,
+соседними ссылками, разными длинами runs, title, reference definition и
+изображениями. Это не полноценный Markdown AST; сложный/многострочный
+синтаксис остаётся вне обещанного подмножества. HTML comments по прежнему
+контракту игнорируются; намерение не менять семантику их удаления, в отличие
+от видимого inline code. Не расширяли границы полномочий, gates, verdicts,
+коды возврата и зависимости. F006 ИАР1 остаётся до P7.
+
+### Проверки и свидетельства
+
+Linux, Python 3.13.5. Отдельные временные копии starter/tests.
+До правок три новых unit/model/docs теста дали FAIL (11 assertions),
+новый cross-CLI F001 тест дал 4 FAIL (raw single/mixed в обоих доменах),
+F004 control прошёл на базе. Диагностика baseline: single exit 0 вместо 2,
+mixed отсутствует `journal: storage not configured`; same-file index 1
+вместо 0; ложное принятие ADR/architecture status. Контрольные кодировки
+percent-encoded не терялись. После правки 11 targeted tests прошли.
+Четыре изолированные мутации production-кода (подавить link с backticks,
+вернуть same-file skip, удалить code mask, исключить shared Evidence из
+scoped discovery) обнаружены отдельными тестами; не общий mutation score.
+
+Checkpoint исправлений: полный suite на окончательном starter/tests запущен,
+итог ещё не получен. Проверенный набор фиксируется после завершения прогона.
+Промежуточный результат не является завершённым SELF_REVIEW.
+
+Структурные проверки starter: docs 29 документов/0 ошибок/0 предупреждений/0
+skipped; tasks/reviews exit 0. Python 3.9 grammar — 16 файлов; runtime
+3.9, 3.12.15, Windows не проверены. История трёх RED неизменна. CI, IQScope,
+Chatter, практический пилот и внешние storage реальные данные не затронуты.
+Независимая повторная проверка точного нового коммита обязательна.
+
 ## Manual acceptance
 
 - Check all migrated source sections against migration map; preserve decisions,

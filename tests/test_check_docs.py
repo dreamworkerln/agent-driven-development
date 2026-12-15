@@ -63,6 +63,24 @@ class CheckDocsTest(unittest.TestCase):
         self.write('docs/adr/ADR-001-old.md', '# Old\n- Status: Superseded\n- Superseded by: [New](ADR-002-new.md)')
         self.assertEqual(self.errors(), [])
 
+    def test_third_iar_status_token_boundaries(self):
+        adr = 'docs/adr/ADR-001-cache.md'
+        self.append('docs/adr/README.md', '[Cache](ADR-001-cache.md)')
+        system = 'docs/architecture/systems/CACHE.md'
+        self.append('docs/architecture/SYSTEM_MAP.md', '[Cache](systems/CACHE.md)')
+        self.write(system, '# Cache\n- Design: Accepted\n- Implementation: Partial\n- Verification: Not tested')
+        for invalid in ('Ac`pending`cepted', 'Accepted `pending`', '`pending`Accepted', 'AcPendingcepted'):
+            with self.subTest(value=invalid):
+                self.write(adr, '# Cache\n- Status: ' + invalid)
+                self.assertTrue(any('missing/invalid ADR Status' in e for e in self.errors()))
+        self.write(adr, '# Cache\n- Status: Accepted\n`- Status: Bad`\n```md\n- Status: Bad\n```')
+        self.assertEqual(self.errors(), [])
+        for field, value in [('Design', 'Ac`pending`cepted'), ('Implementation', 'Par`pending`tial'),
+                             ('Verification', 'Not `pending`tested')]:
+            self.write(system, '# Cache\n- Design: Accepted\n- Implementation: Partial\n- Verification: Not tested'.replace(
+                field + ': ' + {'Design': 'Accepted', 'Implementation': 'Partial', 'Verification': 'Not tested'}[field], field + ': ' + value))
+            self.assertTrue(any('invalid ' + field in e for e in self.errors()))
+
     def test_agents_warning(self):
         self.append('AGENTS.md', 'x' * 11000)
         errors, warnings, _ = checker.check(self.root)

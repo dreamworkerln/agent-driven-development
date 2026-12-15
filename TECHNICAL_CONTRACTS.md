@@ -134,7 +134,7 @@ transferred scope in text, link superseded_by. CLOSED: scope/AC,
 checkpoint and approval per project. No forced empty sections; links to
 details are accepted where they identify substantive content. AC definitions
 may be directly linked from the Acceptance Criteria section (local Markdown,
-optional anchor); validate unique task-local IDs in those selected definitions,
+optional anchor, including sections of the same file); validate unique task-local IDs in those selected definitions,
 not arbitrary recursive links. Count selected definitions by resolved file
 and source line, then check ID uniqueness across those definitions.
 
@@ -341,7 +341,10 @@ Evidence labels. Validation and discovery share the same finding field
 boundaries (recognized label or end of finding). Nested subheadings and
 other bold captions remain in the field. Resolve reference-link uses at their actual position,
 independently of definition position; unused definitions do not add edges.
-Preserve code labels and ignore literal code examples. Reject symlink
+Preserve code labels and ignore literal code examples. Typed finding scope
+includes shared record locators and top-level Evidence compact links (common
+support for all findings), plus the selected finding Evidence; not Validation,
+sibling findings or history. Finding-specific support belongs in its own Evidence. Reject symlink
 components of managed compact evidence before resolving the path.
 Follow referenced compact Markdown evidence records
 and their ## Evidence/## Evidence Locators; visited set stops loops.
@@ -462,7 +465,10 @@ anchors. Supported: ordinary inline Markdown links, angle-bracket paths,
 same-line reference links/definitions (actual uses and definitions separately);
 require a complete definition line including any optional delimited title.
 Validate unused definitions without adding navigation edges. Inline links
-may have empty or code labels. Use angle brackets for spaces or nested
+may have empty or code labels. Recognize a complete inline link before
+interpreting backticks in its destination/title as prose code; literal code
+examples remain opaque. Do not delete code spans to synthesize status values.
+Use angle brackets for spaces or nested
 parentheses in paths. Ignore fenced/inline code examples; percent-decode
 paths, relative link resolver; headings ATX lowercased, punctuation
 stripped, whitespace→hyphen, duplicate suffix -1,-2, document supported

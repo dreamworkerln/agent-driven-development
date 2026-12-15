@@ -14,9 +14,10 @@ TITLE = r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))"""
 OPTIONAL_TITLE = r'(?:[ \t]+' + TITLE + r')?[ \t]*'
 # Simple paths may contain paired parentheses, e.g. result(2).md.
 DESTINATION = r'(<[^>\n]+>|(?:[^\s()<>]|\([^\s()<>]*\))+)'
-LINK = re.compile(r'\[(' + LABEL + r'|)\]\([ \t]*' + DESTINATION + OPTIONAL_TITLE + r'\)')
+LINK_TAIL = re.compile(r'\([ \t]*' + DESTINATION + OPTIONAL_TITLE + r'\)')
 REFERENCE = re.compile(r'^ {0,3}\[(' + LABEL + r')\]:[ \t]*(<[^>\n]+>|[^\s<>]+)' + OPTIONAL_TITLE)
-REF_USE = re.compile(r'\[(' + LABEL + r'|)\](?:\[(' + LABEL + r')?\])?')
+INLINE_START = re.compile(r'[\[\x60]')
+BACKTICKS = re.compile(r'\x60+')
 
 
 def escaped(text, start):
@@ -26,23 +27,28 @@ def escaped(text, start):
     return (start - index) % 2 != 0
 
 
-def code_spans(text, start=0):
-    """Same-line, matching backtick runs. Opening escapes are literal."""
-    runs = list(re.finditer(r'\x60+', text[start:]))
-    next_same, last = {}, {}
-    for i in range(len(runs) - 1, -1, -1):
-        length = len(runs[i].group())
-        next_same[i] = last.get(length)
-        last[length] = i
-    i = 0
-    while i < len(runs):
-        opening = runs[i].start() + start
-        closing = next_same[i]
-        if escaped(text, opening) or closing is None:
-            i += 1
+def backtick_runs(text):
+    """Map each run to its end and the next equal-length run's end.
+
+    A consumer chooses whether a run opens code in its current context;
+    runs inside a recognized link destination/title are literal characters.
+    """
+    runs, next_end = {}, {}
+    for match in reversed(list(BACKTICKS.finditer(text))):
+        length = len(match.group())
+        runs[match.start()] = (match.end(), next_end.get(length))
+        next_end[length] = match.end()
+    return runs
+
+
+def raw_code_spans(text):
+    """Code spans in a label, with no nested link parsing."""
+    end = 0
+    for opening, (_, closing) in sorted(backtick_runs(text).items()):
+        if opening < end or escaped(text, opening) or closing is None:
             continue
-        yield opening, runs[closing].end() + start
-        i = closing + 1
+        yield opening, closing
+        end = closing
 
 
 def code_mask(text):
@@ -57,37 +63,84 @@ def reference_key(label):
     return ' '.join(label.split()).casefold()
 
 
-def link_uses(text, definitions):
-    """Return (start, end, display label, destination) for actual uses."""
-    masked = code_mask(text)
-    position = 0
+def label_end(text, start, runs):
+    """Find a label's closing bracket, treating its code spans as opaque."""
+    pos = start + 1
+    while pos < len(text):
+        char = text[pos]
+        if char == '\\' and pos + 1 < len(text):
+            pos += 2
+        elif char == ']':
+            return pos
+        elif char == '[':
+            return None  # nested brackets outside code are not supported
+        elif pos in runs:
+            run_end, closing = runs[pos]
+            pos = closing if closing is not None and not escaped(text, pos) else run_end
+        else:
+            pos += 1
+    return None
+
+
+def inline_tokens(text, definitions, start=0):
+    """Return (kind, start, end, label, destination) for inline tokens.
+
+    Scan left to right. Code spans at the current position are opaque; an
+    inline link consumes its label, raw destination and title as one token.
+    Backticks in a destination/title cannot pair with code in later prose.
+    """
+    runs = backtick_runs(text)
+    position = start
     while position < len(text):
-        start = masked.find('[', position)
-        if start < 0:
+        token = INLINE_START.search(text, position)
+        if token is None:
             break
+        start = token.start()
         position = start + 1
-        # A real image consumes its complete token but has no link edge.
-        image = start > 0 and text[start - 1] == '!' and not escaped(text, start - 1)
+        if start in runs:
+            run_end, closing = runs[start]
+            position = closing if closing is not None and not escaped(text, start) else run_end
+            if position == closing:
+                yield "code", start, position, None, None
+            continue
         if escaped(text, start):
             continue
-        match = LINK.match(masked, start)
+        end = label_end(text, start, runs)
+        if end is None:
+            continue
+        image = start > 0 and text[start - 1] == '!' and not escaped(text, start - 1)
+        label = text[start + 1:end]
+        match = LINK_TAIL.match(text, end + 1)
         if match:
             position = match.end()
-            if not image and '\x01' not in match[2]:
-                yield start, position, text[match.start(1):match.end(1)], match[2]
+            yield "image" if image else "link", start, position, label, match[1]
             continue
-        match = REF_USE.match(masked, start)
-        if not match:
-            continue
-        label = text[match.start(1):match.end(1)]
-        key = text[match.start(2):match.end(2)] if match[2] is not None else label
-        raw = definitions.get(reference_key(key))
+        ref_end = label_end(text, end + 1, runs) if text[end + 1:end + 2] == '[' else None
+        key = text[end + 2:ref_end] if ref_end is not None else label
+        raw = definitions.get(reference_key(key or label))
         # Undefined reference syntax remains text; do not consume a second
         # bracket that might itself start a valid inline link.
         if raw is not None:
-            position = match.end()
-            if not image and (match[2] is not None or text[position:position + 1] != '('):
-                yield start, position, label, raw
+            position = ref_end + 1 if ref_end is not None else end + 1
+            if ref_end is not None or text[position:position + 1] != '(':
+                yield "image" if image else "link", start, position, label, raw
+
+
+def link_uses(text, definitions):
+    """Return (start, end, display label, destination) for actual uses."""
+    for kind, begin, end, label, raw in inline_tokens(text, definitions):
+        if kind == 'link':
+            yield begin, end, label, raw
+
+
+def code_spans(text, start=0):
+    """Code spans in prose and labels, not destinations/titles."""
+    for kind, begin, end, label, _ in inline_tokens(text, {}, start):
+        if kind == 'code':
+            yield begin, end
+        else:
+            for left, right in raw_code_spans(label):
+                yield begin + 1 + left, begin + 1 + right
 
 
 def strip_comments(line, in_comment):
@@ -103,11 +156,15 @@ def strip_comments(line, in_comment):
             in_comment = False
             continue
         start = line.find('<!--', pos)
-        code = next(code_spans(line, pos), None)
-        if code is not None and (start < 0 or code[0] < start):
-            chunks.append(line[pos:code[1]])
-            pos = code[1]
-        elif start >= 0:
+        # Keep one token walk until an actual comment starts. Restart after
+        # its end, not after each code span (which may be inside a label).
+        for begin, end in code_spans(line, pos):
+            if start >= 0 and start <= begin:
+                break
+            chunks.append(line[pos:end])
+            pos = end
+            start = line.find('<!--', pos)
+        if start >= 0:
             chunks.append(line[pos:start])
             pos = start + 4
             in_comment = True
@@ -164,7 +221,7 @@ class Markdown:
                 title = re.sub(r'[ \t]+#+[ \t]*$', '', heading[2]).strip()
                 self.headings.append(Heading(line_no, len(heading[1]), title))
             self.prose.append((line_no, remainder))
-            self.visible.append((line_no, code_mask(remainder).replace('\x01', '')))
+            self.visible.append((line_no, code_mask(remainder)))
         if active:
             self.unclosed_fence = active[0]
 

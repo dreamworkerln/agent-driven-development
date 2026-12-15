@@ -309,6 +309,105 @@ class IntegrationTest(unittest.TestCase):
         self.task(body=body.replace('[all](criteria.md)', '[all](other.md)'), design='ACCEPTED', execution='IMPLEMENTED')
         self.assertIn('unique local AC', self.cli('tasks', 'index', code=1))
 
+    def test_third_iar_link_token_boundaries(self):
+        cases = [
+            ('[Log](<result`v1`.md>)', ['<result`v1`.md>']),
+            ('[Log](result`v1`.md)', ['result`v1`.md']),
+            ('[Log](<result%60v1%60.md>)', ['<result%60v1%60.md>']),
+            ('[Log](result.md "`title`") [Other](neighbor.md)', ['result.md', 'neighbor.md']),
+            ('[Log](a`v.md) [Other](b`v.md)', ['a`v.md', 'b`v.md']),
+            ('[Log](a`v.md) `[literal](missing.md)` [Other](b.md)', ['a`v.md', 'b.md']),
+            ('[Log](a`v.md) [Other](b.md "`title`")', ['a`v.md', 'b.md']),
+            ('[Log](a`v.md) <!--[hidden](missing.md)--> `code` [Other](b.md)', ['a`v.md', 'b.md']),
+            ('[`code <!-- literal -->`](a`v.md) <!--[hidden](missing.md)--> [Other](b.md)', ['a`v.md', 'b.md']),
+            ('[`a]b`](<result`v1`.md>)', ['<result`v1`.md>']),
+            ('``[literal](<result`v1`.md>)`` [Other](b.md)', ['b.md']),
+            ('[x]`code`(missing.md) ![image](<result`v1`.md>) [Other](b.md)', ['b.md']),
+            ('[x][ref]\n[ref]: <result`v1`.md>\n[unused]: unused.md', ['<result`v1`.md>']),
+        ]
+        for source, expected in cases:
+            with self.subTest(source=source):
+                self.assertEqual([raw for _, raw in Markdown(source).link_uses()], expected)
+
+    def test_third_iar_evidence_destination_integrity(self):
+        storages = {}
+        for storage in ('journal', 'other'):
+            run = self.parent / storage / 'RUN_001'
+            run.mkdir(parents=True)
+            (run / 'run.json').write_text(json.dumps({'run_id': run.name,
+                'artifacts': [artifact('file.bin', b'yes')]}), encoding='utf-8')
+            (run / 'file.bin').write_bytes(b'yes')
+            storages[storage] = str(run.parent)
+        raw = self.parent / 'journal/RUN_001/file.bin'
+        for tool, rid, base in [('tasks', 'TODO_001', 'todos/TODO_001_CACHE'),
+                                ('reviews', 'REVIEW_001', 'reviews/REVIEW_001_AUDIT')]:
+            result = self.write(base + '/result`v1`.md', '# Result\n' + locator_section({'runs': [run_locator('journal')]}))
+            self.write(base + '/neighbor.md', '# Neighbor\n' + locator_section({'runs': [run_locator('other')]}))
+            args = (tool, 'evidence', rid, '--hash')
+            for spelling in ('<result`v1`.md>', '<result%60v1%60.md>'):
+                for mixed in (False, True):
+                    with self.subTest(tool=tool, spelling=spelling, mixed=mixed):
+                        links = '[Log](' + spelling + ')' + (' [Other](neighbor.md)' if mixed else '')
+                        if tool == 'tasks':
+                            self.task(body=BODY + '\n## Evidence\n\n' + links)
+                        else:
+                            self.review(body=REVIEW_BODY.replace('Actual test.', links))
+                        self.cli(tool, 'index')
+                        self.checks()
+                        (self.root / 'evidence.local.json').unlink(missing_ok=True)
+                        out = self.cli(*args, code=2)
+                        self.assertIn('journal: storage not configured', out)
+                        self.assertEqual('other: storage not configured' in out, mixed)
+                        self.write('evidence.local.json', json.dumps({'storages': storages}))
+                        raw.write_bytes(b'yes')
+                        out = self.cli(*args)
+                        self.assertIn(str(raw) + ': SHA-256 verified', out)
+                        other = str(self.parent / 'other/RUN_001/file.bin')
+                        self.assertEqual(other + ': SHA-256 verified' in out, mixed)
+                        raw.write_bytes(b'bad')
+                        out = self.cli(*args, code=1)
+                        self.assertIn(str(raw) + ': SHA-256 or streamed size mismatch', out)
+                        self.assertEqual(other + ': SHA-256 verified' in out, mixed)
+                        raw.unlink()
+                        self.assertIn(str(raw), self.cli(*args, code=1))
+                        raw.write_bytes(b'yes')
+            content = result.read_bytes()
+            result.unlink()
+            self.assertIn('missing target', self.cli('docs', 'check', code=1))
+            result.write_bytes(content)
+
+    def test_third_iar_same_file_criteria(self):
+        detail = '\n## Criteria detail\n\n- AC-01: actual.\n'
+        body = BODY.replace('- AC-01: no data loss.', '[Details](#criteria-detail)') + detail
+        self.task(body=body, design='ACCEPTED', execution='IMPLEMENTED')
+        self.cli('tasks', 'index')
+        self.checks()
+        # Local and anchor scopes overlap, but physical definition is unique.
+        overlap = BODY.replace('- AC-01: no data loss.', '- AC-01: actual.\n\n[Same](#acceptance-criteria)')
+        self.task(body=overlap, design='ACCEPTED', execution='IMPLEMENTED')
+        self.cli('tasks', 'index')
+        self.task(body=body.replace('[Details]', '- AC-01: local.\n\n[Details]'),
+                  design='ACCEPTED', execution='IMPLEMENTED')
+        self.assertIn('unique local AC', self.cli('tasks', 'index', code=1))
+
+    def test_third_iar_shared_finding_scope(self):
+        from test_reviews import finding
+        first = finding().replace('Actual test.', '[Selected](selected.md)')
+        second = finding('F002').replace('Actual test.', '[Sibling](sibling.md)')
+        self.review(body=BASE + '\n## Findings\n\n' + first + second + END +
+                    '\n## Evidence\n\n[Shared](shared.md)\n' +
+                    locator_section({'runs': [run_locator('record_locator')]}))
+        for name, storage in [('selected', 'selected'), ('sibling', 'sibling'), ('shared', 'record_link')]:
+            self.write('reviews/REVIEW_001_AUDIT/' + name + '.md',
+                       '# Result\n' + locator_section({'runs': [run_locator(storage)]}))
+        self.review('REVIEW_002', body=REVIEW_BODY + section('Previous Findings Reassessment',
+                    {'REVIEW_001/F001': {'result': 'FIXED', 'evidence': 'REVIEW_001/F001'}}),
+                    previous_reviews=['REVIEW_001'])
+        out = self.cli('reviews', 'evidence', 'REVIEW_002', '--hash', code=2)
+        for storage in ('record_locator', 'record_link', 'selected'):
+            self.assertIn(storage + ': storage not configured', out)
+        self.assertNotIn('sibling: storage not configured', out)
+
     def test_audit_validation_only_discovery(self):
         # Nothing else reaches this result. Removing Validation from the
         # discovery source list must fail this test (IAR mutation F008).

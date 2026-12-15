@@ -13,8 +13,10 @@ P1–P5.1 реализованы: policies/templates, три CLI (`docs.py`, `ta
 `reviews.py`), общий evidence tooling, [TOOLING](starter/docs/development/TOOLING.md)
 и [PLAYBOOK](starter/docs/development/PLAYBOOK.md).
 P6 открыт. [Первый ИАР](AUDIT_P6.md) на `3af573a` и
-[повторный ИАР](AUDIT_P6_RECHECK.md) на `21edb27` дали RED.
-[Исправления и SELF_REVIEW](P6_REMEDIATION.md), [текущий checkpoint](PROGRESS.md).
+[второй ИАР](AUDIT_P6_RECHECK.md) на `21edb27`,
+[третий ИАР](AUDIT_P6_RECHECK_2.md) на `6382252` дали RED.
+[Предыдущие исправления](P6_REMEDIATION.md), [актуальные проверки и SELF_REVIEW](VALIDATION.md),
+[текущий checkpoint](PROGRESS.md).
 Для закрытия нужен отдельный независимый ИАР новой ревизии.
 Натурные испытания workflows и миграция — P7, на IQScope в отдельной ветке
 по отдельному заданию. Сопровождение методологии — As Needed, upstream-first;

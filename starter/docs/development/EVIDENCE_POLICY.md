@@ -217,8 +217,10 @@ addenda/reassessment, Evidence/Validation и finding Evidence links.
 Reference links учитываются по позиции использования, не определения;
 неиспользованные определения не расширяют выборку. Code labels сохраняют
 ссылку, literal code examples не являются ссылками. Typed finding reference
-включает shared record locators и выбранный finding, не все остальные
-findings/history. Не обходить arbitrary task dependencies или storage tree.
+включает shared record locators, compact links из верхнеуровневого
+## Evidence и Evidence выбранного finding, но не Validation, соседние
+findings/history. Верхнеуровневый ## Evidence — общая опора всех findings;
+ссылки только одного finding помещать в его собственное поле Evidence. Не обходить arbitrary task dependencies или storage tree.
 В JSON относительные пути используют POSIX separators, без dot/dot-dot,
 пустых компонентов, Windows drive/UNC substitution и непереносимых имён.
 Symlink-компоненты compact evidence paths отклоняются до разрешения

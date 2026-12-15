@@ -93,19 +93,18 @@ def ac_definitions(lines):
 def acceptance_criteria(record, md, store):
     lines = body_section(md, 'Acceptance Criteria')
     local = dict(ac_definitions(lines))
-    ac = list(local.values())
+    definitions = {(record.path, number): identifier for number, identifier in local.items()}
     if store is not None:
         start, end = md.section('Acceptance Criteria')
         # Follow explicitly linked criteria once, not arbitrary document graphs.
         # A local definition can link to detail without adding more AC IDs.
-        definitions = {}
         for n, raw in md.link_uses():
             if not start < n < end or n in local:
                 continue
             target, fragment = store.resolve_evidence_link(record.path, raw)
-            if target is None or target.suffix.lower() != '.md' or target == record.path:
+            if target is None or target.suffix.lower() != '.md':
                 continue
-            detail = Markdown(store.read(target))
+            detail = md if target == record.path else Markdown(store.read(target))
             require(detail.unclosed_fence is None, f'{raw}: unclosed criteria fence')
             first, last = 0, len(detail.lines) + 1
             if fragment:
@@ -119,7 +118,7 @@ def acceptance_criteria(record, md, store):
             selected = ((n, line) for n, line in detail.prose if first < n < last)
             for number, identifier in ac_definitions(selected):
                 definitions[target, number] = identifier
-        ac.extend(definitions.values())
+    ac = list(definitions.values())
     require(ac and len(ac) == len(set(ac)), 'Acceptance Criteria: require unique local AC definitions')
 
 

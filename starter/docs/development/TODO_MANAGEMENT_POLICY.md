@@ -88,7 +88,8 @@ scope/AC, gates/evidence and DoD/approval checkpoint. CANCELLED reason;
 SUPERSEDED reason, transferred scope and replacement. Do not invent
 empty sections; link substantive details from main record. AC definitions
 may be in the main Acceptance Criteria section or directly linked local
-Markdown (optional heading anchor; no recursive search). IDs remain unique
+Markdown (optional heading anchor, including sections of the same file;
+no recursive search). IDs remain unique
 within the task; links in a local AC definition may supply its details
 without defining another AC. Overlapping references to one definition
 count once. The same ID defined on distinct lines or in different files
