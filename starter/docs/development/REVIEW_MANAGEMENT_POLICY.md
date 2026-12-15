@@ -62,16 +62,22 @@ and original labels; unknown/unmapped not fabricated verdict. Document
 WARNING, new review without exact target ERROR. Historical structured
 finding metadata may be null for severity/confidence/type/origin/
 acceptance_blocking only with explicit historical unknowns; preserve
-unstructured original statements without pretending coverage. Not new
+unstructured original statements without pretending coverage (inventory notes
+identify structured-only counts for incomplete imports). Not new
 mandatory PASS without adequate applicability and evidence.
 
 Minimum new body ## Scope and ## Governing Contracts (or reason none).
-COMPLETE: ## Findings (structured or explicit none), ## Assessment,
+COMPLETE: ## Findings (structured or explicit `No findings established.`
+or `No findings.`), ## Assessment,
 ## Limitations, ## Validation as applicable. IAR ## Audit Coverage table
 per REVIEWER. No empty artificial sections; link supplementary analysis.
 GREEN/RED/INCONCLUSIVE scoped rationale required, no severity/count formula.
 Compatible current review gate maps GREEN->PASS, RED->FAIL,
-INCONCLUSIVE->INCONCLUSIVE, NOT_ISSUED->NOT_RUN; mismatch not PASS.
+INCONCLUSIVE->INCONCLUSIVE, NOT_ISSUED->NOT_RUN; direct gate mismatch is
+an error (unknown historical verdict can only support INCONCLUSIVE).
+Use a direct REVIEW reference when its verdict is the gate basis. An indirect
+reference to invalidated/incomplete REVIEW in a PASS chain warns to confirm
+the independent basis; generic evidence links do not imply verdict dependency.
 Review candidate before closure; separate independence/scope/evidence/
 applicability judgment and DoD. No automatic TODO acceptance.
 
@@ -107,7 +113,11 @@ is subject, not fixes. Separate ## Finding Triage JSON keyed local F IDs:
 Dispositions PENDING/TRACKED/NO_ACTION/DEFERRED/DISPUTED/RETRACTED.
 TRACKED requires nonempty TODO IDs with reciprocal origin_findings
 full IDs in TODO metadata. Others except PENDING require reason;
-untracked no active todos. Retraction needs evidence. Omitted PENDING.
+untracked no active todos. RETRACTED requires `evidence` in its triage object
+in addition to `reason`: a relative compact Markdown path (optional anchor,
+including an in-record rationale) or a full REVIEW-ID/F-ID. Validate the
+reference and include it in evidence discovery; a generic reason alone is
+insufficient. Other dispositions omit this field. Omitted PENDING.
 Derived NOT_REQUIRED no findings, NOT_STARTED no processing, PARTIAL
 unresolved (PENDING/DEFERRED/DISPUTED), COMPLETE all justified resolved
 dispositions. TRACKED not FIXED; all CLOSED not independent confirmation.
@@ -188,6 +198,8 @@ declared artifacts according to [EVIDENCE_POLICY](EVIDENCE_POLICY.md).
 For new, optional --contracts records actual governing contracts; otherwise
 an explicit note requires manual completion before the review proceeds.
 New IAR records the requested scope as NOT_CHECKED, not completed coverage.
+New validates supplied compact evidence structure before creation; triage,
+reassessment and addenda are recorded after opening the review.
 Explicit index activation publishes a complete file exclusively (same-directory
 temporary file and hard link); filesystems lacking this operation report an
 error without overwriting an existing inventory. Existing indexes use atomic

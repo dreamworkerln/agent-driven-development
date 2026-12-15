@@ -132,7 +132,10 @@ does not by itself mean implementation started. PARTIAL execution:
 transferred scope in text, link superseded_by. CLOSED: scope/AC,
 ## Result (actual outcome and evidence), applicable gates, DoD/closure
 checkpoint and approval per project. No forced empty sections; links to
-details are accepted where they identify substantive content.
+details are accepted where they identify substantive content. AC definitions
+may be directly linked from the Acceptance Criteria section (local Markdown,
+optional anchor); validate unique task-local IDs in those selected definitions,
+not arbitrary recursive links.
 
 Scheduling and aggregation exactly TODO №3/4/7/8 and I1/I2/I3. Check missing/
 self/cyclic dependencies and supersession independently; no READY from
@@ -146,7 +149,11 @@ may omit gates with NOT_RUN; before closure require nonempty applicable
 mandatory set. Aggregate checked against declared values, not semantic
 evidence adequacy. No auto edits. Review gate checks existence and
 compatible status/verdict; scope/target/independence and invalidation
-apply R5/I3. Explicit invalidated verdict cannot support new PASS
+apply R5/I3. Direct gates must match the verdict mapping; unknown historical
+verdict allows INCONCLUSIVE only. Generic indirect evidence links do not
+assert verdict dependency: a PASS chain reaching invalidated/incomplete
+REVIEW emits impact warning; when its verdict is the basis link it directly.
+Explicit invalidated verdict cannot support new PASS
 (ERROR if nonterminal claims PASS from it; historical CLOSED → WARNING).
 Do not invalidate solely because HEAD changed. Historical dependencies,
 gate applicability and closure transitions require engineering review,
@@ -207,7 +214,7 @@ Minimum new body: ## Scope (what/exclusions, target in metadata),
 ## Governing Contracts (applicable sources or reason none).
 COMPLETE: ## Assessment and ## Limitations (actual scope/coverage and
 rationale; state none known if appropriate); ## Findings (structured
-findings or explicit no findings), ## Validation as applicable.
+findings or explicit `No findings established.` / `No findings.`), ## Validation as applicable.
 IAR requires ## Audit Coverage with applicable directions/methods and
 R3 coverage values; do not call partial coverage complete. BLOCKED reason
 and CANCELLED reason in metadata/body. No fake empty findings.
@@ -240,7 +247,11 @@ disposition PENDING/TRACKED/NO_ACTION/DEFERRED/DISPUTED/RETRACTED.
 TRACKED requires nonempty todos, each TODO exists and has origin_findings
 reverse link; optional reason. Other dispositions require reason except
 PENDING; no active todos for untracked disposition (preserve historical
-links in prose). RETRACTED needs supporting evidence in text/links.
+links in prose). RETRACTED needs supporting evidence: in addition to reason,
+`evidence` is a relative compact Markdown record/anchor (including
+identifiable in-record text) or full finding ID. Other dispositions omit it.
+Validate the reference and include it in explicit evidence discovery;
+actual adequacy remains an engineering judgment.
 Missing entry PENDING. Derived triage per R7, I4 warnings for cancelled/
 superseded linked tasks; do not auto redirect. Reciprocal links checked
 even archived. No automatically FIXED.
@@ -323,9 +334,13 @@ locator, if omitted check all declared manifest artifacts. No mandatory
 manifest for purely in-repo text evidence or every temporary run.
 
 Evidence discovery for explicit command: main record and gate evidence,
-target snapshot_evidence, typed Addenda/reassessment evidence; Markdown
+target snapshot_evidence, typed triage retraction/Addenda/reassessment evidence; Markdown
 links to compact records in ## Evidence, ## Validation and finding
-Evidence labels. Follow referenced compact Markdown evidence records
+Evidence labels. Resolve reference-link uses at their actual position,
+independently of definition position; unused definitions do not add edges.
+Preserve code labels and ignore literal code examples. Reject symlink
+components of managed compact evidence before resolving the path.
+Follow referenced compact Markdown evidence records
 and their ## Evidence/## Evidence Locators; visited set stops loops.
 Do not recursively traverse arbitrary links from evidence (e.g. all source
 or other TODO dependency graphs), all external storage, or unrelated
@@ -395,7 +410,10 @@ Unknown ID explicit show/evidence is invalid request (2); existing reference
 to missing ID is integrity error (1). CLI output ordinary text, no database.
 
 Safe new: validate prospective path and all existing record/reservation
-inputs; allocate; exclusive mkdir and create main file without overwrite.
+inputs; allocate; validate prospective main-record evidence structure
+using shared discovery before exclusive mkdir/create (no consumed ID on
+invalid supplied locators). External availability remains explicit. New review
+opens a record, not a triage/history/addendum operation.
 Recheck ID uniqueness including concurrent different-slug same-ID race;
 local recheck is not distributed lock. Report detected conflict and exact
 created paths, do not erase others. Failed partial creation explicitly
@@ -438,7 +456,8 @@ archive and local compact evidence. Do not parse raw source/binaries,
 skip symlinks as managed sources, no external crawling. Preserve D1–D10
 ADR/status/reachability checks for docs; Markdown paths plus supported
 anchors. Supported: ordinary inline Markdown links, angle-bracket paths,
-reference definitions; ignore fences/inline code/examples; percent-decode
+same-line reference links/definitions (actual uses and definitions separately);
+code labels are valid links, ignore fenced/inline code examples; percent-decode
 paths, relative link resolver; headings ATX lowercased, punctuation
 stripped, whitespace→hyphen, duplicate suffix -1,-2, document supported
 subset, don't promise GitHub-specific full renderer/HTML parsing.

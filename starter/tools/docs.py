@@ -11,7 +11,7 @@ import sys
 sys.dont_write_bytecode = True
 
 from common import ContractError, Diagnostics, project_root
-from markdown_support import (Markdown, inline_links, local_destination, local_link,
+from markdown_support import (Markdown, local_destination, local_link,
                               supported_anchor)
 
 ENTRY_FILES = ('AGENTS.md', 'ROADMAP.md', 'PROGRESS.md', 'docs/README.md',
@@ -85,12 +85,15 @@ def inspect(root):
     for path, md in parsed.items():
         rel = path.relative_to(root).as_posix()
         metadata = defaultdict(list)
+        replacement_lines = set()
         if md.unclosed_fence is not None:
             diagnostics.add('ERROR', f'{rel}:{md.unclosed_fence}: unclosed Markdown fence')
         for number, line in md.visible:
             field = re.match(r'^- (Design|Implementation|Verification|Status|Superseded by):\s*(.*?)\s*$', line)
             if field:
                 metadata[field[1]].append(field[2])
+                if field[1] == 'Superseded by':
+                    replacement_lines.add(number)
         for number, raw in md.destinations():
             try:
                 target, fragment = local_link(root, path, raw)
@@ -119,16 +122,17 @@ def inspect(root):
                 diagnostics.add('ERROR', f'{rel}: missing/invalid ADR Status')
             if metadata['Status'] == ['Superseded']:
                 targets = []
-                for value in metadata['Superseded by']:
-                    for match in inline_links(value):
-                        try:
-                            target = local_destination(root, path, match[1])
-                            if (target in parsed and target != path
-                                    and target.is_relative_to(root / 'docs/adr')
-                                    and ADR_NAME.fullmatch(target.name)):
-                                targets.append(target)
-                        except (ValueError, OSError):
-                            pass
+                for number, raw in md.link_uses():
+                    if number not in replacement_lines:
+                        continue
+                    try:
+                        target = local_destination(root, path, raw)
+                        if (target in parsed and target != path
+                                and target.is_relative_to(root / 'docs/adr')
+                                and ADR_NAME.fullmatch(target.name)):
+                            targets.append(target)
+                    except (ValueError, OSError):
+                        pass
                 if not targets:
                     diagnostics.add('ERROR', f'{rel}: Superseded ADR requires a local replacement ADR link')
         if any(rel.startswith(f'docs/architecture/{kind}/') for kind in COMPONENT_DIRS):

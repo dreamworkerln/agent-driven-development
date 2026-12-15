@@ -58,8 +58,11 @@ python3 tools/reviews.py check
 Проверяет обязательные entrypoints, опциональные README/inventories и
 Markdown под docs/, todos/, reviews/, включая архив. Не требует архитектурной
 reachability каждого task/review; проверяет ссылки в них. Проверка ссылок
-поддерживает обычные inline links/reference definitions и ATX headings;
-игнорирует fenced blocks, same-line inline code и HTML comments. Это не
+поддерживает обычные same-line inline links (в том числе code label),
+reference links/definitions и ATX headings. Reference labels разрешаются
+по определениям всего документа; evidence/search используют строку
+фактической ссылки, а docs проверяет также сами определения. Игнорирует
+fenced blocks, literal inline code, images и HTML comments. Это не
 полный Markdown renderer: сложные конструкции, raw HTML, внешние URL и
 непроверенные heading fragments не гарантированно покрыты; см. DOCUMENTATION.
 Source line fragments — проверка существования пути, не проверка номера строки.
@@ -104,6 +107,7 @@ python3 tools/tasks.py check
 ```
 
 new выделяет ID, создаёт основной файл, печатает фактический ID/path;
+проверяет структуру явно добавленного compact evidence до записи;
 не обновляет inventory автоматически. --slug нужен, если ASCII slug
 нельзя вывести из title (например, название целиком кириллицей).
 --reservation-owner OWNER — только заранее согласованный диапазон ID;

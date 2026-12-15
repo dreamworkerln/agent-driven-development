@@ -202,12 +202,18 @@ def parse_review(record, md):
             finding_labels(md, begin, stop)
             info.findings[fid] = data
         if not info.findings:
-            body_section(md, 'Findings')
+            if historical:
+                body_section(md, 'Findings')
+            elif m['status'] == 'COMPLETE':
+                lines = body_section(md, 'Findings')
+                require([line.strip() for _, line in lines if line.strip()] in
+                        (['No findings established.'], ['No findings.']),
+                        'COMPLETE Findings requires structured findings or explicit no findings')
     if has_section(md, 'Finding Triage'):
         info.triage = md.json_section('Finding Triage')
         for fid, item in info.triage.items():
             require(fid in info.findings, f'{fid}: unknown triage finding')
-            fields(item, ('disposition',), ('todos', 'reason'))
+            fields(item, ('disposition',), ('todos', 'reason', 'evidence'))
             enum(item['disposition'], DISPOSITIONS, 'disposition')
             targets = ids(item.get('todos', []), 'TODO', 'triage todos')
             if item['disposition'] == 'TRACKED':
@@ -218,6 +224,11 @@ def parse_review(record, md):
                     string(item.get('reason'), 'triage reason')
             if 'reason' in item:
                 string(item['reason'], 'triage reason')
+            if item['disposition'] == 'RETRACTED':
+                string(item.get('evidence'), 'RETRACTED requires evidence')
+                info.evidence.append((fid + ' retraction', item['evidence'], True))
+            else:
+                require('evidence' not in item, 'triage evidence field is for RETRACTED')
     if has_section(md, 'Previous Findings Reassessment'):
         info.reassessment = md.json_section('Previous Findings Reassessment')
         for ref, item in info.reassessment.items():
@@ -332,7 +343,7 @@ def check_reviews(store):
                 require(info is not None, f'{rid}: invalid review for gate')
                 meta = store.reviews[rid].metadata
                 mapped = {'GREEN': 'PASS', 'RED': 'FAIL', 'INCONCLUSIVE': 'INCONCLUSIVE', 'NOT_ISSUED': 'NOT_RUN'}.get(meta['verdict'])
-                require(gate.get('result') == mapped or gate.get('result') == 'INCONCLUSIVE', f'{rid}: incompatible review gate result')
+                require(gate.get('result') == mapped or (mapped is None and gate.get('result') == 'INCONCLUSIVE'), f'{rid}: incompatible review gate result')
                 if gate.get('result') == 'PASS' and (info.invalidated or info.incomplete):
                     store.diagnostics.add('WARNING' if task.metadata.get('execution') == 'CLOSED' else 'ERROR', f'{tid}: {rid} invalidated/incomplete review cannot establish new PASS; impact review required')
         except (ValueError, OSError) as exc:
@@ -354,6 +365,8 @@ def inventory_body(store):
             notes.append('Invalidated')
         if 'imported_from' in m:
             notes.append('Imported / incomplete' if info.incomplete else 'Imported')
+            if info.incomplete:
+                notes.append('Structured findings only; original coverage not verified')
         values = [f'[{rid}]({path})', cell(m['title']), m['type'], m['review_mode'], m['status'] or 'UNKNOWN', m['verdict'] or 'UNKNOWN', (m['target']['commit'] or 'UNKNOWN')[:12], str(len(info.findings)), info.triage_state(), '; '.join(notes) or '—']
         rows.append('| ' + ' | '.join(values) + ' |')
     return '\n'.join(rows) + '\n'

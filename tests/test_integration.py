@@ -183,6 +183,204 @@ class IntegrationTest(unittest.TestCase):
         self.assertIn('RED', self.cli('reviews', 'show', 'REVIEW_009'))
         self.assertEqual((self.root / 'todos/TODO_007_CACHE/legacy.md').read_bytes(), old_task_bytes)
 
+    def test_audit_markdown_usage_and_definitions(self):
+        md = Markdown('[`a]b`](real.md)\n`[x](missing.md)`\n[x]`code`(missing.md)\n'
+                      '[Label][REF]\n[Ref][]\n[ref]\n![image][ref]\n'
+                      '[Ref]: result.md\n[unused]: unused.md\n')
+        self.assertEqual(list(md.link_uses()), [(1, 'real.md'), (4, 'result.md'),
+                                               (5, 'result.md'), (6, 'result.md')])
+        self.assertEqual(list(md.destinations())[-2:], [(8, 'result.md'), (9, 'unused.md')])
+        original = (self.root / 'AGENTS.md').read_text(encoding='utf-8')
+        self.write('AGENTS.md', original + '\n[`missing`](missing.md)\n')
+        self.assertIn('missing target', self.cli('docs', 'check', code=1))
+        self.write('AGENTS.md', original + '\n`[x](missing.md)`\n[x]`code`(missing.md)\n')
+        self.cli('docs', 'check')
+
+    def test_audit_reference_and_code_label_evidence_integrity(self):
+        run = self.parent / 'journal' / 'RUN_001'
+        run.mkdir(parents=True)
+        raw = run / 'log.txt'
+        raw.write_bytes(b'yes')
+        (run / 'run.json').write_text(json.dumps({'run_id': 'RUN_001',
+            'artifacts': [artifact('log.txt', b'yes')]}), encoding='utf-8')
+        for domain, rid, base in [('tasks', 'TODO_001', 'todos/TODO_001_CACHE'),
+                                  ('reviews', 'REVIEW_001', 'reviews/REVIEW_001_AUDIT')]:
+            for label in ('[Result](result.md)', '[`result`](result.md)', '[Result][ReF]'):
+                with self.subTest(domain=domain, label=label):
+                    body = ('\n## Evidence\n\n' + label + '\n\n[unused]: unused.md\n'
+                            '\n## Notes\n\n[ref]: result.md\n')
+                    if domain == 'tasks':
+                        self.task(body=BODY + body)
+                    else:
+                        self.review(body=REVIEW_BODY + body)
+                    self.write(base + '/result.md', '# Result\n' + locator_section({'runs': [run_locator()]}))
+                    self.write(base + '/unused.md', '# Unused\n' + locator_section({'runs': [run_locator('unrelated')]}))
+                    mapping = self.root / 'evidence.local.json'
+                    mapping.unlink(missing_ok=True)
+                    self.assertIn('storage not configured', self.cli(domain, 'evidence', rid, '--hash', code=2))
+                    self.write('evidence.local.json', json.dumps({'storages': {'experiment_journal': str(run.parent)}}))
+                    raw.write_bytes(b'yes')
+                    self.assertIn('SHA-256 verified', self.cli(domain, 'evidence', rid, '--hash'))
+                    raw.write_bytes(b'bad')
+                    self.assertIn('SHA-256', self.cli(domain, 'evidence', rid, '--hash', code=1))
+                    raw.unlink()
+                    self.cli(domain, 'evidence', rid, '--hash', code=1)
+                    raw.write_bytes(b'yes')
+        # Search uses actual reference usage, not an unused declaration.
+        self.assertIn('result.md', self.cli('tasks', 'search', 'result'))
+        self.assertNotIn('unused.md', self.cli('tasks', 'search', 'unused'))
+
+    def test_audit_typed_finding_reference_scope(self):
+        from test_reviews import finding
+        first = finding().replace('**Evidence:** Actual test.', '**Evidence:** [`first`][proof]')
+        second = finding('F002').replace('**Evidence:** Actual test.', '**Evidence:** [second](second.md)')
+        self.review(body=BASE + '\n## Findings\n\n' + first + second + END + '\n## Notes\n\n[proof]: first.md\n')
+        base = 'reviews/REVIEW_001_AUDIT/'
+        self.write(base + 'first.md', '# First\n' + locator_section({'runs': [run_locator('first_journal')]}))
+        self.write(base + 'second.md', '# Second\n' + locator_section({'runs': [run_locator('second_journal')]}))
+        self.review('REVIEW_002', body=REVIEW_BODY + section('Previous Findings Reassessment',
+                    {'REVIEW_001/F001': {'result': 'FIXED', 'evidence': 'REVIEW_001/F001'}}),
+                    previous_reviews=['REVIEW_001'])
+        out = self.cli('reviews', 'evidence', 'REVIEW_002', '--hash', code=2)
+        self.assertIn('first_journal: storage not configured', out)
+        self.assertNotIn('second_journal: storage not configured', out)
+
+    def test_audit_validation_only_discovery(self):
+        # Nothing else reaches this result. Removing Validation from the
+        # discovery source list must fail this test (IAR mutation F008).
+        raw = self.write('todos/TODO_001_CACHE/actual.bin', b'actual')
+        self.task(body=BODY + '\n## Validation\n\n[Only here][proof]\n\n## Notes\n\n[proof]: result.md\n')
+        self.write('todos/TODO_001_CACHE/result.md', '# Result\n' +
+                   locator_section({'runs': [run_locator()]}))
+        self.assertIn('storage not configured', self.cli('tasks', 'evidence', 'TODO_001', '--hash', code=2))
+        run = self.parent / 'journal' / 'RUN_001'
+        run.mkdir(parents=True)
+        (run / 'actual.bin').write_bytes(raw.read_bytes())
+        (run / 'run.json').write_text(json.dumps({'run_id': 'RUN_001', 'artifacts': [artifact('actual.bin', raw.read_bytes())]}))
+        self.write('evidence.local.json', json.dumps({'storages': {'experiment_journal': str(run.parent)}}))
+        self.assertIn('SHA-256 verified', self.cli('tasks', 'evidence', 'TODO_001', '--hash'))
+        (run / 'actual.bin').unlink()
+        self.cli('tasks', 'evidence', 'TODO_001', '--hash', code=1)
+
+    def test_audit_preflight_new_evidence(self):
+        review_args = ('--type', 'CODE_REVIEW', '--reviewer', 'agent', '--mode', 'INDEPENDENT',
+                       '--repository', 'fixture', '--commit', 'a' * 40, '--checkout', 'CLEAN', '--contracts', 'Contract')
+        for tool, option, extra in [('tasks', '--description', ()), ('reviews', '--scope', review_args)]:
+            for text in ('Actual.' + locator_section({'local': [{'path': '../escape'}]}),
+                         'Actual.\n\n## Evidence\n\n[`missing`](missing.md)\n',
+                         'Actual.' + locator_section({'local': [{'path': 'missing.bin'}]})):
+                before = self.snapshot()
+                self.cli(tool, 'new', 'New record', *extra, option, text, code=2)
+                self.assertEqual(before, self.snapshot())
+            # Valid offline locators are allowed, with no fabricated verification.
+            out = self.cli(tool, 'new', 'New record', *extra, option,
+                           'Actual.' + locator_section({'runs': [run_locator()]}))
+            self.assertIn(('TODO' if tool == 'tasks' else 'REVIEW') + '_001 created', out)
+            self.cli(tool, 'index')
+        self.checks()
+        self.cli('tasks', 'evidence', 'TODO_001', '--hash', code=2)
+        self.cli('reviews', 'evidence', 'REVIEW_001', '--hash', code=2)
+
+    def test_audit_retraction_requires_linked_evidence(self):
+        disposition = {'disposition': 'RETRACTED', 'reason': 'Rechecked'}
+        r = self.review(body=REVIEW_BODY + section('Finding Triage', {'F001': disposition}))
+        for tool in ('reviews', 'tasks'):
+            self.assertIn('RETRACTED requires evidence', self.cli(tool, 'check', code=1))
+        self.assertIn('RETRACTED requires evidence', self.cli('reviews', 'triage', code=1))
+        self.review(body=REVIEW_BODY + section('Finding Triage', {'F001': dict(disposition, evidence='missing.md')}))
+        self.cli('reviews', 'index', code=1)
+        self.review(body=REVIEW_BODY + section('Finding Triage', {'F001': dict(disposition, evidence='proof.md')}))
+        self.write(r.parent.relative_to(self.root) / 'proof.md', '# Retraction proof\n' + locator_section({'runs': [run_locator()]}))
+        self.cli('reviews', 'index')
+        self.checks()
+        self.assertIn('COMPLETE', (self.root / 'REVIEW_INVENTORY.md').read_text())
+        self.assertIn('RED', self.cli('reviews', 'show', 'REVIEW_001'))
+        self.assertIn('storage not configured', self.cli('reviews', 'evidence', 'REVIEW_001', '--hash', code=2))
+        # A linked, identifiable in-record rationale is also allowed.
+        self.review(body=REVIEW_BODY + section('Finding Triage', {'F001': dict(disposition, evidence='#retraction-proof')}) +
+                    '\n## Retraction proof\n\nObserved the contrary result in test run 7.\n')
+        self.cli('reviews', 'index')
+        self.checks()
+
+    def test_audit_complete_requires_structured_or_explicit_none(self):
+        for prose in ('TBD', 'A reproducible blocking failure was found.'):
+            self.review(body=BASE + '\n## Findings\n\n' + prose + END, verdict='GREEN')
+            self.assertIn('explicit no findings', self.cli('reviews', 'index', code=1))
+        self.review(body=BASE + '\n## Findings\n\nNo findings established.\n' + END, verdict='GREEN')
+        self.cli('reviews', 'index')
+        self.checks()
+        # Preserve unstructured historical material, with explicit incomplete coverage.
+        self.review(body=BASE + '\n## Findings\n\nOriginal prose finding.\n' + END +
+                    '\n## Import Limitations\n\nOriginal exact target unknown.\n',
+                    imported_from={'source': 'legacy report', 'original_id': 'old', 'original_date': None,
+                                   'limitations': ['Unknown target']},
+                    target={'repository': 'fixture', 'commit': None, 'checkout': 'UNKNOWN'})
+        self.cli('reviews', 'index')
+        self.assertIn('Structured findings only; original coverage not verified', (self.root / 'REVIEW_INVENTORY.md').read_text())
+        self.checks()
+
+    def test_audit_direct_gate_matrix(self):
+        from task_model import TaskStore
+        ev = '../../reviews/REVIEW_001_AUDIT/REVIEW.md'
+        mapping = {'GREEN': 'PASS', 'RED': 'FAIL', 'INCONCLUSIVE': 'INCONCLUSIVE', 'NOT_ISSUED': 'NOT_RUN'}
+        for verdict, expected in mapping.items():
+            self.review(body=BASE if verdict == 'NOT_ISSUED' else REVIEW_BODY,
+                        status='IN_PROGRESS' if verdict == 'NOT_ISSUED' else 'COMPLETE', verdict=verdict)
+            for result in mapping.values():
+                with self.subTest(verdict=verdict, result=result):
+                    self.task(design='ACCEPTED', execution='IMPLEMENTED', verification=result,
+                              validation_gates=[dict(gate(result, evidence=ev), evidence=ev)])
+                    errors = TaskStore(self.root).diagnostics.messages('ERROR')
+                    self.assertEqual(not errors, result == expected, errors)
+        # Both production CLI entry points enforce the common matrix.
+        self.task(design='ACCEPTED', execution='IMPLEMENTED', verification='INCONCLUSIVE',
+                  validation_gates=[gate('INCONCLUSIVE', evidence=ev)])
+        for tool in ('tasks', 'reviews'):
+            self.assertIn('incompatible review gate', self.cli(tool, 'check', code=1))
+
+    def test_audit_linked_ac_definitions(self):
+        body = BODY.replace('- AC-01: no data loss.', '[Detailed criteria](criteria.md#acceptance-criteria)')
+        self.task(body=body, design='ACCEPTED', execution='IMPLEMENTED')
+        criteria = 'todos/TODO_001_CACHE/criteria.md'
+        self.write(criteria, '# Criteria\n\n## Acceptance Criteria\n\n- AC-01: no data loss.\n\n## Unrelated\n\n- AC-01: unrelated.\n')
+        self.cli('tasks', 'index')
+        self.checks()
+        self.task(body=body.replace('[Detailed criteria]', '- AC-01: local.\n\n[Detailed criteria]'),
+                  design='ACCEPTED', execution='IMPLEMENTED')
+        self.assertIn('unique local AC', self.cli('tasks', 'index', code=1))
+        self.task(body=body, design='ACCEPTED', execution='IMPLEMENTED')
+        self.write(criteria, '# Criteria\n\n## Acceptance Criteria\n\nNo definitions.\n')
+        self.assertIn('unique local AC', self.cli('tasks', 'index', code=1))
+        self.write(criteria, '# Criteria\n\n## Acceptance Criteria\n\n- AC-01: actual.\n- AC-01: duplicate.\n')
+        self.assertIn('unique local AC', self.cli('tasks', 'index', code=1))
+
+    def test_audit_compact_evidence_symlink(self):
+        p = self.task(body=BODY + '\n## Evidence\n\n[Alias](alias.md)\n')
+        real = self.write(p.parent.relative_to(self.root) / 'real.md', '# Evidence\n')
+        (p.parent / 'alias.md').symlink_to(real.name)
+        for tool in ('tasks', 'reviews'):
+            self.assertIn('symlink', self.cli(tool, 'check', code=1))
+        self.task(design='ACCEPTED', execution='IMPLEMENTED', verification='PASS',
+                  validation_gates=[gate(evidence='alias.md')])
+        self.assertIn('symlink', self.cli('tasks', 'index', code=1))
+        self.task(design='ACCEPTED', execution='IMPLEMENTED', verification='PASS',
+                  validation_gates=[gate(evidence='real.md')])
+        self.cli('tasks', 'index')
+        self.cli('tasks', 'evidence', 'TODO_001', '--hash')
+
+    def test_audit_indirect_invalidation_diagnostic(self):
+        r = self.review(body=REVIEW_BODY + addendum(), verdict='GREEN')
+        ev = '../../reviews/REVIEW_001_AUDIT/REVIEW.md'
+        self.task(design='ACCEPTED', execution='IMPLEMENTED', verification='PASS',
+                  validation_gates=[gate(evidence='result.md')])
+        self.write('todos/TODO_001_CACHE/result.md', '# Result\n\n## Evidence\n\n[Review](' + ev + ')\n')
+        self.assertIn('indirect evidence references invalidated', self.cli('tasks', 'index'))
+        self.cli('reviews', 'index')
+        self.assertIn('confirm independent acceptance basis', self.cli('reviews', 'check'))
+        self.task(design='ACCEPTED', execution='IMPLEMENTED', verification='PASS', validation_gates=[gate(evidence=ev)])
+        self.assertIn('cannot establish new PASS', self.cli('tasks', 'check', code=1))
+        self.assertIn('GREEN', r.read_text())
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -119,7 +119,7 @@ def search_details(store, record, query):
         content = store.read(path)
         if query in content.casefold() or query in path.name.casefold():
             yield path
-        for _, raw in Markdown(content).destinations():
+        for _, raw in Markdown(content).link_uses():
             try:
                 target, _ = local_link(store.root, path, raw)
                 if target and target.is_relative_to(record.path.parent) and target.suffix.lower() == '.md' and target.is_file():

@@ -212,13 +212,18 @@ availability читает необходимые manifests и проверяет
 выбранные regular files, без чтения их содержимого. --hash сверяет размер
 и SHA-256 потоково (блоки 1 MiB); идентичные проверки одного файла не
 повторяются в пределах команды. Без объявленных артефактов INFO, не PASS.
-Discovery следует от main record по gate/snapshot/addenda/reassessment,
-Evidence/Validation и finding Evidence links; typed finding reference
+Discovery следует от main record по gate/snapshot/triage retraction/
+addenda/reassessment, Evidence/Validation и finding Evidence links.
+Reference links учитываются по позиции использования, не определения;
+неиспользованные определения не расширяют выборку. Code labels сохраняют
+ссылку, literal code examples не являются ссылками. Typed finding reference
 включает shared record locators и выбранный finding, не все остальные
 findings/history. Не обходить arbitrary task dependencies или storage tree.
 В JSON относительные пути используют POSIX separators, без dot/dot-dot,
 пустых компонентов, Windows drive/UNC substitution и непереносимых имён.
-Символические ссылки/reparse points в artifact paths отклоняются. Проверка
+Symlink-компоненты compact evidence paths отклоняются до разрешения
+пути, даже для внутренних aliases. Символические ссылки/reparse points
+в artifact paths отклоняются. Проверка
 обнаруживает изменения файла во время чтения по metadata и размеру, но не
 является атомарным snapshot всего внешнего хранилища или защитой от
 враждебной конкурентной замены дерева. Не менять журнал во время проверки.

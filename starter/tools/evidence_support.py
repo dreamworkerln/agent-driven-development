@@ -7,7 +7,7 @@ import re
 import stat
 
 from common import ContractError, Diagnostics, fields, strict_object
-from markdown_support import Markdown, local_link
+from markdown_support import Markdown
 from record_validation import FINDING, finding_ref, require
 
 CHUNK = 1024 * 1024
@@ -142,7 +142,7 @@ def compact_links(md, finding=None):
                     active = number
         if active is not None:
             ranges.append((active - 1, end))
-    return [raw for n, raw in md.destinations() if any(a < n < b for a, b in ranges)]
+    return [raw for n, raw in md.link_uses() if any(a < n < b for a, b in ranges)]
 
 
 class EvidenceCatalog:
@@ -198,8 +198,8 @@ class EvidenceCatalog:
         # finding's Evidence links, not unrelated findings or prior history.
         children = list(self.typed.get(path, [])) if finding is None else []
         for raw in compact_links(md, finding):
-            target, _ = local_link(self.store.root, path, raw)
-            if target is not None and target.suffix.lower() == '.md' and target.is_file():
+            target, _ = self.store.resolve_evidence_link(path, raw)
+            if target is not None and target.suffix.lower() == '.md' and (target.is_file() or target == self.store.prospective_path):
                 children.append((self.store.evidence_path(path, raw), finding if target == path else None))
         self.edges[path, finding] = children
 

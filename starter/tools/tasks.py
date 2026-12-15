@@ -94,7 +94,9 @@ def main(argv=None):
             md = Markdown(content)
             if md.metadata() != metadata:
                 raise ContractError('invalid generated metadata')
-            validate_body(Record(tid, root / 'todos' / f'{tid}_{slug}' / 'TODO.md', False, metadata), md)
+            record = Record(tid, root / 'todos' / f'{tid}_{slug}' / 'TODO.md', False, metadata)
+            validate_body(record, md, store)
+            store.preflight_new(record, content)
             store.recheck()
             verify_snapshot(root, store.snapshot)
             path = create_record(root, 'TODO', tid, slug, content, owner=args.reservation_owner)

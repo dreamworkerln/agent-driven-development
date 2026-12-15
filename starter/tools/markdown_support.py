@@ -8,20 +8,81 @@ from common import ContractError, strict_object
 
 FENCE = re.compile(r'^ {0,3}(\x60{3,}|~{3,})(.*)$')
 HEADING = re.compile(r'^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*$')
-INLINE_CODE = re.compile(r'(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)')
-LINK = re.compile(r'(?<!!)\[(?:\\[^\n]|[^\[\]\\\n])+\]\(\s*(<[^>\n]+>|[^\s()]+)(?:\s+[^\n)]*)?\s*\)')
-REFERENCE = re.compile(r'^ {0,3}\[[^\]\n]+\]:\s*(<[^>\n]+>|\S+)')
+LABEL = r'(?:\\[^\n]|[^\[\]\\\n])+'
+LINK = re.compile(r'\[(' + LABEL + r')\]\(\s*(<[^>\n]+>|[^\s()]+)(?:\s+[^\n)]*)?\s*\)')
+REFERENCE = re.compile(r'^ {0,3}\[(' + LABEL + r')\]:\s*(<[^>\n]+>|\S+)')
+REF_USE = re.compile(r'\[(' + LABEL + r')\](?:\[(' + LABEL + r')?\])?')
 
 
-def inline_links(text):
-    """Ordinary inline links, excluding escaped opening brackets."""
-    for match in LINK.finditer(text):
-        start = match.start()
-        index = start
-        while index and text[index - 1] == '\\':
-            index -= 1
-        if (start - index) % 2 == 0:
-            yield match
+def escaped(text, start):
+    index = start
+    while index and text[index - 1] == '\\':
+        index -= 1
+    return (start - index) % 2 != 0
+
+
+def code_spans(text, start=0):
+    """Same-line, matching backtick runs. Opening escapes are literal."""
+    runs = list(re.finditer(r'\x60+', text[start:]))
+    next_same, last = {}, {}
+    for i in range(len(runs) - 1, -1, -1):
+        length = len(runs[i].group())
+        next_same[i] = last.get(length)
+        last[length] = i
+    i = 0
+    while i < len(runs):
+        opening = runs[i].start() + start
+        closing = next_same[i]
+        if escaped(text, opening) or closing is None:
+            i += 1
+            continue
+        yield opening, runs[closing].end() + start
+        i = closing + 1
+
+
+def code_mask(text):
+    """Preserve positions and boundaries, unlike deleting code spans."""
+    mask = list(text)
+    for begin, end in code_spans(text):
+        mask[begin:end] = '\x01' * (end - begin)
+    return ''.join(mask)
+
+
+def reference_key(label):
+    return ' '.join(label.split()).casefold()
+
+
+def link_uses(text, definitions):
+    """Return (start, end, display label, destination) for actual uses."""
+    masked = code_mask(text)
+    position = 0
+    while position < len(text):
+        start = masked.find('[', position)
+        if start < 0:
+            break
+        position = start + 1
+        # A real image consumes its complete token but has no link edge.
+        image = start > 0 and text[start - 1] == '!' and not escaped(text, start - 1)
+        if escaped(text, start):
+            continue
+        match = LINK.match(masked, start)
+        if match:
+            position = match.end()
+            if not image and '\x01' not in match[2]:
+                yield start, position, text[match.start(1):match.end(1)], match[2]
+            continue
+        match = REF_USE.match(masked, start)
+        if not match:
+            continue
+        label = text[match.start(1):match.end(1)]
+        key = text[match.start(2):match.end(2)] if match[2] is not None else label
+        raw = definitions.get(reference_key(key))
+        # Undefined reference syntax remains text; do not consume a second
+        # bracket that might itself start a valid inline link.
+        if raw is not None:
+            position = match.end()
+            if not image and (match[2] is not None or text[position:position + 1] != '('):
+                yield start, position, label, raw
 
 
 def strip_comments(line, in_comment):
@@ -37,10 +98,10 @@ def strip_comments(line, in_comment):
             in_comment = False
             continue
         start = line.find('<!--', pos)
-        code = INLINE_CODE.search(line, pos)
-        if code is not None and (start < 0 or code.start() < start):
-            chunks.append(line[pos:code.end()])
-            pos = code.end()
+        code = next(code_spans(line, pos), None)
+        if code is not None and (start < 0 or code[0] < start):
+            chunks.append(line[pos:code[1]])
+            pos = code[1]
         elif start >= 0:
             chunks.append(line[pos:start])
             pos = start + 4
@@ -98,7 +159,7 @@ class Markdown:
                 title = re.sub(r'[ \t]+#+[ \t]*$', '', heading[2]).strip()
                 self.headings.append(Heading(line_no, len(heading[1]), title))
             self.prose.append((line_no, remainder))
-            self.visible.append((line_no, INLINE_CODE.sub('', remainder)))
+            self.visible.append((line_no, code_mask(remainder).replace('\x01', '')))
         if active:
             self.unclosed_fence = active[0]
 
@@ -133,23 +194,39 @@ class Markdown:
             raise ContractError('record must begin with H1 and ## Metadata')
         return self.json_section('Metadata')
 
-    def destinations(self):
-        for line, text in self.visible:
-            for m in inline_links(text):
-                yield line, m[1]
-            m = REFERENCE.match(text)
-            if m:
-                yield line, m[1]
+    def reference_definitions(self):
+        for line, text in self.prose:
+            match = REFERENCE.match(text)
+            if match:
+                yield line, reference_key(match[1]), match[2]
 
-    def anchors(self):
+    def link_uses(self):
+        """Actual link usage lines, not the positions of their definitions."""
+        definitions, definition_lines = {}, set()
+        for line, key, raw in self.reference_definitions():
+            definitions.setdefault(key, raw)
+            definition_lines.add(line)
+        for line, text in self.prose:
+            if line not in definition_lines:
+                for _, _, _, raw in link_uses(text, definitions):
+                    yield line, raw
+
+    def destinations(self):
+        # Documentation checks also validate definitions, even unused ones.
+        yield from self.link_uses()
+        for line, _, raw in self.reference_definitions():
+            yield line, raw
+
+    def heading_anchors(self):
         used = set()
+        definitions = {}
+        for _, key, raw in self.reference_definitions():
+            definitions.setdefault(key, raw)
         for heading in self.headings:
             # This is a documented subset, not a GitHub renderer.
             title = heading.title
-            for match in reversed(list(inline_links(title))):
-                # Destination group starts after the opening '(' and optional spaces.
-                label = title[match.start() + 1:match.start(1)].rstrip()[:-2]
-                title = title[:match.start()] + label + title[match.end():]
+            for begin, end, label, _ in sorted(link_uses(title, definitions), reverse=True):
+                title = title[:begin] + label + title[end:]
             slug = re.sub(r'[^\w\s-]', '', title.lower())
             slug = re.sub(r'\s+', '-', slug.strip())
             if not slug:
@@ -160,14 +237,17 @@ class Markdown:
                 candidate = f'{slug}-{number}'
                 number += 1
             used.add(candidate)
-        return used
+            yield heading, candidate
+
+    def anchors(self):
+        return {slug for _, slug in self.heading_anchors()}
 
 
 def visible_lines(content):
     yield from Markdown(content).visible
 
 
-def local_link(root, source, raw):
+def local_link(root, source, raw, *, reject_symlinks=False, prospective=None):
     """Resolve ordinary local paths, including same-document fragments.
 
     Return (target, fragment); remote URLs are (None, ''). Root containment
@@ -186,13 +266,23 @@ def local_link(root, source, raw):
             raise ContractError('absolute or nonportable local path')
         if not path and not fragment:
             return None, ''
-        target = (source.parent / path).resolve() if path else source.resolve()
+        unresolved = source.parent / path if path else source
+        if reject_symlinks:
+            # Check before resolve erases symlink components, including aliases
+            # inside root. Relative parent traversal is allowed within root.
+            for component in (*reversed(unresolved.parents), unresolved):
+                if component.is_symlink():
+                    raise ContractError(f'{component}: symlink is not a managed path')
+        target = unresolved.resolve()
         if not target.is_relative_to(root):
             raise ContractError('link escapes project root')
-        if not target.exists():
+        if not target.exists() and target != prospective:
             raise ContractError('missing target')
         if target.is_dir() and (target / 'README.md').is_file():
-            target = (target / 'README.md').resolve()
+            readme = target / 'README.md'
+            if reject_symlinks and readme.is_symlink():
+                raise ContractError(f'{readme}: symlink is not a managed path')
+            target = readme.resolve()
             if not target.is_relative_to(root):
                 raise ContractError('link escapes project root')
         return target, fragment

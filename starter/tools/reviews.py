@@ -54,9 +54,11 @@ def new_review(store, args):
     md = Markdown(content)
     if md.metadata() != metadata:
         raise ContractError('invalid generated metadata')
-    info = parse_review(Record(rid, path, False, metadata), md)
-    for _, raw, _ in info.evidence:
-        store.evidence.collect(store.evidence_path(path, raw))
+    record = Record(rid, path, False, metadata)
+    info = parse_review(record, md)
+    if info.triage or info.reassessment or any(h.level == 2 and h.title == 'Addenda' for h in md.headings):
+        raise ContractError('new review cannot record dispositions/history; edit after creation')
+    store.preflight_new(record, content, info.evidence)
     store.recheck()
     verify_snapshot(store.root, store.snapshot)
     path = create_record(store.root, 'REVIEW', rid, slug, content, owner=args.reservation_owner)

@@ -82,21 +82,56 @@ def validate_metadata(m):
         require(m['design'] == 'ACCEPTED' and m['verification'] == 'PASS', 'CLOSED requires ACCEPTED + PASS')
 
 
-def validate_body(record, md):
+def ac_definitions(lines):
+    ids_found = []
+    for _, line in lines:
+        match = re.match(r'^\s*(?:[-*+]\s+|#{1,6}\s+|\d+\.\s+)(?:\[)?(AC-[0-9]+)(?:\])?(?:[:\s—-]|$)', line)
+        if match:
+            local_number(match[1], 'AC-', 2)
+            ids_found.append(match[1])
+    return ids_found
+
+
+def acceptance_criteria(record, md, store):
+    lines = body_section(md, 'Acceptance Criteria')
+    ac = ac_definitions(lines)
+    if store is not None:
+        start, end = md.section('Acceptance Criteria')
+        # Follow explicitly linked criteria once, not arbitrary document graphs.
+        # A local definition can link to detail without adding more AC IDs.
+        definition_lines = {n for n, line in lines if ac_definitions([(n, line)])}
+        seen = set()
+        for n, raw in md.link_uses():
+            if not start < n < end or n in definition_lines:
+                continue
+            target, fragment = store.resolve_evidence_link(record.path, raw)
+            if target is None or target.suffix.lower() != '.md' or target == record.path:
+                continue
+            detail = Markdown(store.read(target))
+            require(detail.unclosed_fence is None, f'{raw}: unclosed criteria fence')
+            first, last = 0, len(detail.lines) + 1
+            if fragment:
+                heading = next((h for h, slug in detail.heading_anchors() if slug == fragment), None)
+                require(heading is not None, f'{raw}: missing criteria anchor')
+                first = heading.line - 1
+                last = next((h.line for h in detail.headings if h.line > heading.line and h.level <= heading.level), last)
+            elif any(h.level == 2 and h.title == 'Acceptance Criteria' for h in detail.headings):
+                first, last = detail.section('Acceptance Criteria')
+            key = (target, first, last)
+            if key not in seen:
+                seen.add(key)
+                ac.extend(ac_definitions((n, line) for n, line in detail.prose if first < n < last))
+    require(ac and len(ac) == len(set(ac)), 'Acceptance Criteria: require unique local AC definitions')
+
+
+def validate_body(record, md, store=None):
     m = record.metadata
     require(md.unclosed_fence is None, 'unclosed Markdown fence')
     body_section(md, 'Description')
     if (m['execution'] in {'PARTIAL', 'IMPLEMENTED', 'CLOSED'} or
             m['execution'] == 'IN_PROGRESS' and m['design'] == 'ACCEPTED'):
         body_section(md, 'Scope')
-        lines = body_section(md, 'Acceptance Criteria')
-        ac = []
-        for _, line in lines:
-            match = re.match(r'^\s*(?:[-*+]\s+|#{3,6}\s+|\d+\.\s+)(?:\[)?(AC-[0-9]+)(?:\])?(?:[:\s—-]|$)', line)
-            if match:
-                local_number(match[1], 'AC-', 2)
-                ac.append(match[1])
-        require(ac and len(ac) == len(set(ac)), 'Acceptance Criteria: require unique local AC definitions')
+        acceptance_criteria(record, md, store)
     if m['execution'] == 'PARTIAL':
         body_section(md, 'Progress')
     if m['execution'] == 'CLOSED':
@@ -133,10 +168,14 @@ class TaskStore:
         self.review_retired, self.review_ranges = set(), []
         self.review_info = {}
         self.gate_targets = {}
+        self.prospective_path = None
+        self.prospective_content = None
         self.load()
 
     def read(self, path, optional=False):
         path = managed_path(self.root, path)
+        if path == self.prospective_path:
+            return self.prospective_content
         if path not in self.snapshot:
             if optional and not path.exists():
                 self.absent.add(path)
@@ -168,7 +207,7 @@ class TaskStore:
                 md = Markdown(self.read(record.path))
                 require(md.metadata() == record.metadata, 'record changed during discovery')
                 validate_metadata(record.metadata)
-                validate_body(record, md)
+                validate_body(record, md, self)
                 for gate in record.metadata.get('validation_gates', []):
                     if 'evidence' in gate:
                         self.gate_targets[record.id, gate['id']] = self.evidence_path(record.path, gate['evidence'])
@@ -183,18 +222,58 @@ class TaskStore:
             try:
                 self.evidence = EvidenceCatalog(self)
                 self.evidence.structure()
+                if not self.diagnostics.exit_code:
+                    self.check_indirect_review_gates()
             except (ValueError, OSError, RuntimeError) as exc:
                 self.error("evidence", exc)
 
+    def resolve_evidence_link(self, source, raw):
+        return local_link(self.root, source, raw, reject_symlinks=True,
+                          prospective=self.prospective_path)
+
     def evidence_path(self, source, raw):
-        target, fragment = local_link(self.root, source, raw)
-        require(target is not None and target.suffix.lower() == '.md' and target.is_file(),
+        target, fragment = self.resolve_evidence_link(source, raw)
+        require(target is not None and target.suffix.lower() == '.md' and
+                (target.is_file() or target == self.prospective_path),
                 'gate evidence must be a local compact Markdown record')
         md = Markdown(self.read(target))
         require(md.unclosed_fence is None, f'{raw}: unclosed evidence fence')
         if fragment:
             require(supported_anchor(fragment) and fragment in md.anchors(), f'{raw}: missing/unsupported evidence anchor')
         return target
+
+    def preflight_new(self, record, content, typed_evidence=()):
+        """Validate prospective compact evidence without writing a record/ID.
+
+        The overlay is only used for the prospective main file (including its
+        own anchors). Existing evidence is read through the usual snapshot.
+        """
+        require(not record.path.exists() and not record.path.is_symlink(), 'new record already exists')
+        self.prospective_path, self.prospective_content = record.path, content
+        try:
+            catalog = EvidenceCatalog(self)
+            for _, raw, allow_finding in typed_evidence:
+                # A new review cannot assert triage/history; snapshot evidence
+                # is a compact Markdown reference, not a finding identity.
+                require(not allow_finding, 'new review cannot record dispositions/history')
+                catalog.typed.setdefault(record.path, []).append((self.evidence_path(record.path, raw), None))
+            catalog.collect(record.path)
+            require(not self.diagnostics.exit_code, 'prospective evidence structure could not be checked')
+        finally:
+            self.prospective_path = self.prospective_content = None
+
+    def check_indirect_review_gates(self):
+        """Direct gates are strict; generic evidence links are not verdicts."""
+        reviews = {r.path: rid for rid, r in self.reviews.items()}
+        for (tid, gid), target in self.gate_targets.items():
+            gate = next(g for g in self.records[tid].metadata['validation_gates'] if g['id'] == gid)
+            if gate['result'] != 'PASS' or target in reviews:
+                continue
+            for path in self.evidence.collect(target):
+                rid = reviews.get(path)
+                if rid and (self.review_info[rid].invalidated or self.review_info[rid].incomplete):
+                    self.diagnostics.add('WARNING', f'{tid}/{gid}: indirect evidence references invalidated/incomplete {rid}; '
+                                         'confirm independent acceptance basis (review-based gate must link directly)')
 
     def check_graphs(self):
         for label, graph in [('depends_on', {k: r.metadata.get('depends_on', []) for k, r in self.records.items()}),

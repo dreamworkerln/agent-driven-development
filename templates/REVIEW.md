@@ -72,7 +72,9 @@ Each real finding uses one heading and JSON followed by all six labels. -->
 <Explicit untested/missing/excluded scope; state none known if appropriate.>
 
 <!-- Remove unused sections, all placeholders and examples. IAR requires
-Audit Coverage; COMPLETE requires Findings (explicit none if applicable),
+Audit Coverage; COMPLETE requires Findings (`No findings established.` if
+none),
 Assessment, Limitations. Optional Finding Triage, Previous Findings
 Reassessment, Addenda, Import Limitations follow REVIEW_MANAGEMENT_POLICY.
+RETRACTED triage includes reason and evidence reference.
 Never fabricate finding, verdict, provenance or verification. -->

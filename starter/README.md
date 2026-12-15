@@ -22,7 +22,7 @@
 
 ## Tooling status
 
-Development snapshot after P5.1: documentation, TODO and REVIEW checkers,
+Development snapshot during P6: documentation, TODO and REVIEW checkers,
 shared Python helpers, task scheduling, inventories and evidence checks implemented.
 Run from the project root:
 
@@ -37,7 +37,7 @@ Review activation is optional; reviews.py index explicitly creates a missing
 inventory. Ordinary task/review checks validate locator structure without opening
 external journals. Use tasks.py evidence TODO_ID or reviews.py evidence REVIEW_ID
 for selected artifacts; add --hash to stream size/SHA-256 checks.
-P6 technical integration/independent review and P7 real-project workflow validation remain pending. External review exchange
+P6 final independent recheck and P7 real-project workflow validation remain pending. External review exchange
 is an authorized manual workflow, not an implemented archive importer.
 Do not treat this snapshot as an accepted release. Fill real project
 permissions and configuration before use.

@@ -112,7 +112,10 @@ class SchemaTest(unittest.TestCase):
     def test_triage_states_and_conditions(self):
         self.assertEqual(parsed(metadata()).triage_state(), 'NOT_STARTED')
         for disposition, expected in [('DEFERRED', 'PARTIAL'), ('DISPUTED', 'PARTIAL'), ('NO_ACTION', 'COMPLETE'), ('RETRACTED', 'COMPLETE')]:
-            self.assertEqual(parsed(metadata(), BODY + section('Finding Triage', {'F001': {'disposition': disposition, 'reason': 'Actual rationale'}})).triage_state(), expected)
+            item = {'disposition': disposition, 'reason': 'Actual rationale'}
+            if disposition == 'RETRACTED':
+                item['evidence'] = 'result.md'
+            self.assertEqual(parsed(metadata(), BODY + section('Finding Triage', {'F001': item})).triage_state(), expected)
         for obj in ({'F999': {'disposition': 'PENDING'}}, {'F001': {'disposition': 'TRACKED'}},
                     {'F001': {'disposition': 'NO_ACTION'}}, {'F001': {'disposition': 'PENDING', 'todos': ['TODO_001']}}):
             with self.subTest(obj=obj), self.assertRaises(ContractError):

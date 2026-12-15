@@ -7,18 +7,16 @@
 
 ## Текущее состояние
 
-Историческая реализованная версия 0.1 (pilot) покрывает D1–D10.
-Следующая версия в разработке: D1–D37, R10.1 и I1–I6.2 согласованы,
-[P0 technical contracts](TECHNICAL_CONTRACTS.md) сохранены,
-P1 — политики/шаблоны и навигация интегрированы. P2 — docs.py check и
-общие Python helpers реализованы, 30 локальных тестов PASS (см. [VALIDATION](VALIDATION.md)).
-P3 — tasks.py и task_model.py реализованы; 42/42 локальных тестов PASS.
-P4 — reviews.py, review_model.py и общие межсистемные проверки реализованы;
-54/54 локальных тестов PASS. P5 — общий evidence tooling реализован;
-68/68 локальных тестов PASS на P5. P5.1 — Operational Documentation:
-[TOOLING](starter/docs/development/TOOLING.md) и [PLAYBOOK](starter/docs/development/PLAYBOOK.md),
-маршрутизация из AGENTS. Следующий шаг P6 — техническая проверка:
-регрессии, интеграция, малые fixtures, независимый ИАР и исправления.
+Историческая версия 0.1 покрывает D1–D10. D1–D37, R10.1 и I1–I6.2
+согласованы, [P0 technical contracts](TECHNICAL_CONTRACTS.md) сохранены,
+P1–P5.1 реализованы: policies/templates, три CLI (`docs.py`, `tasks.py`,
+`reviews.py`), общий evidence tooling, [TOOLING](starter/docs/development/TOOLING.md)
+и [PLAYBOOK](starter/docs/development/PLAYBOOK.md).
+P6: независимый [ИАР](AUDIT_P6.md) RED на содержимом `3af573a`
+(74/74 на Linux/Python 3.12.3); после объединённых исправлений локально
+85/85 PASS (Python 3.13.5). Follow-up SELF_REVIEW и результаты в
+[VALIDATION](VALIDATION.md), текущий статус в [PROGRESS](PROGRESS.md).
+Повторный независимый ИАР исправленного кандидата ещё впереди.
 Натурные испытания workflows и миграция — P7, на IQScope в отдельной ветке
 по отдельному заданию. Сопровождение методологии — As Needed, upstream-first;
 см. [принятое уточнение](INTEGRATION_ANALYSIS.md#p6p7--пилот-и-сопровождение-as-needed-принято-2026-12-15).

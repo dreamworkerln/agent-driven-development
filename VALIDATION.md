@@ -509,6 +509,114 @@ not these findings before its own analysis, to reduce anchoring. Compare
 reports, resolve material findings and reproduce failing baselines before
 fixing, then rerun actual tests. P6 remains open.
 
+## P6 independent IAR and combined remediation (2026-12-15)
+
+Independent report: [AUDIT_P6.md](AUDIT_P6.md), preserved byte-for-byte
+from the supplied file, SHA-256
+`a4fcc066386cbf10acac425b6fde9e11be46292f0effe8e122a33ab010d45412`.
+Original verdict RED, eight findings, three acceptance-blocking. The
+reviewer's `.git` was empty; do not rewrite that provenance limitation.
+The reviewer reported 74/74 PASS on Linux/Python 3.12.3 (19.963 s), three
+starter checks exit 0, 22 help invocations exit 0 and 16 Python files
+parsed with the 3.9 grammar. These are supplied independent results,
+not this implementation agent's run. Recomputed the report's manifest
+from `git ls-tree -r --name-only -z 3af573a` and `git show` of each file:
+76 sorted `sha256sum`-style lines `DIGEST  ./PATH\n`, UTF-8, produced
+`ead0804c9d06998f579a82801b6ed09904d07925e8a959815afdcd89c74f73c6`,
+exactly the reported aggregate. This confirms the reviewed file content
+matches the whole Git tree of `3af573a708a999ced0866eff0862c7ce7402dcd0`,
+not that the external reviewer had Git metadata or ran BASE..TARGET.
+
+Owner authorized remediation after comparing the independent and
+follow-up self-review findings. Base `96273c8b8ac8a9813cd8979e3eeacbe426e53532`
+restored/confirmed through GDI; same production/test base as audited.
+No change to D1–D37 core decisions, no new subsystem or synthetic project.
+The following IDs distinguish the two reports. "Implemented" means local
+remediation, not an independent finding reassessment or GREEN.
+
+| Independent IAR | SELF_REVIEW | Remediation / disposition |
+| --- | --- | --- |
+| F001, F002 | F001, reference observation in G03 | Shared Markdown usage edges preserve code labels, exclude literal code and images, resolve reference definitions document-wide but attach edges to actual usage lines. Docs validates definitions; evidence/search follow uses. ADR replacement/heading anchors use shared parsing. Implemented. |
+| F003 | G01 (related) | Direct review-gate compatibility matrix enforced, including INCONCLUSIVE; unknown historical verdict permits only INCONCLUSIVE for applicable direct gate. Implemented. |
+| F004 | — | RETRACTED requires explicit supporting evidence pointer plus reason (compact local Markdown/anchor or full finding reference); validate and discover it via existing typed evidence mechanisms. Original verdict/finding preserved. Implemented. |
+| F005 | G03 | Fresh COMPLETE requires structured findings or explicit no-findings declaration (`No findings established.` / `No findings.`). Incomplete historical imports remain supported, inventory notes identify structured-only count/coverage limitation. Implemented. |
+| F006 | — | Deferred As Needed to actual IQScope P7 use; global structural gate for read-only commands remains documented. Not a blocker. |
+| F007 | — | AGENTS/README current-phase routing corrected; starter README identifies pending final independent recheck. Implemented. |
+| F008 | — | Added a Validation-only evidence test, and proved it detects the exact mutation from the independent audit. Implemented. |
+| — | F002 | Both new entrypoints preflight compact evidence via shared catalog with one prospective main-file overlay; reject invalid inputs before creating directory/consuming ID. New review does not process dispositions/history/addenda; external availability remains explicit. Implemented. |
+| — | F003 | Follow direct local Markdown criteria references/anchors from Acceptance Criteria, validate unique task-local AC IDs without duplicating definitions or following arbitrary recursive graphs. Implemented. |
+| — | G01 | Warn on indirect PASS evidence reaching invalidated/incomplete REVIEW; direct verdict dependencies must link directly and satisfy strict matrix/invalidation check. Generic links may be historical context; cannot infer substantive acceptance basis or propagate a verdict through every link. Engineering impact review remains required. |
+| — | G02 | Reject symlink components before resolving managed compact evidence paths (including internal alias); ordinary docs link root containment retained. Implemented. |
+
+Structural forms chosen above operationalize existing R7, P0 body and
+I3 requirements rather than automating engineering judgment. A retraction
+pointer is not proof that its content refutes the original finding.
+The two explicit no-findings phrases are recognized only for normalized
+COMPLETE records without structured findings; no inference from free prose.
+For incomplete historical imports, do not invent missing finding IDs.
+Canonical rules/examples updated in TECHNICAL_CONTRACTS, existing starter
+policies, TOOLING and REVIEW template; no new mandatory guides or roles.
+
+### Local verification of remediation (implementation agent)
+
+Linux/Python 3.13.5. Added 11 tests in the existing cross-CLI integration
+suite; updated an old positive RETRACTED fixture to supply its evidence.
+Covered reference and code-labelled evidence in both domain CLI, offline/
+valid/mismatch/missing artifact outcomes, unused definition isolation,
+selected typed finding reference, Validation-only discovery, safe new and
+no record created on malformed locators, retraction pointer/anchor,
+structured findings/legacy import, all 16 direct verdict/result pairs,
+linked AC duplicate detection, compact symlink rejection and indirect
+invalidation diagnostics. Existing lifecycle/history/regression tests remain.
+
+Sensitivity checks in disposable trees: ran seven selected new tests on
+`git archive 3af573a` plus the new test file; all seven test methods failed
+(10 failure events including verdict-matrix subtests), including creation
+of invalid locator, acceptance of nonstructured findings, incompatible
+INCONCLUSIVE, rejection of linked criteria, and missing typed reference
+traversal. The negative retraction/symlink controls saw stale/missing
+inventory diagnostics rather than the required structural errors; not
+claimed as fresh independent reproductions of those full scenarios.
+In a separate copy of the corrected starter/test suite, changed only
+`('Evidence', 'Validation')` to `('Evidence',)` in evidence discovery.
+`test_audit_validation_only_discovery` failed (exit 1 from unittest):
+expected 2, actual 0 / no declared artifacts. On the unmodified candidate
+that test passes. This directly addresses independent F008, not a general
+mutation score. No mutations applied to actual checkout.
+
+Final `python -B -m unittest discover -s tests -v`: **85/85 PASS**
+(74 retained + 11 new; 235.580 s, exit 0). All three actual
+`python -B starter/tools/<tool>.py --root starter check` returned 0;
+29 Markdown docs, 0 errors/warnings/skipped, valid empty TODO inventory,
+REVIEW inactive INFO. AST parse of all 16 Python files with
+`feature_version=(3, 9)` passed (syntax only). Static check of 60 selected
+root links (including original audit) found no missing targets; not a
+full root docs scan. Git diff --check clean. Tested changed starter/test
+blob identities:
+
+```text
+b6c3ec655f558119656b7da462b4b5f5b9461dac starter/README.md
+ef6f421412a1a4d47a77206882761487f68fd023 starter/docs/development/EVIDENCE_POLICY.md
+7bb71c488a04bbb4cc6d59a1f0f86e9ce4de23e3 starter/docs/development/REVIEW_MANAGEMENT_POLICY.md
+36b5bc8f9a66bfaedf475dc06e55427c3fb73f96 starter/docs/development/TODO_MANAGEMENT_POLICY.md
+d2846ef6a92344e37076c0617b9146bec9e0c391 starter/docs/development/TOOLING.md
+7d8aafe795e29ecfae57246167fd922fbf3cd7d7 starter/tools/docs.py
+f430e0248883e6b9af2f023365ce7b1668dc8246 starter/tools/evidence_support.py
+c05c9b700672e89f2491ded16c69417259a2bdce starter/tools/markdown_support.py
+c2eea492c6642fd923492ffcdd7ba918b4c67698 starter/tools/record_validation.py
+3e6b07deb76f57c7958db9b4743429a2766b6bc4 starter/tools/review_model.py
+6743bd66e689ef54430126339c16ee7eae985272 starter/tools/reviews.py
+9eaf8c623d45fc790c69f86d656117ff2ed304d8 starter/tools/task_model.py
+4c8c2117d0274092fa3c4c1fc06d1c8d3c75cf89 starter/tools/tasks.py
+7617f336fc1ae8a52a20ac2ffc591a2d1d0cb3ad tests/test_integration.py
+94f5aff1d7819d7bc18cd4f78500100cdfbc94fa tests/test_reviews.py
+```
+
+Python 3.12.15 and 3.9 runtime, Windows, hostile concurrent FS mutation,
+and real-product workflow usability not checked in this local pass.
+Independent post-fix IAR/reassessment remains pending. The original RED
+is historical and remains unchanged. No CI, IQScope or LoRa Chatter changes.
+
 ## Current mechanical checks
 
 From methodology root:
