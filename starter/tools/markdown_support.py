@@ -8,14 +8,13 @@ from common import ContractError, strict_object
 
 FENCE = re.compile(r'^ {0,3}(\x60{3,}|~{3,})(.*)$')
 HEADING = re.compile(r'^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*$')
-LABEL = r'(?:\\[^\n]|[^\[\]\\\n])+'
 # A title is a delimited token. Arbitrary trailing prose can contain links.
 TITLE = r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))"""
 OPTIONAL_TITLE = r'(?:[ \t]+' + TITLE + r')?[ \t]*'
 # Simple paths may contain paired parentheses, e.g. result(2).md.
 DESTINATION = r'(<[^>\n]+>|(?:[^\s()<>]|\([^\s()<>]*\))+)'
 LINK_TAIL = re.compile(r'\([ \t]*' + DESTINATION + OPTIONAL_TITLE + r'\)')
-REFERENCE = re.compile(r'\[(' + LABEL + r')\]:[ \t]*(<[^>\n]+>|[^\s<>]+)' + OPTIONAL_TITLE)
+REFERENCE_TAIL = re.compile(r':[ \t]*(<[^>\n]+>|[^\s<>]+)' + OPTIONAL_TITLE)
 INLINE_START = re.compile(r'<!--|[\[\x60]')
 BACKTICKS = re.compile(r'\x60+')
 INDENT = re.compile(r' *')
@@ -114,9 +113,16 @@ def bracket_label(text, start, runs):
     return None
 
 
-def definition_token(text, start):
-    match = REFERENCE.match(text, start)
-    if match is None:
+def definition_token(text, start, runs):
+    if text[start:start + 1] != '[':
+        return None
+    bracket = bracket_label(text, start, runs)
+    if bracket is None:
+        return None
+    label_end, parts = bracket
+    label = project(text, start + 1, label_end, parts)
+    match = REFERENCE_TAIL.match(text, label_end + 1)
+    if not label.strip() or match is None:
         return None
     end = match.end()
     # A definition may be followed by comments, but trailing prose makes
@@ -127,7 +133,7 @@ def definition_token(text, start):
         while tail < len(text) and text[tail] in ' \t':
             tail += 1
     if tail == len(text):
-        return InlineToken('definition', start, end, match[1], match[2])
+        return InlineToken('definition', start, end, label, match[1], parts)
     return None
 
 
@@ -156,7 +162,7 @@ def scan_inline(text, in_comment=False, *, allow_definition=True):
             tokens.append(token)
             position = token.end
         if indent <= 3:
-            definition = definition_token(text, start)
+            definition = definition_token(text, start, runs)
             if definition is not None:
                 tokens.append(definition)
                 position = definition.end

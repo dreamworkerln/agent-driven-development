@@ -472,6 +472,7 @@ Validate unused definitions without adding navigation edges. Inline links
 may have empty or code labels. Recognize a complete inline link before
 interpreting backticks in its destination/title as prose code; literal code
 examples remain opaque. Link and definition destinations/titles protect comment markers inside them.
+Reference definitions and uses apply the same label parsing and key normalization.
 Code and comments must not synthesize new status values or links when hidden.
 Use angle brackets for spaces or nested
 parentheses in paths. Ignore fenced/inline code examples; percent-decode

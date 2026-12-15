@@ -354,6 +354,20 @@ class IntegrationTest(unittest.TestCase):
                 self.assertEqual(list(md.link_uses()), [(1, 'actual.md')])
 
 
+    def test_reference_definition_and_uses_share_label_boundaries(self):
+        cases = (
+            ('proof <!-- note -->', 'proof <!-- note -->', 'proof'),
+            ('proof', 'proof <!-- note ] -->', 'proof'),
+            ('proof <!-- note -->', 'proof', 'proof'),
+            ('proof `<!-- ] -->`', 'proof `<!-- ] -->`', 'proof `<!-- ] -->`'),
+        )
+        for use, definition, key in cases:
+            with self.subTest(use=use, definition=definition):
+                document = Markdown(f'[Log][{use}] [{use}][] [{use}]\n'
+                                    f'[{definition}]: result.md "<!-- title"\n')
+                self.assertEqual(list(document.reference_definitions()), [(2, key, 'result.md')])
+                self.assertEqual(list(document.link_uses()), [(1, 'result.md')] * 3)
+
     def test_comment_title_preserves_evidence_integrity(self):
         storages = {}
         for storage in ('journal', 'other'):
@@ -369,9 +383,11 @@ class IntegrationTest(unittest.TestCase):
                                 ('reviews', 'REVIEW_001', 'reviews/REVIEW_001_AUDIT')]:
             result = self.write(base + '/result.md', '# Result\n' + locator_section({'runs': [run_locator('journal')]}))
             self.write(base + '/other.md', '# Other\n' + locator_section({'runs': [run_locator('other')]}))
-            for mixed in (False, True):
-                with self.subTest(tool=tool, mixed=mixed):
-                    links = ('[Neighbor](other.md)\n' if mixed else '') + '[Log](result.md "`<!--`")'
+            inline = '[Log](result.md "`<!--`")'
+            reference = '[Log][proof <!-- note -->]\n[proof <!-- note -->]: result.md "<!-- title"'
+            for form, mixed in ((inline, False), (inline, True), (reference, True)):
+                with self.subTest(tool=tool, mixed=mixed, form=form):
+                    links = ('[Neighbor](other.md)\n' if mixed else '') + form
                     if tool == 'tasks':
                         self.task(body=BODY + '\n## Evidence\n' + links)
                     else:
