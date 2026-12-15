@@ -1,14 +1,13 @@
 """Smoke and negative tests of the portable documentation checker."""
-import importlib.util
+import sys
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
 
 TEMPLATE = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location('check_docs', TEMPLATE / 'starter/tools/check_docs.py')
-checker = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(checker)
+sys.path.insert(0, str(TEMPLATE / 'starter/tools'))
+import docs as checker
 
 
 class CheckDocsTest(unittest.TestCase):
