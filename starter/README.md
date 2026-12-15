@@ -37,7 +37,7 @@ Review activation is optional; reviews.py index explicitly creates a missing
 inventory. Ordinary task/review checks validate locator structure without opening
 external journals. Use tasks.py evidence TODO_ID or reviews.py evidence REVIEW_ID
 for selected artifacts; add --hash to stream size/SHA-256 checks.
-P6 integration/independent review and fresh-agent workflow validation remain pending. External review exchange
+P6 technical integration/independent review and P7 real-project workflow validation remain pending. External review exchange
 is an authorized manual workflow, not an implemented archive importer.
 Do not treat this snapshot as an accepted release. Fill real project
 permissions and configuration before use.

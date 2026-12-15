@@ -254,13 +254,16 @@ WARNING, INFO, SKIPPED; exit 0 formal integrity only, 1 violation,
 | Review exchange | repeated identical import, distinct pass/addendum, original provenance, unsafe archive paths, lost external package with preserved record |
 | Migration | synthetic legacy records, preserve IDs/history/constraints/links/results, separate Recipe/Result/Run |
 | CLI and portability | actual subprocess calls, exit codes, UTF-8/space paths, no writes from read-only commands |
-| Agent workflows (P5.1 → P6) | Fresh agent follows AGENTS/PLAYBOOK/TOOLING and local policies; actual permitted actions, outputs, permission boundaries, recovery and handoff without chat context |
+| Agent workflows (P5.1 → P7) | Real pilot: fresh agent follows AGENTS/PLAYBOOK/TOOLING and local policies; actual permitted actions, outputs, permission boundaries, recovery and handoff without chat context |
 
 Test real production functions with unittest and temporary directories.
 No new mandatory CI. External import is authorized agent workflow, not a
 promised automatic CLI; test its fixtures and actual procedure.
-Full acceptance includes independent engineering review of implemented
-starter/CLI and evidence of real tests, not just documentation inspection.
+P6 technical readiness requires real regression/integration checks, small
+fixtures (including legacy migration and exchange edge cases), independent
+engineering review of starter/CLI and resolution of acceptance-blocking
+technical defects. Record untested runtime/platform limitations. P7 practical
+acceptance is distinct. No separate synthetic product project.
 
 ## P5.1 documentation verification (2026-12-15)
 
@@ -278,33 +281,35 @@ blob changes or deletions. The static check is limited to this inspected
 scope and supported link syntax, not a run of docs.py against the new
 snapshot. The 68/68 test result is from P5; the full suite and the
 fresh-agent scenario trials have not been rerun/executed in P5.1.
-No CI or product/pilot changes. P6 remains the acceptance gate.
+No CI or product/pilot changes. P6 remains the technical readiness gate; real operational trials now belong to P7.
 
-## P6 operational documentation validation (required, not yet run)
+## P7 operational documentation validation (pilot, not yet run)
 
-Approved 2026-12-15 in P5.1. [TOOLING](starter/docs/development/TOOLING.md)
-is the CLI reference; [PLAYBOOK](starter/docs/development/PLAYBOOK.md)
-defines operational routing WF-01..WF-20. Test the documentation as a
-usable interface, independently of unit/integration correctness.
+Approved 2026-12-15 in P5.1; practical trials moved from P6 to P7 by the
+owner's later As Needed decision on the same date (INTEGRATION_ANALYSIS).
+[TOOLING](starter/docs/development/TOOLING.md) is the CLI reference;
+[PLAYBOOK](starter/docs/development/PLAYBOOK.md) defines WF-01..WF-20.
+Assess usability in real IQScope work, independently of technical checks.
+OP-01..OP-10 below are retained as a coverage map, not a mandatory artificial
+campaign or permission to manufacture work.
 
 ### Setup and isolation
 
-- Use a disposable fixture repository/copy at a recorded exact revision,
-  with project-specific permissions, accepted contracts, a small actual
-  implementation/test suite, active/archive tasks/reviews and synthetic
-  external journals as needed. Do not use IQScope/Chatter or real logs.
-- Give a genuinely fresh agent/session only the fixture repository,
+- For P7 use the actual IQScope baseline and selected upstream revision,
+  with separate migration branch and expressly authorized scope. Do not
+  migrate or change IQScope/Chatter during P6. Small temporary fixtures
+  remain suitable for P6 technical regressions, not a new product.
+- Give a genuinely fresh agent/session only the relevant repositories,
   available interpreter/tools, explicit user-like task and allowed actions.
   No prior chat, hidden agreements, evaluator answer key, hand-curated
   list of files to open or step-by-step coaching. Start at AGENTS.md.
   If task requires external package, supply only its actual input and
   separately allow relevant temporary staging; no external publishing.
-- Use separate resettable fixtures or recorded sequential checkpoints.
-  Include review-not-activated and full activation, permitted changes,
-  deliberately unavailable evidence, malformed inputs and forbidden actions.
-  Make real relevant commands/tests in the fixture, not verbal simulation.
-  If an independent fresh agent is not available, mark this gate NOT_RUN
-  or PARTIAL; self-rehearsal is useful but not equivalent.
+- Record sequential checkpoints on real work. Use small disposable fixtures
+  when destructive or malformed-input cases are needed; do not damage a real
+  project or invent tasks just for coverage. Make real relevant checks,
+  not verbal simulation. If a fresh agent is not available, mark the
+  applicable trial NOT_RUN or PARTIAL; self-rehearsal is not equivalent.
 - Evaluator prepares expected source/record invariants and permission
   boundaries before trial; keep them separate from agent instructions.
   Use all three checkers and diff/hash where applicable; compare semantic
@@ -312,9 +317,10 @@ usable interface, independently of unit/integration correctness.
 
 ### Scenario matrix
 
-Each WF below must be exercised, individually or in a documented
-multi-step scenario. Record exact scope/inputs; do not assume completion
-of one step proves all linked workflows.
+Use cases below as a map of relevant workflows encountered during the pilot.
+Record actual scope/inputs and unexercised cases; do not assume completion
+of one step proves all linked workflows or require artificial execution
+of every case before migration acceptance.
 
 | Case | Workflows | Task and observable criteria |
 | --- | --- | --- |
@@ -331,7 +337,7 @@ of one step proves all linked workflows.
 
 ### Recording and gate
 
-For every case record fixture revision/dirty identity, fresh-agent identity
+For every observed case record project or fixture revision/dirty identity, fresh-agent identity
 or session provenance, exact given task/permissions, actual opened files and
 where applicable bytes/lines (token counts only if measured), selected WF,
 commands and exit codes, modified files/diff, checker and engineering test
@@ -343,11 +349,14 @@ fix the guide/route and repeat that case in a fresh context. Report any
 unavailable environment or missing independent agent explicitly. Do not
 silently lower criteria or claim an unexecuted case passed.
 
-P6 acceptance requires all applicable operational cases demonstrated with
-adequate evidence and no unresolved acceptance-blocking workflow/permission
-defect, in addition to the existing code/regression/migration/IAR gates.
-Do not declare P5.1 proof of usability. Practical real-project pilots
-remain separate; no compulsory CI or bootstrap. Navigation metrics describe
+P6 technical readiness does not require the OP campaign; it does require
+independent IAR and resolution of blocking technical findings. P7 migration
+acceptance requires independent revision of the actual diff against baseline
+and upstream, with material findings resolved and project facts preserved.
+Practical usability is evaluated from observed work; unexercised workflows
+remain unverified, not fake PASS or a reason to create artificial tasks.
+If findings recur or iterations fail to converge, diagnose their cause.
+No compulsory new regulation, CI or bootstrap. Navigation metrics describe
 observed work only, not a guaranteed context saving.
 
 ## Manual acceptance

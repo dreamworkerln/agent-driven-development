@@ -17,10 +17,12 @@ P4 — reviews.py, review_model.py и общие межсистемные про
 54/54 локальных тестов PASS. P5 — общий evidence tooling реализован;
 68/68 локальных тестов PASS на P5. P5.1 — Operational Documentation:
 [TOOLING](starter/docs/development/TOOLING.md) и [PLAYBOOK](starter/docs/development/PLAYBOOK.md),
-маршрутизация из AGENTS. Следующий шаг P6 — интеграционная проверка,
-synthetic migration, независимый ИАР и fresh-agent workflows без истории чата.
-Внешнее ревью импортирует агент вручную.
-Это ещё не принятая версия для миграции продукта.
+маршрутизация из AGENTS. Следующий шаг P6 — техническая проверка:
+регрессии, интеграция, малые fixtures, независимый ИАР и исправления.
+Натурные испытания workflows и миграция — P7, на IQScope в отдельной ветке
+по отдельному заданию. Сопровождение методологии — As Needed, upstream-first;
+см. [принятое уточнение](INTEGRATION_ANALYSIS.md#p6p7--пилот-и-сопровождение-as-needed-принято-2026-12-15).
+Внешнее ревью импортирует агент вручную. Практическая приёмка впереди.
 
 ## Три подсистемы и общий evidence
 

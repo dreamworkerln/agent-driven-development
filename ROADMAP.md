@@ -17,10 +17,10 @@
 - [x] P3: tasks.py, TODO schema/dependencies/scheduling/inventory, 42/42 тестов PASS (2026-12-15); полное evidence tooling — P5.
 - [x] P4: reviews.py, review schema/history/triage/inventory и общие межсистемные проверки; 54/54 тестов PASS (2026-12-15).
 - [x] P5: evidence locator/manifest schema, availability/hash и интеграция двух CLI; 68/68 тестов PASS (2026-12-15).
-- [x] P5.1: Operational Documentation — TOOLING, PLAYBOOK, AGENTS routing (принято владельцем 2026-12-15); практическая проверка сценариев в P6.
-- [ ] P6: интеграционные тесты, synthetic migration, независимый ИАР и проверка workflows новым агентом без истории чата.
-- [ ] Проверить пригодность и переносимость шаблона.
-- [ ] По отдельному заданию применить его в IQScope, проверить навигацию и reuse, устранить недостатки.
+- [x] P5.1: Operational Documentation — TOOLING, PLAYBOOK, AGENTS routing (принято владельцем 2026-12-15).
+- [x] Уточнить границы P6/P7 и сопровождение As Needed: upstream-first, раздельные контексты, без нового регламента и отдельного натурного мини-проекта (принято 2026-12-15, см. INTEGRATION_ANALYSIS).
+- [ ] P6: регрессии, integration/negative tests на малых fixtures, чистый starter, независимый ИАР, устранение блокирующих дефектов; техническая готовность к пилоту.
+- [ ] P7: по отдельному заданию мигрировать документацию IQScope в отдельной ветке; другой агент проверяет соответствие и сохранность, итерации исправлений/ревизий. Натурные workflows, navigation/reuse, практическая оценка по фактической потребности.
 - [ ] После получения пригодной версии провести bootstrap разработки самой методологии.
 - [ ] По отдельному заданию адаптировать LoRa Chatter, сохранив существующие TODO-ID и evidence.
 
