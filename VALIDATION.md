@@ -262,6 +262,24 @@ promised automatic CLI; test its fixtures and actual procedure.
 Full acceptance includes independent engineering review of implemented
 starter/CLI and evidence of real tests, not just documentation inspection.
 
+## P5.1 documentation verification (2026-12-15)
+
+Candidate [c6dd608](https://github.com/dreamworkerln/agent-driven-development/commit/c6dd608d833faaaff6c472492ce3ba455817421c), based on P5 d188eb4b74cf4116ced60fc04d0b75459952186b.
+Documentation-only change: TOOLING documents all 19 implemented subcommands;
+PLAYBOOK has 20 individually addressable scenarios, WF-01..WF-20.
+Checked actual argparse definitions and all 19 subcommand help invocations
+on the preserved local P5 code (Python 3.13.5): exit 0 for each.
+Static connector inspection of the exact candidate: 7 changed starter
+Markdown files, 101 local inline links, 23 heading fragments checked,
+0 missing targets/anchors; 7 changed methodology-root Markdown files,
+95 local paths checked, 0 missing targets; no unclosed fences detected.
+OP-01..OP-10 cover every WF exactly once in the matrix. No Python/test
+blob changes or deletions. The static check is limited to this inspected
+scope and supported link syntax, not a run of docs.py against the new
+snapshot. The 68/68 test result is from P5; the full suite and the
+fresh-agent scenario trials have not been rerun/executed in P5.1.
+No CI or product/pilot changes. P6 remains the acceptance gate.
+
 ## P6 operational documentation validation (required, not yet run)
 
 Approved 2026-12-15 in P5.1. [TOOLING](starter/docs/development/TOOLING.md)
