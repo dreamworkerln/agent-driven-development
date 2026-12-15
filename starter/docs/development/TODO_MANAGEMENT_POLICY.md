@@ -155,7 +155,13 @@ comments. Preserve manual bytes, deterministic numeric order; stale
 terminal next action warning. Order does not authorize implementation.
 PROGRESS is short operational snapshot, preserve unique facts before rewrite.
 
-Target CLI (Python 3.9+, stdlib, offline; availability see project README):
+CLI (Python 3.9+, stdlib, offline; availability see project README):
+P3 implements the task commands below except full evidence availability/hash
+checks (P5). At P3, evidence lists gate references and exits 2 (SKIPPED).
+Direct review gates and reciprocal finding links are checked structurally;
+full review schema/history validation is P4, external locator validation is P5.
+Search follows linked Markdown inside each task directory, including archive;
+it does not traverse unrelated records, source trees or external journals.
 ```text
 python3 tools/tasks.py [--root PATH] check|index|ready|blocked|graph
 python3 tools/tasks.py [--root PATH] show TODO_042

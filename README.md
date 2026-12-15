@@ -12,7 +12,9 @@
 [P0 technical contracts](TECHNICAL_CONTRACTS.md) сохранены,
 P1 — политики/шаблоны и навигация интегрированы. P2 — docs.py check и
 общие Python helpers реализованы, 30 локальных тестов PASS (см. [VALIDATION](VALIDATION.md)).
-Следующий шаг P3 — tasks.py; затем P4–P6 (REVIEW, evidence, integration).
+P3 — tasks.py и task_model.py реализованы; 42/42 локальных тестов PASS.
+Следующий шаг P4 — reviews.py; затем P5–P6 (evidence, integration).
+Проверка внешнего evidence пока SKIPPED; полный review checker ещё впереди.
 Это ещё не принятая версия для миграции продукта.
 
 ## Три подсистемы и общий evidence
@@ -73,7 +75,7 @@ project/
     archive/
   tools/
     docs.py                     # implemented in P2
-    tasks.py                    # target
+    tasks.py                    # implemented in P3; evidence checks pending P5
     reviews.py                  # target
   <source / tests>
 journal_of_experiments/          # outside Git, actual runs/logs

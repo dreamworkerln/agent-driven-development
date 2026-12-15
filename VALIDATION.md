@@ -2,7 +2,9 @@
 
 ## Status and scope
 
-P1 integrated policies/templates; P2 implements docs.py and shared helpers. The domain CLI and full validation remain pending.
+P1 integrated policies/templates; P2 implements docs.py and shared helpers;
+P3 implements TODO structural checks and task CLI. Full review/evidence
+validation and integration acceptance remain pending.
 Distinguish historical starter 0.1 results, documentation smoke checks on
 the current snapshot, new-tool unit/integration tests, and practical pilot
 acceptance. Record actual revision, commands, results, environment and
@@ -54,6 +56,42 @@ DOCUMENTATION blob 09ec60bff5f419561207a1c183e24cde0e4ac5f1.
 No CI, Python 3.9 runtime or Windows test; full integration/independent IAR
 remain P6. Shared helpers perform structural checks and optimistic rechecks,
 not distributed locking or semantic acceptance.
+
+## P3 actual validation (2026-12-15)
+
+Code candidate [42e26e9](https://github.com/dreamworkerln/agent-driven-development/commit/42e26e9597399db6b66fd50cf0333f675efd4114), based on b8dd8e79d15b00e3bef947fd59c1ca4c3c4ded66.
+Linux, Python 3.13.5; local reconstructed starter/tests, no CI. Commands:
+
+```sh
+python3 starter/tools/docs.py --root starter check
+python3 starter/tools/tasks.py --root starter check
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
+```
+
+Results: 27 Markdown documents, 0 errors/warnings/skipped; empty starter
+TODO inventory matches (0 records); 42/42 tests PASS (30 existing + 12 new,
+including subtests). Repeated after starter documentation changes.
+P3 fixtures exercise strict schema and aggregate gates, graph depth/cycles,
+I1 historical dependency, I3 invalidated review gate, I4 reciprocal triage,
+archive/body/gate references, reservation ownership, progress/order refs,
+stale repair, manual CRLF preservation, source/new-record conflict detection,
+actual CLI new/index/check/search/show/ready/blocked/graph and read-only files.
+
+Tested changed Git blob identities:
+- task_model.py: a586914214a224c6ce92cc33b1420802075e1f4a
+- tasks.py: 0d28e11bf4107383148e29b9c4899fc02b66963e
+- markdown_support.py: 01046f24d552b26f94be7a69a6d777ccbb165f21
+- test_tasks.py: 2aceeec2014d33f73a7588f09bed4dcad410fc05
+- starter/README.md: 0219d722a407755fb22d0c3434eee256817ddeca
+- starter/docs/development/TODO_MANAGEMENT_POLICY.md: 320e1d860ef2848d528cd0e63bf598847eb8e36b
+
+P3 is structural, not an engineering acceptance. Review checks currently
+cover direct gates and reciprocal links, not the full P4 schema/history.
+The evidence command reports gate references and deliberately exits 2;
+P5 will implement locator/availability/hash checks. Search follows linked
+Markdown within the task directory; external raw evidence is not read.
+No runtime test on Python 3.9 or Windows. No independent review yet; P6
+will test full integration, migration and semantic boundaries.
 
 ## Target mechanical checks (after P2–P5 implementation)
 

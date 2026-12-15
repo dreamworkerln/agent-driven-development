@@ -16,7 +16,10 @@ D11–D27 (№1–9) и D28–D37 (R1–R10, включая R10.1) концеп�
 schema/CLI/evidence contracts сохранены в [TECHNICAL_CONTRACTS.md](TECHNICAL_CONTRACTS.md).
 P1: starter policies/templates/navigation и migration/validation интегрированы.
 P2: docs.py check/shared helpers реализованы; 30/30 тестов PASS, см. VALIDATION.md.
-Ближайшее действие — P3 (tasks.py), затем P4–P6 по плану P0–P8.
+P3: tasks.py и task_model.py реализованы; 42/42 тестов PASS, см. VALIDATION.md.
+Direct review gates/reciprocal triage проверяются структурно, полная review schema
+в P4, availability/hash/locator checks в P5; evidence command пока SKIPPED.
+Ближайшее действие — P4 (reviews.py), затем P5–P6 по плану P0–P8.
 Не повторять завершённые согласования по историческому маршруту ниже; не менять
 IQScope/Chatter, CI или bootstrap без соответствующего задания.
 

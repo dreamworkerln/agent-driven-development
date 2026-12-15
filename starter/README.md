@@ -20,14 +20,17 @@
 
 ## Tooling status
 
-Development snapshot after P2: documentation checker and shared Python
-helpers implemented. Run from the project root:
+Development snapshot after P3: documentation and TODO checkers, shared Python
+helpers, task scheduling and inventory implemented. Run from the project root:
 
 ```sh
 python3 tools/docs.py check
+python3 tools/tasks.py check
 ```
 
 Python 3.9+ standard library; the old check_docs.py name is retired.
-The task/review CLI and evidence checks (P3–P5), full integration and
-independent review (P6) remain pending. Do not treat this snapshot as an
+Task commands check/index/ready/blocked/graph/show/search/new are available.
+The evidence command lists gate references but returns SKIPPED (exit 2)
+until P5 implements availability/hash checking. P4 review CLI and full review
+schema, P5 evidence locators, and P6 integration/independent review remain pending. Do not treat this snapshot as an
 accepted release. Fill real project permissions and configuration before use.
