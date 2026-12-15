@@ -12,13 +12,12 @@
 P1–P5.1 реализованы: policies/templates, три CLI (`docs.py`, `tasks.py`,
 `reviews.py`), общий evidence tooling, [TOOLING](starter/docs/development/TOOLING.md)
 и [PLAYBOOK](starter/docs/development/PLAYBOOK.md).
-P6 открыт. [Первый ИАР](AUDIT_P6.md) на `3af573a` и
-[второй ИАР](AUDIT_P6_RECHECK.md) на `21edb27`,
-[третий ИАР](AUDIT_P6_RECHECK_2.md) на `6382252` и
-[четвёртый ИАР](AUDIT_P6_RECHECK_3.md) на `78d5285` дали RED.
-[Предыдущие исправления](P6_REMEDIATION.md), [актуальные проверки и SELF_REVIEW](VALIDATION.md),
-[текущий checkpoint](PROGRESS.md).
-Для закрытия нужен отдельный независимый ИАР новой ревизии.
+P6 открыт. [ИАР1](AUDIT_P6.md), [ИАР2](AUDIT_P6_RECHECK.md),
+[ИАР3](AUDIT_P6_RECHECK_2.md), [ИАР4](AUDIT_P6_RECHECK_3.md) и
+[ИАР5](AUDIT_P6_RECHECK_4.md) сохранили RED для своих ревизий.
+[ИАР6](AUDIT_P6_RECHECK_5.md) дал GREEN на `beb494a` в заявленной области.
+[SELF_REVIEW и проверки](VALIDATION.md), [текущий checkpoint](PROGRESS.md).
+Закрытие P6 остаётся отдельным решением владельца.
 Натурные испытания workflows и миграция — P7, на IQScope в отдельной ветке
 по отдельному заданию. Сопровождение методологии — As Needed, upstream-first;
 см. [принятое уточнение](INTEGRATION_ANALYSIS.md), раздел «P6/P7 — пилот и сопровождение As Needed».
