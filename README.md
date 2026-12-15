@@ -1,118 +1,47 @@
-# Agent-driven architecture and project development
+# Agent-driven development
 
-Переносимая Markdown/Git-методология для людей и coding agents. Цель:
-сохранять инженерную глубину и историю, загружать только нужный контекст,
-переиспользовать существующие механизмы, различать намерение, реализацию
-и проверку. Не привязана к языку, GUI, RTOS, Git-хостингу или CI.
+Шаблон для проектов, в которых над кодом работают люди и агенты. Решения,
+задачи и результаты проверок хранятся рядом с кодом в Markdown. Новый участник
+может открыть `AGENTS.md`, узнать, на чём остановилась работа, и найти
+документы и код, которые нужны для его задачи.
 
-## Текущее состояние
+## Как начать
 
-Историческая версия 0.1 покрывает D1–D10. D1–D37, R10.1 и I1–I6.2
-согласованы, [P0 technical contracts](TECHNICAL_CONTRACTS.md) сохранены,
-P1–P5.1 реализованы: policies/templates, три CLI (`docs.py`, `tasks.py`,
-`reviews.py`), общий evidence tooling, [TOOLING](starter/docs/development/TOOLING.md)
-и [PLAYBOOK](starter/docs/development/PLAYBOOK.md).
-P6 закрыт владельцем 2026-12-15. [ИАР1](AUDIT_P6.md), [ИАР2](AUDIT_P6_RECHECK.md),
-[ИАР3](AUDIT_P6_RECHECK_2.md), [ИАР4](AUDIT_P6_RECHECK_3.md) и
-[ИАР5](AUDIT_P6_RECHECK_4.md) сохранили RED для своих ревизий.
-[ИАР6](AUDIT_P6_RECHECK_5.md) дал GREEN на `beb494a` в заявленной области.
-[SELF_REVIEW и проверки](VALIDATION.md), [текущий checkpoint](PROGRESS.md).
-Натурные испытания workflows и миграция — P7, на IQScope в отдельной ветке
-`dev` по заданию владельца от 2026-12-15. Сопровождение методологии — As Needed, upstream-first;
-см. [принятое уточнение](INTEGRATION_ANALYSIS.md), раздел «P6/P7 — пилот и сопровождение As Needed».
-Внешнее ревью импортирует агент вручную. Результат миграции и независимой
-проверки — [отчёт P7](IQSCOPE_P7_REPORT.md). Решение по этапу остаётся за владельцем.
+- **Новый проект.** Возьмите [starter](starter/README.md) и заполните правила
+  проекта в `AGENTS.md`. Укажите, как собирать и проверять код, где искать
+  требования и какие действия требуют согласования.
+- **Действующий проект.** Начните с [руководства по миграции](MIGRATION.md).
+  Оно показывает, как перестроить навигацию и сохранить действующие
+  требования, номера задач, историю решений и результаты проверок.
+- **Повседневная работа.** В [руководстве по сценариям](starter/docs/development/PLAYBOOK.md)
+  описано, как продолжить задачу, найти существующий механизм, подготовить
+  изменение и провести ревью. Формы документов собраны в [templates](templates/README.md).
 
-## Три подсистемы и общий evidence
+## Как устроен проект
 
-| Область | Каноническая политика |
+| Что нужно найти | Где искать |
 | --- | --- |
-| Architecture Management | [DOCUMENTATION](starter/docs/development/DOCUMENTATION.md) |
-| TODO Management | [TODO_MANAGEMENT_POLICY](starter/docs/development/TODO_MANAGEMENT_POLICY.md) |
-| Review & Audit Management | [REVIEWER](starter/docs/development/REVIEWER.md), [REVIEW_MANAGEMENT_POLICY](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md) |
-| Общий workflow / DoD | [WORKFLOW](starter/docs/development/WORKFLOW.md) |
-| Практические сценарии и CLI | [PLAYBOOK](starter/docs/development/PLAYBOOK.md), [TOOLING](starter/docs/development/TOOLING.md) |
-| Evidence, эксперименты, внешние журналы | [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md) |
+| Правила работы и текущий шаг | `AGENTS.md` и `PROGRESS.md` |
+| Архитектуру | `docs/architecture/SYSTEM_MAP.md` ведёт от карты системы к компонентам, контрактам, коду и тестам. Причины решений хранятся в ADR. [Уровни документации](starter/docs/development/DOCUMENTATION.md) |
+| Задачу | `TODO_INVENTORY.md` ведёт к `todos/TODO_NNN_NAME/TODO.md`. В карточке видны объём задачи, состояние и результаты проверки. [Правила ведения задач](starter/docs/development/TODO_MANAGEMENT_POLICY.md) |
+| Ревью | [Руководство ревьюера](starter/docs/development/REVIEWER.md) описывает проверку и отчёт. Если в проекте ведётся реестр, записи лежат в `reviews/REVIEW_NNN_NAME/REVIEW.md`. [Правила работы с замечаниями](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md) |
+| Результаты проверок | Краткий результат и ревизия остаются в Git, полные логи и артефакты доступны по ссылкам. [Правила хранения результатов](starter/docs/development/EVIDENCE_POLICY.md) |
 
-## Как пользоваться
+В starter есть три локальные команды для проверки ссылок и структуры
+документации, записей о задачах и отчётов ревью. Команды используют
+стандартную библиотеку Python. [Справочник CLI](starter/docs/development/TOOLING.md)
 
-- [starter/](starter/README.md) — каркас, для существующего проекта образец,
-  не перезаписывать его действующие файлы.
-- [templates/](templates/README.md) — документы, TODO, REVIEW, внешние
-  request/response, recipe/result и карта миграции.
-- [MIGRATION](MIGRATION.md) — сохранение контрактов, ID, истории и evidence.
-- [VALIDATION](VALIDATION.md) — текущие и целевые проверки.
-- [REFERENCES](REFERENCES.md) — происхождение подхода и пределы исследований.
+## Практический пилот
 
-## Целевая структура (I6/I6.1/I6.2)
+На IQScope перенесли существующую документацию в отдельной ветке и
+независимо проверили сохранность решений и навигацию. Новый агент нашёл
+текущее состояние, нужные контракты и существующий код без истории
+разработки. Полный цикл новой задачи на изменение кода ещё не проверяли.
+[Отчёт пилота](IQSCOPE_P7_REPORT.md)
 
-```text
-project/
-  AGENTS.md
-  README.md
-  ROADMAP.md
-  PROGRESS.md
-  TODO_INVENTORY.md
-  REVIEW_INVENTORY.md           # только при активации
-  docs/
-    README.md
-    ARCHITECTURE.md
-    REQUIREMENTS.md
-    GLOSSARY.md
-    architecture/
-      SYSTEM_MAP.md
-      systems/
-      specifications/
-      contracts/
-    adr/
-    requirements/
-    formats/
-    references/
-    development/                # policies, workflow, build/testing/performance
-  todos/
-    TODO_NNN_NAME/
-      TODO.md
-      experiments/              # optional, reproducible recipe
-      evidence/                 # optional, compact results
-    archive/
-  reviews/
-    REVIEW_NNN_NAME/
-      REVIEW.md
-      evidence/                 # optional, compact evidence
-    archive/
-  tools/
-    docs.py                     # implemented in P2
-    tasks.py                    # implemented P3/P5
-    reviews.py                  # implemented P4/P5
-  <source / tests>
-journal_of_experiments/          # outside Git, actual runs/logs
-journal_of_reviews/              # outside Git, original packages
-```
+## Разработка методологии
 
-Дерево показывает назначение; не создавать пустые каталоги, фиктивные
-записи или REVIEW_INVENTORY без активации. L2/L3 логические, могут
-совмещаться в одном документе. Один каталог на каждую задачу/ревью.
-В Git остаются канонические records, versioned experiment recipe и
-компактный result. Внешние журналы могут находиться в другом согласованном
-месте, не входят в Git clone.
-
-## Разработка самой методологии
-
-Правила: [AGENTS](AGENTS.md). Состояние: [PROGRESS](PROGRESS.md),
-[ROADMAP](ROADMAP.md). Канонические design records и основания:
-[TODO design](TASK_MANAGEMENT_DESIGN.md), [Review design](REVIEW_MANAGEMENT_DESIGN.md),
-[Integration analysis](INTEGRATION_ANALYSIS.md), [Technical contracts](TECHNICAL_CONTRACTS.md).
-[HANDOFF](HANDOFF.md) сохраняет исторический контекст, не заменяет актуальные
-решения. Все значимые согласования сохранять в репозитории; не требуется
-история чата. Пока обычное редактирование, bootstrap после пригодной версии.
-
-## Границы пилота
-
-Универсальная методология не отменяет проектные разрешения, принятые
-контракты, CI/анализаторы и аппаратные ограничения. До внедрения проверить
-шаблон и согласовать конкретный проектный workflow. Не переносить фиктивные
-результаты или placeholders. IQScope — первый пилот после P6, затем
-доработка и bootstrap; LoRa Chatter — по отдельному заданию с сохранением
-ID и evidence. Само наличие каркаса не доказывает эффективность navigation
-или корректность реализации. Продуктовые репозитории не изменять по одному
-только заданию разработки методологии.
+Текущее состояние и следующие шаги описаны в [PROGRESS](PROGRESS.md) и
+[ROADMAP](ROADMAP.md). Результаты регрессий и независимых аудитов собраны
+в [VALIDATION](VALIDATION.md). Правила работы с этим репозиторием находятся
+в [AGENTS.md](AGENTS.md).
