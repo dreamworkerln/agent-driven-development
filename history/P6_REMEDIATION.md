@@ -10,8 +10,8 @@
 ## Причины и решения
 
 Принято и реализовано 2026-12-15 в рамках предоставленных полномочий.
-[Контракт](TECHNICAL_CONTRACTS.md) и действующие правила starter уточнены
-вместе с кодом. Исторические основания и [предыдущие результаты](VALIDATION.md)
+[Контракт](../TECHNICAL_CONTRACTS.md) и действующие правила starter уточнены
+вместе с кодом. Исторические основания и [предыдущие результаты](../VALIDATION.md)
 сохранены. Схемы, коды завершения, критерии GREEN и полномочия не менялись.
 
 | Источник | Воспроизведение и причина | Решение и критерий |
@@ -34,9 +34,9 @@
 независимого установления состава выборки. Один и тот же пропуск мог дать
 согласованный успех index, check и evidence. Для текстовых обоснований
 без файлов пустая выборка допустима, поэтому безусловный отказ при пустой
-выборке нарушил бы применимость инструмента. В [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md)
+выборке нарушил бы применимость инструмента. В [EVIDENCE_POLICY](../starter/docs/development/EVIDENCE_POLICY.md)
 уточнена сверка ожидаемых путей с фактическими результатами, включая случай,
-когда успешно проверен только другой файл. В [REVIEWER](starter/docs/development/REVIEWER.md)
+когда успешно проверен только другой файл. В [REVIEWER](../starter/docs/development/REVIEWER.md)
 уточнены независимый источник ожидаемой выборки, исключаемый сосед,
 единственный маршрут к повреждённому элементу и проверка причины отказа.
 Повторный ИАР включает новый снимок целиком в заявленных границах.
@@ -49,15 +49,15 @@ REVIEW_001 с отсутствующим missing.md команда tasks show TO
 загрузчика сейчас продублировало бы discovery и потребовало бы определить
 поведение при дубликатах ID и противоречивых зависимостях. Сохраняем
 глобальную проверку и оценку на P7 по фактической частоте и стоимости
-восстановления. [TOOLING](starter/docs/development/TOOLING.md) объясняет
+восстановления. [TOOLING](../starter/docs/development/TOOLING.md) объясняет
 прямое чтение и повтор запроса. Локальное чтение не устанавливает readiness.
 
 ## Проверка и чувствительность
 
-Linux, Python 3.12.3. Запуск из корня по [матрице](VALIDATION.md#current-mechanical-checks).
+Linux, Python 3.12.3. Запуск из корня по [матрице](../VALIDATION.md#current-mechanical-checks).
 `python3 -B -m unittest discover -s tests -v` — **91/91 за 35,122 с**.
-Добавлены пять test_recheck_* в [integration](tests/test_integration.py)
-и test_unused_definition_does_not_establish_navigation в [P2](tests/test_p2.py).
+Добавлены пять test_recheck_* в [integration](../tests/test_integration.py)
+и test_unused_definition_does_not_establish_navigation в [P2](../tests/test_p2.py).
 Усилен typed finding scope. Три CLI с --root starter check дали 0,
 29 Markdown без ошибок, предупреждений и пропусков, пустой TODO,
 REVIEW не активирован. 22 вызова --help успешны. ast.parse с грамматикой

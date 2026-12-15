@@ -10,7 +10,7 @@ IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, COMPLETE, четвёртый пр
 
 ## Governing Contracts
 
-[AGENTS](AGENTS.md), [README](README.md) и [ROADMAP](ROADMAP.md) задают маршрут и границу P6. [VALIDATION](VALIDATION.md), [PROGRESS](PROGRESS.md) и [P6_REMEDIATION](P6_REMEDIATION.md) содержат фактические проверки автора и историю исправлений. Для аудита применён [REVIEWER](starter/docs/development/REVIEWER.md). Для технических выводов применены §3, §6–9 [TECHNICAL_CONTRACTS](TECHNICAL_CONTRACTS.md), [TODO policy](starter/docs/development/TODO_MANAGEMENT_POLICY.md), [REVIEW policy](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [EVIDENCE policy](starter/docs/development/EVIDENCE_POLICY.md), [TOOLING](starter/docs/development/TOOLING.md) и решение P6/P7 As Needed в [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md).
+[AGENTS](../AGENTS.md), [README](../README.md) и [ROADMAP](../ROADMAP.md) задают маршрут и границу P6. [VALIDATION](../VALIDATION.md), [PROGRESS](../PROGRESS.md) и [P6_REMEDIATION](P6_REMEDIATION.md) содержат фактические проверки автора и историю исправлений. Для аудита применён [REVIEWER](../starter/docs/development/REVIEWER.md). Для технических выводов применены §3, §6–9 [TECHNICAL_CONTRACTS](../TECHNICAL_CONTRACTS.md), [TODO policy](../starter/docs/development/TODO_MANAGEMENT_POLICY.md), [REVIEW policy](../starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [EVIDENCE policy](../starter/docs/development/EVIDENCE_POLICY.md), [TOOLING](../starter/docs/development/TOOLING.md) и решение P6/P7 As Needed в [INTEGRATION_ANALYSIS](../INTEGRATION_ANALYSIS.md).
 
 ## Audit Coverage
 
@@ -53,9 +53,9 @@ IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, COMPLETE, четвёртый пр
 {"id":"F001","severity":"HIGH","confidence":"VERIFIED","type":"DEFECT","origin":"INTRODUCED","acceptance_blocking":true}
 ```
 
-**Location:** [markdown_support.py](starter/tools/markdown_support.py#L136), `inline_tokens`, `code_spans`, `strip_comments` и построение `Markdown.prose`.
+**Location:** [markdown_support.py](../starter/tools/markdown_support.py#L136), `inline_tokens`, `code_spans`, `strip_comments` и построение `Markdown.prose`.
 
-**Governing Contract:** §6 и §8 P0 включают обычные однострочные ссылки с необязательным delimited title и требуют проверить выбранную цепочку evidence. Синтаксическая трактовка title должна сохранять связь с destination. [TECHNICAL_CONTRACTS](TECHNICAL_CONTRACTS.md), [EVIDENCE policy](starter/docs/development/EVIDENCE_POLICY.md).
+**Governing Contract:** §6 и §8 P0 включают обычные однострочные ссылки с необязательным delimited title и требуют проверить выбранную цепочку evidence. Синтаксическая трактовка title должна сохранять связь с destination. [TECHNICAL_CONTRACTS](../TECHNICAL_CONTRACTS.md), [EVIDENCE policy](../starter/docs/development/EVIDENCE_POLICY.md).
 
 **Failure Scenario:** В валидном TODO_001_CACHE под `## Evidence` поместить две строки. Во второй строке HTML-маркер заключён в пару обратных кавычек внутри quoted title.
 
@@ -78,9 +78,9 @@ IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, COMPLETE, четвёртый пр
 {"id":"F002","severity":"MEDIUM","confidence":"VERIFIED","type":"CONTRACT_INCONSISTENCY","origin":"PRE_EXISTING","acceptance_blocking":false}
 ```
 
-**Location:** [evidence_support.py](starter/tools/evidence_support.py#L161), идентичность узла `(path, finding)` в `collect` и преобразование ссылки в child scope в `scan`.
+**Location:** [evidence_support.py](../starter/tools/evidence_support.py#L161), идентичность узла `(path, finding)` в `collect` и преобразование ссылки в child scope в `scan`.
 
-**Governing Contract:** Уточнённый §6 P0 связывает typed reference с общим evidence записи и выбранным finding. Соседние findings и история непосредственно из этой записи в scope не входят. Для транзитивного возврата по compact Evidence link правило не сформулировано. [TECHNICAL_CONTRACTS](TECHNICAL_CONTRACTS.md), [EVIDENCE policy](starter/docs/development/EVIDENCE_POLICY.md).
+**Governing Contract:** Уточнённый §6 P0 связывает typed reference с общим evidence записи и выбранным finding. Соседние findings и история непосредственно из этой записи в scope не входят. Для транзитивного возврата по compact Evidence link правило не сформулировано. [TECHNICAL_CONTRACTS](../TECHNICAL_CONTRACTS.md), [EVIDENCE policy](../starter/docs/development/EVIDENCE_POLICY.md).
 
 **Failure Scenario:** В REVIEW_001 в Evidence F001 поместить `[selected](selected.md)`, в Evidence F002 — `[sibling](sibling.md)`. Каждый compact record указывает свой одноимённый storage. Настроить только `selected`, с корректным manifest и артефактом. В REVIEW_002 задать `previous_reviews` на REVIEW_001 и typed evidence `REVIEW_001/F001` для FIXED в Previous Findings Reassessment. После index выполнить `reviews evidence REVIEW_002 --hash`. Затем добавить в `selected.md` раздел `## Evidence` со ссылкой `[Parent supporting text](REVIEW.md#f001-defect)`, где anchor — заголовок именно F001. Повторить команду.
 

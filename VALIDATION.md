@@ -511,8 +511,8 @@ fixing, then rerun actual tests. P6 remains open.
 
 ## P6 independent IAR and combined remediation (2026-12-15)
 
-Independent report: [AUDIT_P6.md](AUDIT_P6.md), preserved byte-for-byte
-from the supplied file, SHA-256
+Independent report: [AUDIT_P6.md](history/AUDIT_P6.md). The supplied file
+was originally preserved byte-for-byte. Its original SHA-256 is
 `a4fcc066386cbf10acac425b6fde9e11be46292f0effe8e122a33ab010d45412`.
 Original verdict RED, eight findings, three acceptance-blocking. The
 reviewer's `.git` was empty; do not rewrite that provenance limitation.
@@ -619,7 +619,7 @@ is historical and remains unchanged. No CI, IQScope or LoRa Chatter changes.
 
 ## P6 after second RED (2026-12-15, SELF_REVIEW)
 
-[Remediation, decisions, verification and limits](P6_REMEDIATION.md).
+[Remediation, decisions, verification and limits](history/P6_REMEDIATION.md).
 Both independent RED reports remain historical evidence. P6 is open.
 
 ## Current mechanical checks
@@ -765,7 +765,7 @@ observed work only, not a guaranteed context saving.
 
 SELF_REVIEW, не независимый ИАР. Исходный master
 `18ea4055f070ef8195407376b3f7396e49e7c39e` содержит неизменённую реализацию
-`6382252934781f38bc7c3b5dc3fec11484d73725` и отдельный [ИАР3](AUDIT_P6_RECHECK_2.md).
+`6382252934781f38bc7c3b5dc3fec11484d73725` и отдельный [ИАР3](history/AUDIT_P6_RECHECK_2.md).
 Владелец поручил исправить все четыре замечания, без нового глобального
 пересмотра методологии. Исторические RED сохранены; ниже только оценка
 исполнителя. P6 открыт, P7 не начат.
@@ -855,7 +855,7 @@ separate acceptance (P7/P8, explicit owner authorization).
 
 SELF_REVIEW реализации по заданию владельца на базе
 `df900b85c28332853254c07db5687d5dec19588d`. GDI pull настроенного master
-сообщил Already up to date. [ИАР4](AUDIT_P6_RECHECK_3.md) проверял
+сообщил Already up to date. [ИАР4](history/AUDIT_P6_RECHECK_3.md) проверял
 `78d52858ac86ce4f184ff62623421ef755797551`. Все четыре исходных отчёта и
 их вердикты сохранены. P6 остаётся открытым. P7 не запускался.
 
@@ -985,7 +985,7 @@ Aggregate SHA-256 starter/tests по той же схеме —
 
 ## Решение владельца по P6 — 2026-12-15
 
-Владелец принял [ИАР6](AUDIT_P6_RECHECK_5.md) GREEN по реализации
+Владелец принял [ИАР6](history/AUDIT_P6_RECHECK_5.md) GREEN по реализации
 `beb494a4a0ef22ebdc22f79b2f0a8fd869c49554` в проверенных границах, закрыл
 P6 и разрешил практический пилот P7 на IQScope. Исторические вердикты и
 ограничения прогонов сохраняются. Практическая приёмка относится к P7.

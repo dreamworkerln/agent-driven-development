@@ -6,7 +6,7 @@
 
 ## Scope
 
-В области аудита все десять модулей starter/tools, шесть тестовых файлов, поставляемые политики, формы записей, интеграция Architecture, TODO, REVIEW и Evidence, местный жизненный цикл и документированные сценарии P6. Методика и формат выводов взяты из [REVIEWER](starter/docs/development/REVIEWER.md). Нормативная база — принятые D1–D37, R10.1, I1–I6.2, реализуемые интерфейсы и схемы P0, принятые границы P6/P7. Исторические материалы использовались для установления происхождения требований и заявленного состояния. [TODO design](TASK_MANAGEMENT_DESIGN.md), [Review design](REVIEW_MANAGEMENT_DESIGN.md), [Integration Analysis](INTEGRATION_ANALYSIS.md), [Technical Contracts](TECHNICAL_CONTRACTS.md), [Validation](VALIDATION.md).
+В области аудита все десять модулей starter/tools, шесть тестовых файлов, поставляемые политики, формы записей, интеграция Architecture, TODO, REVIEW и Evidence, местный жизненный цикл и документированные сценарии P6. Методика и формат выводов взяты из [REVIEWER](../starter/docs/development/REVIEWER.md). Нормативная база — принятые D1–D37, R10.1, I1–I6.2, реализуемые интерфейсы и схемы P0, принятые границы P6/P7. Исторические материалы использовались для установления происхождения требований и заявленного состояния. [TODO design](../TASK_MANAGEMENT_DESIGN.md), [Review design](../REVIEW_MANAGEMENT_DESIGN.md), [Integration Analysis](../INTEGRATION_ANALYSIS.md), [Technical Contracts](../TECHNICAL_CONTRACTS.md), [Validation](../VALIDATION.md).
 
 **Target** — предоставленные файлы проекта `dreamworkerln/agent-driven-development` в каталоге `agent-driven-development-3af573a`. Git metadata в каталоге отсутствует, `.git` пуст, `git rev-parse HEAD` возвращает 128. SHA-256 отсортированного манифеста SHA-256 76 исходных файлов с относительными путями от `./` равен `ead0804c9d06998f579a82801b6ed09904d07925e8a959815afdcd89c74f73c6`. Все четыре blob ID, приведённые в VALIDATION для P6 remediation, совпали с `git hash-object` на предоставленных файлах. Это идентифицирует содержимое проверенных файлов и подтверждает соответствие этих четырёх файлов описанному кандидату. Git commit, ref, clean/dirty и полный BASE..TARGET не установлены. Указанный в VALIDATION предшествующий base `7f203cf04c893172f136a84696630b6317f85a49` известен только по документу. Origin дефектов указан UNKNOWN.
 
@@ -42,9 +42,9 @@
 | --- | --- | --- | --- | --- |
 | HIGH | VERIFIED | DEFECT | UNKNOWN | Да |
 
-**Location** — [evidence_support.py:123](starter/tools/evidence_support.py#L123), [evidence_support.py:199](starter/tools/evidence_support.py#L199), [markdown_support.py:136](starter/tools/markdown_support.py#L136).
+**Location** — [evidence_support.py:123](../starter/tools/evidence_support.py#L123), [evidence_support.py:199](../starter/tools/evidence_support.py#L199), [markdown_support.py:136](../starter/tools/markdown_support.py#L136).
 
-**Governing Contract** — обход ссылок на compact evidence из Evidence/Validation и finding Evidence labels, проверка выбранных артефактов, код 2 при недоступной запрошенной проверке. Формат reference definitions входит в объявленную поддержку Markdown. [Technical Contracts §6–8](TECHNICAL_CONTRACTS.md), [Evidence Policy §5](starter/docs/development/EVIDENCE_POLICY.md).
+**Governing Contract** — обход ссылок на compact evidence из Evidence/Validation и finding Evidence labels, проверка выбранных артефактов, код 2 при недоступной запрошенной проверке. Формат reference definitions входит в объявленную поддержку Markdown. [Technical Contracts §6–8](../TECHNICAL_CONTRACTS.md), [Evidence Policy §5](../starter/docs/development/EVIDENCE_POLICY.md).
 
 **Failure Scenario** — в TODO под `## Evidence` стоит `[Result][result]`, а под `## Notes` — `[result]: result.md`. В `result.md` находится корректный external run locator. CLI привязывает ссылку к строке объявления и отбрасывает её, потому что строка за пределами Evidence. При этом docs checker отдельно видит и проверяет destination.
 
@@ -60,9 +60,9 @@
 | --- | --- | --- | --- | --- |
 | MEDIUM | VERIFIED | DEFECT | UNKNOWN | Да |
 
-**Location** — [markdown_support.py:101](starter/tools/markdown_support.py#L101), [markdown_support.py:136](starter/tools/markdown_support.py#L136), [docs.py:94](starter/tools/docs.py#L94).
+**Location** — [markdown_support.py:101](../starter/tools/markdown_support.py#L101), [markdown_support.py:136](../starter/tools/markdown_support.py#L136), [docs.py:94](../starter/tools/docs.py#L94).
 
-**Governing Contract** — D1–D10 и §8 P0 предусматривают проверку обычных ссылок на документы и исходники, с исключением кода внутри inline examples. [Documentation](starter/docs/development/DOCUMENTATION.md), [Technical Contracts](TECHNICAL_CONTRACTS.md), [Tooling](starter/docs/development/TOOLING.md).
+**Governing Contract** — D1–D10 и §8 P0 предусматривают проверку обычных ссылок на документы и исходники, с исключением кода внутри inline examples. [Documentation](../starter/docs/development/DOCUMENTATION.md), [Technical Contracts](../TECHNICAL_CONTRACTS.md), [Tooling](../starter/docs/development/TOOLING.md).
 
 **Failure Scenario** — типичная ссылка на API или файл оформлена как ``[`missing.py`](missing.py)``. Удаление inline code превращает label в пустой. Затем LINK требует хотя бы один символ в label.
 
@@ -78,9 +78,9 @@
 | --- | --- | --- | --- | --- |
 | MEDIUM | VERIFIED | DEFECT | UNKNOWN | Нет |
 
-**Location** — [review_model.py:328](starter/tools/review_model.py#L328).
+**Location** — [review_model.py:328](../starter/tools/review_model.py#L328).
 
-**Governing Contract** — совместимость результата прямого REVIEW gate с verdict. Опубликованное отображение GREEN → PASS, RED → FAIL, INCONCLUSIVE → INCONCLUSIVE, NOT_ISSUED → NOT_RUN. [Review Policy](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [Technical Contracts §3](TECHNICAL_CONTRACTS.md).
+**Governing Contract** — совместимость результата прямого REVIEW gate с verdict. Опубликованное отображение GREEN → PASS, RED → FAIL, INCONCLUSIVE → INCONCLUSIVE, NOT_ISSUED → NOT_RUN. [Review Policy](../starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [Technical Contracts §3](../TECHNICAL_CONTRACTS.md).
 
 **Failure Scenario** — напрямую сослаться из обязательного gate IMPLEMENTED-задачи на COMPLETE GREEN и записать `result: INCONCLUSIVE`. Реализация явно допускает это значение независимо от verdict.
 
@@ -96,9 +96,9 @@
 | --- | --- | --- | --- | --- |
 | HIGH | VERIFIED | INCOMPLETE_IMPLEMENTATION | UNKNOWN | Да |
 
-**Location** — [review_model.py:155](starter/tools/review_model.py#L155), [review_model.py:206](starter/tools/review_model.py#L206), [reviews.py:132](starter/tools/reviews.py#L132).
+**Location** — [review_model.py:155](../starter/tools/review_model.py#L155), [review_model.py:206](../starter/tools/review_model.py#L206), [reviews.py:132](../starter/tools/reviews.py#L132).
 
-**Governing Contract** — R7 и §5 P0 требуют основания и evidence для RETRACTED. COMPLETE triage означает все обоснованно разрешённые dispositions. Отдельный текст или ссылка допустимы. [Review Design](REVIEW_MANAGEMENT_DESIGN.md), [Review Policy](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [Technical Contracts](TECHNICAL_CONTRACTS.md).
+**Governing Contract** — R7 и §5 P0 требуют основания и evidence для RETRACTED. COMPLETE triage означает все обоснованно разрешённые dispositions. Отдельный текст или ссылка допустимы. [Review Design](../REVIEW_MANAGEMENT_DESIGN.md), [Review Policy](../starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [Technical Contracts](../TECHNICAL_CONTRACTS.md).
 
 **Failure Scenario** — исходный отзыв RED содержит F001. Добавить единственное `{"F001":{"disposition":"RETRACTED","reason":"Rechecked"}}` без результата проверки, подтверждающего ссылки или пояснения в тексте. Тот же parser применяет общий тест непустой строки для NO_ACTION и RETRACTED.
 
@@ -114,9 +114,9 @@
 | --- | --- | --- | --- | --- |
 | MEDIUM | VERIFIED | INCOMPLETE_IMPLEMENTATION | UNKNOWN | Нет |
 
-**Location** — [review_model.py:175](starter/tools/review_model.py#L175), [review_model.py:183](starter/tools/review_model.py#L183), [review_model.py:204](starter/tools/review_model.py#L204).
+**Location** — [review_model.py:175](../starter/tools/review_model.py#L175), [review_model.py:183](../starter/tools/review_model.py#L183), [review_model.py:204](../starter/tools/review_model.py#L204).
 
-**Governing Contract** — COMPLETE требует structured findings или явное указание их отсутствия. Исходные неструктурированные утверждения допустимы для явного исторического импорта по I5. [Review Policy](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [Technical Contracts §4–5](TECHNICAL_CONTRACTS.md).
+**Governing Contract** — COMPLETE требует structured findings или явное указание их отсутствия. Исходные неструктурированные утверждения допустимы для явного исторического импорта по I5. [Review Policy](../starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [Technical Contracts §4–5](../TECHNICAL_CONTRACTS.md).
 
 **Failure Scenario** — в свежем COMPLETE вставить под `## Findings` только обычный абзац «A reproducible blocking failure was found.». Любой непустой абзац удовлетворяет fallback `body_section`.
 
@@ -132,9 +132,9 @@
 | --- | --- | --- | --- | --- |
 | MEDIUM | VERIFIED | TECHNICAL_DEBT | UNKNOWN | Нет |
 
-**Location** — [tasks.py:36](starter/tools/tasks.py#L36), [reviews.py:92](starter/tools/reviews.py#L92), [task_model.py:126](starter/tools/task_model.py#L126), [task_model.py:151](starter/tools/task_model.py#L151).
+**Location** — [tasks.py:36](../starter/tools/tasks.py#L36), [reviews.py:92](../starter/tools/reviews.py#L92), [task_model.py:126](../starter/tools/task_model.py#L126), [task_model.py:151](../starter/tools/task_model.py#L151).
 
-**Governing Contract** — TOOLING прямо разрешает остановку read-only запросов при общих ошибках. Progressive disclosure и WF-02/WF-20 дают основание проверить практические последствия такого поведения. Это предложение по улучшению, а не нарушение правила TOOLING. [Documentation](starter/docs/development/DOCUMENTATION.md), [Tooling](starter/docs/development/TOOLING.md), [Playbook](starter/docs/development/PLAYBOOK.md).
+**Governing Contract** — TOOLING прямо разрешает остановку read-only запросов при общих ошибках. Progressive disclosure и WF-02/WF-20 дают основание проверить практические последствия такого поведения. Это предложение по улучшению, а не нарушение правила TOOLING. [Documentation](../starter/docs/development/DOCUMENTATION.md), [Tooling](../starter/docs/development/TOOLING.md), [Playbook](../starter/docs/development/PLAYBOOK.md).
 
 **Failure Scenario** — `tasks show TODO_001` останавливается из-за относительной ссылки в `## Evidence` несвязанного REVIEW. `reviews pending` и `tasks show` читают и валидируют оба домена целиком. `TaskStore` одновременно владеет discovery, TODO inventory, REVIEW validation, snapshot, графами, progress и evidence. Markdown и reservations местами читаются и разбираются повторно.
 
@@ -150,9 +150,9 @@
 | --- | --- | --- | --- | --- |
 | LOW | VERIFIED | CONTRACT_INCONSISTENCY | UNKNOWN | Нет |
 
-**Location** — [AGENTS.md:27](AGENTS.md#L27), [README.md:15](README.md#L15), [PROGRESS.md:26](PROGRESS.md#L26), [VALIDATION.md:282](VALIDATION.md#L282).
+**Location** — [AGENTS.md:27](../AGENTS.md#L27), [README.md:15](../README.md#L15), [PROGRESS.md:26](../PROGRESS.md#L26), [VALIDATION.md:282](../VALIDATION.md#L282).
 
-**Governing Contract** — собственный AGENTS считает README актуальным маршрутом, PROGRESS — checkpoint, а старые design assertions хранит как историю. Starter требует единый нормативный источник и progressive disclosure. [AGENTS](AGENTS.md), [Documentation](starter/docs/development/DOCUMENTATION.md).
+**Governing Contract** — собственный AGENTS считает README актуальным маршрутом, PROGRESS — checkpoint, а старые design assertions хранит как историю. Starter требует единый нормативный источник и progressive disclosure. [AGENTS](../AGENTS.md), [Documentation](../starter/docs/development/DOCUMENTATION.md).
 
 **Failure Scenario** — обязательный AGENTS сообщает, что реализация R10.1 впереди, позднее в том же файле перечисляет уже реализованные CLI. README даёт P5/P5.1 как последнюю выполненную часть, хотя PROGRESS и VALIDATION фиксируют локальные P6 remediation и 74/74.
 
@@ -168,9 +168,9 @@
 | --- | --- | --- | --- | --- |
 | MEDIUM | VERIFIED | VALIDATION_GAP | UNKNOWN | Нет |
 
-**Location** — [evidence_support.py:123](starter/tools/evidence_support.py#L123), [test_evidence.py:186](tests/test_evidence.py#L186), [test_integration.py:96](tests/test_integration.py#L96).
+**Location** — [evidence_support.py:123](../starter/tools/evidence_support.py#L123), [test_evidence.py:186](../tests/test_evidence.py#L186), [test_integration.py:96](../tests/test_integration.py#L96).
 
-**Governing Contract** — §6 и §9 P0, опубликованный маршрут discovery из Evidence и Validation, требование P6 к интеграционным и отрицательным проверкам. [Technical Contracts](TECHNICAL_CONTRACTS.md), [Evidence Policy](starter/docs/development/EVIDENCE_POLICY.md).
+**Governing Contract** — §6 и §9 P0, опубликованный маршрут discovery из Evidence и Validation, требование P6 к интеграционным и отрицательным проверкам. [Technical Contracts](../TECHNICAL_CONTRACTS.md), [Evidence Policy](../starter/docs/development/EVIDENCE_POLICY.md).
 
 **Failure Scenario** — удалить из scan только имя секции Validation, оставив Evidence, typed links и finding labels. Результаты, достижимые исключительно из Validation, выпадают из explicit evidence.
 

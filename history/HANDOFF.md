@@ -8,12 +8,12 @@
 ## Актуализация 2026-12-15
 
 Этот handoff ниже сохраняет исторический контекст 2026-12-12. Текущий маршрут:
-[AGENTS](AGENTS.md) → [README](README.md) → [PROGRESS](PROGRESS.md) →
-[ROADMAP](ROADMAP.md) → [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md).
+[AGENTS](../AGENTS.md) → [README](../README.md) → [PROGRESS](../PROGRESS.md) →
+[ROADMAP](../ROADMAP.md) → [INTEGRATION_ANALYSIS](../INTEGRATION_ANALYSIS.md).
 D11–D27 (№1–9) и D28–D37 (R1–R10, включая R10.1) концептуально согласованы;
-см. [TODO design](TASK_MANAGEMENT_DESIGN.md) и [Review design](REVIEW_MANAGEMENT_DESIGN.md).
+см. [TODO design](../TASK_MANAGEMENT_DESIGN.md) и [Review design](../REVIEW_MANAGEMENT_DESIGN.md).
 Интеграционный анализ выполнен; I1–I6.2 приняты. P0: технические
-schema/CLI/evidence contracts сохранены в [TECHNICAL_CONTRACTS.md](TECHNICAL_CONTRACTS.md).
+schema/CLI/evidence contracts сохранены в [TECHNICAL_CONTRACTS.md](../TECHNICAL_CONTRACTS.md).
 P1: starter policies/templates/navigation и migration/validation интегрированы.
 P2: docs.py check/shared helpers реализованы; 30/30 тестов PASS, см. VALIDATION.md.
 P3: tasks.py и task_model.py реализованы; 42/42 тестов PASS, см. VALIDATION.md.
@@ -21,9 +21,9 @@ P4: reviews.py/review_model.py и shared record_validation.py реализова
 54/54 тестов PASS. Оба CLI используют один review/triage/history parser;
 каждый проверяет собственный inventory. P5: общий evidence_support.py,
 structure/availability/hash checks реализованы; 68/68 тестов PASS.
-P5.1: [TOOLING](starter/docs/development/TOOLING.md), [PLAYBOOK](starter/docs/development/PLAYBOOK.md) и routing из starter AGENTS подготовлены.
+P5.1: [TOOLING](../starter/docs/development/TOOLING.md), [PLAYBOOK](../starter/docs/development/PLAYBOOK.md) и routing из starter AGENTS подготовлены.
 P6 закрыт владельцем 2026-12-15 после [ИАР6](AUDIT_P6_RECHECK_5.md) GREEN. Актуальный следующий шаг в
-[PROGRESS](PROGRESS.md). P7 — реальные workflows и миграция IQScope в отдельной
+[PROGRESS](../PROGRESS.md). P7 — реальные workflows и миграция IQScope в отдельной
 ветке по отдельному заданию, другой агент проводит ревизию, итерации до
 устранения существенных замечаний. As Needed/upstream-first, раздельные
 контексты; не создавать отдельный натурный мини-проект или регламент
@@ -43,9 +43,9 @@ IQScope/Chatter, CI или bootstrap без соответствующего з�
 
 Работаем в [dreamworkerln/agent-driven-development](https://github.com/dreamworkerln/agent-driven-development),
 ветка master, через GitHub-коннектор. Сначала проверить актуальный HEAD и
-прочитать [AGENTS.md](AGENTS.md), [README.md](README.md),
-[PROGRESS.md](PROGRESS.md), [ROADMAP.md](ROADMAP.md),
-[TASK_MANAGEMENT_DESIGN.md](TASK_MANAGEMENT_DESIGN.md).
+прочитать [AGENTS.md](../AGENTS.md), [README.md](../README.md),
+[PROGRESS.md](../PROGRESS.md), [ROADMAP.md](../ROADMAP.md),
+[TASK_MANAGEMENT_DESIGN.md](../TASK_MANAGEMENT_DESIGN.md).
 
 Ближайшая задача — **согласовать ещё открытые детали D11–D27**, после чего
 доработать универсальный шаблон и его инструменты. Не начинать реализацию
@@ -89,7 +89,7 @@ AGENTS.md и 891 строку PROGRESS.md; это исторический пр�
 независимые практики, затем сравнение с уже существующей архитектурой
 LoRa Chatter, затем повторная внешняя сверка. Изучались progressive disclosure,
 harness/context engineering, arc42, C4, ADR, Diataxis и исследования
-контекстных файлов. Ссылки и границы выводов в [REFERENCES.md](REFERENCES.md).
+контекстных файлов. Ссылки и границы выводов в [REFERENCES.md](../REFERENCES.md).
 Это синтез для наших проектов, не официальный стандарт и не доказательство
 эффективности конкретного дерева каталогов.
 
@@ -111,9 +111,9 @@ Design, implementation и verification различаются. Ориентир�
 формального количества строк. Не заводить пустые каталоги и фиктивные системы.
 
 Подробные правила уже в
-[DOCUMENTATION](starter/docs/development/DOCUMENTATION.md) и
-[WORKFLOW](starter/docs/development/WORKFLOW.md), миграция и проверки —
-[MIGRATION](MIGRATION.md), [VALIDATION](VALIDATION.md). Не дублировать их здесь.
+[DOCUMENTATION](../starter/docs/development/DOCUMENTATION.md) и
+[WORKFLOW](../starter/docs/development/WORKFLOW.md), миграция и проверки —
+[MIGRATION](../MIGRATION.md), [VALIDATION](../VALIDATION.md). Не дублировать их здесь.
 
 ## 4. Почему добавили систему TODO
 
@@ -147,7 +147,7 @@ persistent specs vs changes, анализа согласованности, depe
 документации, без сравнительных запусков или измерений.
 
 Все 17 предложений D11–D27, конкретные открытые детали, источники и
-варианты уже записаны в [TASK_MANAGEMENT_DESIGN.md](TASK_MANAGEMENT_DESIGN.md).
+варианты уже записаны в [TASK_MANAGEMENT_DESIGN.md](../TASK_MANAGEMENT_DESIGN.md).
 Владелец согласился продолжать развитие шаблона в этом направлении и
 сначала сохранить обсуждение. Это **не означает**, что точный формат
 metadata, все переходы статусов и CLI-контракты уже окончательно приняты.

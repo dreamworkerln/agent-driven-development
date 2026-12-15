@@ -54,12 +54,12 @@
 ## Текущая граница работы
 
 D1–D37, R10.1, I1–I6.2 согласованы; P0–P5.1 реализованы. P6:
-регрессии и интеграция выполнены, независимый [ИАР](AUDIT_P6.md) RED
-на содержимом `3af573a`, [второй ИАР](AUDIT_P6_RECHECK.md) RED
-на `21edb27`, [третий ИАР](AUDIT_P6_RECHECK_2.md) RED на `6382252`,
-[четвёртый ИАР](AUDIT_P6_RECHECK_3.md) RED на `78d5285`,
-[пятый ИАР](AUDIT_P6_RECHECK_4.md) RED на `b20b92e`.
-[Шестой ИАР](AUDIT_P6_RECHECK_5.md) GREEN на `beb494a` в проверенных границах.
+регрессии и интеграция выполнены, независимый [ИАР](history/AUDIT_P6.md) RED
+на содержимом `3af573a`, [второй ИАР](history/AUDIT_P6_RECHECK.md) RED
+на `21edb27`, [третий ИАР](history/AUDIT_P6_RECHECK_2.md) RED на `6382252`,
+[четвёртый ИАР](history/AUDIT_P6_RECHECK_3.md) RED на `78d5285`,
+[пятый ИАР](history/AUDIT_P6_RECHECK_4.md) RED на `b20b92e`.
+[Шестой ИАР](history/AUDIT_P6_RECHECK_5.md) GREEN на `beb494a` в проверенных границах.
 Исправления и фактическая проверка в
 [VALIDATION](VALIDATION.md), текущий checkpoint в [PROGRESS](PROGRESS.md).
 Владелец принял ИАР6 и закрыл P6 2026-12-15. Независимый вывод относится

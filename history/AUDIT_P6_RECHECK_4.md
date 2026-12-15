@@ -6,7 +6,7 @@
 
 IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, повторный проход, покрытие PARTIAL. Независимый исполнитель Codex, отдельно от автора изменений. Репозиторий `dreamworkerln/agent-driven-development`, рабочий checkout GDI `gdisk:/gdi/agent-driven-development`, `master`. Цель `b20b92ef0da1ab5a1d91734612751986384419ec`, дерево `11eaf80333ec8e8e90b203913a489aeccfb5f79e`, checkout чист перед созданием отчёта. База сравнения `df900b85c28332853254c07db5687d5dec19588d`. [Четвёртый ИАР](AUDIT_P6_RECHECK_3.md) проверял `78d52858ac86ce4f184ff62623421ef755797551`.
 
-Проверены изменения между базой и целью, повторно оценены оба finding четвёртого ИАР, проведены новые пробы совместимости Markdown и целостности evidence. Границы задают [AGENTS](AGENTS.md), [REVIEWER](starter/docs/development/REVIEWER.md), [TECHNICAL_CONTRACTS, §6 и §8](TECHNICAL_CONTRACTS.md), [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md), [TOOLING](starter/docs/development/TOOLING.md) и действующее разделение P6/P7 в [INTEGRATION_ANALYSIS](INTEGRATION_ANALYSIS.md). История проверки автора доступна в [VALIDATION](VALIDATION.md). Отчёт оформлен отдельным файлом до bootstrap REVIEW.
+Проверены изменения между базой и целью, повторно оценены оба finding четвёртого ИАР, проведены новые пробы совместимости Markdown и целостности evidence. Границы задают [AGENTS](../AGENTS.md), [REVIEWER](../starter/docs/development/REVIEWER.md), [TECHNICAL_CONTRACTS, §6 и §8](../TECHNICAL_CONTRACTS.md), [EVIDENCE_POLICY](../starter/docs/development/EVIDENCE_POLICY.md), [TOOLING](../starter/docs/development/TOOLING.md) и действующее разделение P6/P7 в [INTEGRATION_ANALYSIS](../INTEGRATION_ANALYSIS.md). История проверки автора доступна в [VALIDATION](../VALIDATION.md). Отчёт оформлен отдельным файлом до bootstrap REVIEW.
 
 ## Audit Coverage
 
@@ -45,9 +45,9 @@ IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, повторный проход, 
 {"id":"F001","severity":"HIGH","confidence":"VERIFIED","type":"DEFECT","origin":"INTRODUCED","acceptance_blocking":true}
 ```
 
-**Место.** В `definition_token` объявление получает сырой label через `match[1]`. Для употребления `scan_inline` строит label через `bracket_label` и `project`, которые убирают комментарий. Общая `reference_key` унифицирует регистр и пробелы, оставляя смысловое расхождение. Для примера ниже lookup ищет `proof`, а зарегистрирован `proof <!-- note -->`. На базе обе стороны получали `proof`. [markdown_support.py](starter/tools/markdown_support.py).
+**Место.** В `definition_token` объявление получает сырой label через `match[1]`. Для употребления `scan_inline` строит label через `bracket_label` и `project`, которые убирают комментарий. Общая `reference_key` унифицирует регистр и пробелы, оставляя смысловое расхождение. Для примера ниже lookup ищет `proof`, а зарегистрирован `proof <!-- note -->`. На базе обе стороны получали `proof`. [markdown_support.py](../starter/tools/markdown_support.py).
 
-**Контракт.** Однострочная reference-ссылка разрешается по объявлению во всём документе, а evidence следует по строке употребления. Здесь ключ в употреблении и объявлении совпадает посимвольно. Разбор даёт разные ключи даже при таком совпадении. Ссылку проверяли в обеих CLI, используя реально испорченный внешней подменой артефакт. [TECHNICAL_CONTRACTS, §6 и §8](TECHNICAL_CONTRACTS.md), [TOOLING](starter/docs/development/TOOLING.md).
+**Контракт.** Однострочная reference-ссылка разрешается по объявлению во всём документе, а evidence следует по строке употребления. Здесь ключ в употреблении и объявлении совпадает посимвольно. Разбор даёт разные ключи даже при таком совпадении. Ссылку проверяли в обеих CLI, используя реально испорченный внешней подменой артефакт. [TECHNICAL_CONTRACTS, §6 и §8](../TECHNICAL_CONTRACTS.md), [TOOLING](../starter/docs/development/TOOLING.md).
 
 **Воспроизведение.** Под `## Evidence` в TODO_001 или в поле Evidence finding REVIEW_001 поместить три строки.
 

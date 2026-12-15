@@ -6,11 +6,11 @@
 
 Тип IMPLEMENTATION_ENGINEERING_AUDIT, режим INDEPENDENT, статус COMPLETE, третий проход. Исполнитель — Codex в отдельной аудиторской сессии. Объект — `dreamworkerln/agent-driven-development`, GDI `gdisk:/gdi/agent-driven-development`, `master`, CLEAN, commit `6382252934781f38bc7c3b5dc3fec11484d73725`, tree `a5e3f03eedef31b3c729f542cde4303ba7ee7a82`. Базы для сравнения — второй ИАР `21edb273bc27334f3d9fe8c2999f552472f6aba2` и первый ИАР `3af573a708a999ced0866eff0862c7ce7402dcd0`. `165940a` между вторым ИАР и кандидатом добавляет исторический отчёт.
 
-Объектом анализа были действующие starter, контракты и процедуры его сопровождения, включая неизменившиеся подсистемы. Проверялись оба домена записей, документация, выбор evidence, история и границы машинной приёмки. Код проверялся в восстановленном checkout, эксперименты проводились на малых временных копиях. Использованы [первый ИАР](AUDIT_P6.md), [второй ИАР](AUDIT_P6_RECHECK.md), [исправления после второго RED](P6_REMEDIATION.md), [штатная матрица и SELF_REVIEW](VALIDATION.md), история Git и результаты собственных запусков. Формат отдельного отчёта соответствует принятому в этом репозитории способу записи ИАР до bootstrap. Локальный REVIEW-ID не выделялся.
+Объектом анализа были действующие starter, контракты и процедуры его сопровождения, включая неизменившиеся подсистемы. Проверялись оба домена записей, документация, выбор evidence, история и границы машинной приёмки. Код проверялся в восстановленном checkout, эксперименты проводились на малых временных копиях. Использованы [первый ИАР](AUDIT_P6.md), [второй ИАР](AUDIT_P6_RECHECK.md), [исправления после второго RED](P6_REMEDIATION.md), [штатная матрица и SELF_REVIEW](../VALIDATION.md), история Git и результаты собственных запусков. Формат отдельного отчёта соответствует принятому в этом репозитории способу записи ИАР до bootstrap. Локальный REVIEW-ID не выделялся.
 
 ## Governing Contracts
 
-Условия приёмки P6 и граница практической проверки следуют из [ROADMAP](ROADMAP.md), [VALIDATION](VALIDATION.md) и [решения As Needed](INTEGRATION_ANALYSIS.md). Для инструментария применены §3–9 [технических контрактов](TECHNICAL_CONTRACTS.md), действующие политики [TODO](starter/docs/development/TODO_MANAGEMENT_POLICY.md), [REVIEW](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [evidence](starter/docs/development/EVIDENCE_POLICY.md), [документации](starter/docs/development/DOCUMENTATION.md) и [операций CLI](starter/docs/development/TOOLING.md). Для самого аудита применены [REVIEWER](starter/docs/development/REVIEWER.md) и границы полномочий задания.
+Условия приёмки P6 и граница практической проверки следуют из [ROADMAP](../ROADMAP.md), [VALIDATION](../VALIDATION.md) и [решения As Needed](../INTEGRATION_ANALYSIS.md). Для инструментария применены §3–9 [технических контрактов](../TECHNICAL_CONTRACTS.md), действующие политики [TODO](../starter/docs/development/TODO_MANAGEMENT_POLICY.md), [REVIEW](../starter/docs/development/REVIEW_MANAGEMENT_POLICY.md), [evidence](../starter/docs/development/EVIDENCE_POLICY.md), [документации](../starter/docs/development/DOCUMENTATION.md) и [операций CLI](../starter/docs/development/TOOLING.md). Для самого аудита применены [REVIEWER](../starter/docs/development/REVIEWER.md) и границы полномочий задания.
 
 ## Audit Coverage
 
@@ -67,9 +67,9 @@ ID локальны для соответствующего прежнего о�
 {"id":"F001","severity":"HIGH","confidence":"VERIFIED","type":"DEFECT","origin":"PRE_EXISTING","acceptance_blocking":true}
 ```
 
-**Location:** [markdown_support.py](starter/tools/markdown_support.py#L60), `code_mask` и `link_uses`; [evidence_support.py](starter/tools/evidence_support.py#L123), `compact_links`, `scan` и `verify`.
+**Location:** [markdown_support.py](../starter/tools/markdown_support.py#L60), `code_mask` и `link_uses`; [evidence_support.py](../starter/tools/evidence_support.py#L123), `compact_links`, `scan` и `verify`.
 
-**Governing Contract:** §6 и §8 P0, проверка ссылок с угловыми скобками и полной выбранной цепочки evidence. Документировано игнорирование литерального inline-кода, а угловые скобки входят в синтаксис локального destination. [TECHNICAL_CONTRACTS](TECHNICAL_CONTRACTS.md), [TOOLING](starter/docs/development/TOOLING.md).
+**Governing Contract:** §6 и §8 P0, проверка ссылок с угловыми скобками и полной выбранной цепочки evidence. Документировано игнорирование литерального inline-кода, а угловые скобки входят в синтаксис локального destination. [TECHNICAL_CONTRACTS](../TECHNICAL_CONTRACTS.md), [TOOLING](../starter/docs/development/TOOLING.md).
 
 **Failure Scenario:** Создать корректный TODO_001_CACHE. В его `## Evidence` поместить ``[Log](<result`v1`.md>)`` (обратные кавычки входят в имя файла). Рядом создать этот compact record с `## Evidence Locators` и fenced JSON `{"runs":[{"storage":"journal","run_id":"RUN_001","manifest":"run.json"}]}`. Для контроля добавить ссылку `[Other](neighbor.md)`, отдельный locator для storage `other` и одинаковые имена `RUN_001/file.bin` в обоих storages. Mapping указывает на два разных временных каталога. В обоих manifests записать размер 3 и SHA-256 от байтов `yes`. В `journal` записать `bad`, в `other` — `yes`. Для REVIEW поместить первую ссылку в поле Evidence существующего валидного F001 и создать compact record рядом с REVIEW.md.
 
@@ -85,9 +85,9 @@ ID локальны для соответствующего прежнего о�
 {"id":"F002","severity":"MEDIUM","confidence":"VERIFIED","type":"CONTRACT_INCONSISTENCY","origin":"PRE_EXISTING","acceptance_blocking":false}
 ```
 
-**Location:** [task_model.py](starter/tools/task_model.py#L92), `acceptance_criteria`, ветка `target == record.path`.
+**Location:** [task_model.py](../starter/tools/task_model.py#L92), `acceptance_criteria`, ветка `target == record.path`.
 
-**Governing Contract:** §3 P0 и политика TODO разрешают прямую ссылку на локальный Markdown с heading anchor и требуют уникальности определений после выбора. Исключение для того же файла в правиле не описано. [TECHNICAL_CONTRACTS](TECHNICAL_CONTRACTS.md), [TODO policy](starter/docs/development/TODO_MANAGEMENT_POLICY.md).
+**Governing Contract:** §3 P0 и политика TODO разрешают прямую ссылку на локальный Markdown с heading anchor и требуют уникальности определений после выбора. Исключение для того же файла в правиле не описано. [TECHNICAL_CONTRACTS](../TECHNICAL_CONTRACTS.md), [TODO policy](../starter/docs/development/TODO_MANAGEMENT_POLICY.md).
 
 **Failure Scenario:** В валидном ACCEPTED/IMPLEMENTED TODO заменить строку AC в `## Acceptance Criteria` на `[Details](#criteria-detail)`. Ниже на уровне H2 добавить `## Criteria detail` и `- AC-01: same substantive criterion.`. Выполнить docs check и tasks index. Контроль — перенести тот же раздел в соседний `criteria.md` и указать `criteria.md#criteria-detail`.
 
@@ -103,9 +103,9 @@ ID локальны для соответствующего прежнего о�
 {"id":"F003","severity":"MEDIUM","confidence":"VERIFIED","type":"DEFECT","origin":"PRE_EXISTING","acceptance_blocking":false}
 ```
 
-**Location:** [markdown_support.py](starter/tools/markdown_support.py#L163), вычисление `visible`; [docs.py](starter/tools/docs.py#L91), извлечение ADR и architecture fields.
+**Location:** [markdown_support.py](../starter/tools/markdown_support.py#L163), вычисление `visible`; [docs.py](../starter/tools/docs.py#L91), извлечение ADR и architecture fields.
 
-**Governing Contract:** §8 P0 сохраняет контроль статуса архитектурных документов. D1–D10 требуют явного lifecycle статуса ADR. [TECHNICAL_CONTRACTS](TECHNICAL_CONTRACTS.md), [DOCUMENTATION](starter/docs/development/DOCUMENTATION.md).
+**Governing Contract:** §8 P0 сохраняет контроль статуса архитектурных документов. D1–D10 требуют явного lifecycle статуса ADR. [TECHNICAL_CONTRACTS](../TECHNICAL_CONTRACTS.md), [DOCUMENTATION](../starter/docs/development/DOCUMENTATION.md).
 
 **Failure Scenario:** В новом starter создать доступный по ссылке из `docs/adr/README.md` файл `docs/adr/ADR-001-cache.md` с H1 и строкой ``- Status: Ac`pending`cepted``. Выполнить `docs.py check`. Сравнить с `- Status: AcPendingcepted` и `- Status: Accepted`.
 
@@ -121,9 +121,9 @@ ID локальны для соответствующего прежнего о�
 {"id":"F004","severity":"MEDIUM","confidence":"VERIFIED","type":"CONTRACT_INCONSISTENCY","origin":"PRE_EXISTING","acceptance_blocking":false}
 ```
 
-**Location:** [evidence_support.py](starter/tools/evidence_support.py#L123), начальные ranges в `compact_links` и выбор `children` при typed finding.
+**Location:** [evidence_support.py](../starter/tools/evidence_support.py#L123), начальные ranges в `compact_links` и выбор `children` при typed finding.
 
-**Governing Contract:** EVIDENCE_POLICY и TOOLING описывают «shared record locators и выбранный finding» с исключением соседних findings/истории. Верхнеуровневые Evidence links и shared locators описаны в тех же материалах раздельно. [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md), [TOOLING](starter/docs/development/TOOLING.md).
+**Governing Contract:** EVIDENCE_POLICY и TOOLING описывают «shared record locators и выбранный finding» с исключением соседних findings/истории. Верхнеуровневые Evidence links и shared locators описаны в тех же материалах раздельно. [EVIDENCE_POLICY](../starter/docs/development/EVIDENCE_POLICY.md), [TOOLING](../starter/docs/development/TOOLING.md).
 
 **Failure Scenario:** В REVIEW_001 задать разные storage IDs для четырёх маршрутов. `record_locator` указан непосредственно в Evidence Locators. `record_link` достигается только ссылкой из верхнеуровневого `## Evidence`. `selected` находится только в Evidence F001, `sibling` — только в Evidence F002. REVIEW_002 с `previous_reviews` на REVIEW_001 указывает `REVIEW_001/F001` как typed evidence в Previous Findings Reassessment. Mapping отсутствует. После index вызвать `reviews evidence REVIEW_002 --hash`.
 

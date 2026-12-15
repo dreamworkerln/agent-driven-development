@@ -44,4 +44,5 @@
 Текущее состояние и следующие шаги описаны в [PROGRESS](PROGRESS.md) и
 [ROADMAP](ROADMAP.md). Результаты регрессий и независимых аудитов собраны
 в [VALIDATION](VALIDATION.md). Правила работы с этим репозиторием находятся
-в [AGENTS.md](AGENTS.md).
+в [AGENTS.md](AGENTS.md). Отчёты P6 и ранний handoff хранятся
+в [history/](history/).

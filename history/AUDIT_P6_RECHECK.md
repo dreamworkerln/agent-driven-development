@@ -4,11 +4,11 @@
 
 ## Scope
 
-IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, второй проход. Объект dreamworkerln/agent-driven-development, master, чистый HEAD `21edb273bc27334f3d9fe8c2999f552472f6aba2` до добавления отчёта. Проверены итоговое дерево и изменения от `3af573a`. Предыдущий проход — [AUDIT_P6.md](AUDIT_P6.md), далее IAR1. [SELF_REVIEW и заявления об исправлениях](VALIDATION.md) далее SR. Они были доступны с начала проверки. Выводы основаны на собственных запусках и чтении реализации. Нумерация ниже локальна. В репозитории методологии нет bootstrap REVIEW, поэтому сохранён формат отдельного отчёта с явными ссылками на историю.
+IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, второй проход. Объект dreamworkerln/agent-driven-development, master, чистый HEAD `21edb273bc27334f3d9fe8c2999f552472f6aba2` до добавления отчёта. Проверены итоговое дерево и изменения от `3af573a`. Предыдущий проход — [AUDIT_P6.md](AUDIT_P6.md), далее IAR1. [SELF_REVIEW и заявления об исправлениях](../VALIDATION.md) далее SR. Они были доступны с начала проверки. Выводы основаны на собственных запусках и чтении реализации. Нумерация ниже локальна. В репозитории методологии нет bootstrap REVIEW, поэтому сохранён формат отдельного отчёта с явными ссылками на историю.
 
 ## Governing Contracts
 
-[Условия P6](VALIDATION.md), [технический контракт](TECHNICAL_CONTRACTS.md), [операции CLI](starter/docs/development/TOOLING.md), [evidence](starter/docs/development/EVIDENCE_POLICY.md), [TODO](starter/docs/development/TODO_MANAGEMENT_POLICY.md), [review](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md). Критичен фактический состав проверяемой цепочки. Успех структурной проверки не подтверждает доступность оригинала.
+[Условия P6](../VALIDATION.md), [технический контракт](../TECHNICAL_CONTRACTS.md), [операции CLI](../starter/docs/development/TOOLING.md), [evidence](../starter/docs/development/EVIDENCE_POLICY.md), [TODO](../starter/docs/development/TODO_MANAGEMENT_POLICY.md), [review](../starter/docs/development/REVIEW_MANAGEMENT_POLICY.md). Критичен фактический состав проверяемой цепочки. Успех структурной проверки не подтверждает доступность оригинала.
 
 ## Audit Coverage
 
@@ -27,7 +27,7 @@ IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, второй проход. Объ
 
 Linux, Python 3.12.3. Отдельные распаковки git archive. В каждой из корня `python3 -m unittest discover -s tests` — 74/74 за 18,427 с на 3af573a и 85/85 за 29,559 с на объекте. На объекте `python3 starter/tools/<tool>.py --root starter check` для docs/tasks/reviews дал 0, 29 Markdown без ошибок и пропусков, пустые домены. Вызов docs из корня без --root проверил сам репозиторий методологии и дал 3 ошибки, этот запуск не является проверкой starter. git diff --check 3af573a HEAD чист.
 
-Для независимых проб использован IntegrationTest из [test_integration.py](tests/test_integration.py), setUp с временным starter, write/task/review, CLI из корня fixture. Ниже result.md рядом с основной записью содержит H1 Result и результат `locator_section({'runs':[run_locator()]})`, mapping отсутствует. Для каждой пары F001/F002 выполнены соответствующий index и все три check с exit 0, включая проверку неизменности файлов. Затем отдельно evidence ID --hash. Наличие единственного пути существенно.
+Для независимых проб использован IntegrationTest из [test_integration.py](../tests/test_integration.py), setUp с временным starter, write/task/review, CLI из корня fixture. Ниже result.md рядом с основной записью содержит H1 Result и результат `locator_section({'runs':[run_locator()]})`, mapping отсутствует. Для каждой пары F001/F002 выполнены соответствующий index и все три check с exit 0, включая проверку неизменности файлов. Затем отдельно evidence ID --hash. Наличие единственного пути существенно.
 
 Четыре мутации только production-файлов в одноразовых копиях fixture, исходные тесты неизменны. Каждая обнаружена отдельно.
 
@@ -67,7 +67,7 @@ Linux, Python 3.12.3. Отдельные распаковки git archive. В к
 
 HIGH · VERIFIED · DEFECT · INTRODUCED · блокирует
 
-**Location** — [markdown_support.py](starter/tools/markdown_support.py), REFERENCE, reference_definitions, link_uses, строки 13–14 и 196–212.
+**Location** — [markdown_support.py](../starter/tools/markdown_support.py), REFERENCE, reference_definitions, link_uses, строки 13–14 и 196–212.
 
 **Governing Contract** — TECHNICAL_CONTRACTS, строки 336–355 и 457–463, явная проверка следует употреблениям обычных ссылок.
 
@@ -83,7 +83,7 @@ HIGH · VERIFIED · DEFECT · INTRODUCED · блокирует
 
 HIGH · VERIFIED · DEFECT · PRE_EXISTING · блокирует
 
-**Location** — [review_model.py](starter/tools/review_model.py), finding_labels 116–134, [evidence_support.py](starter/tools/evidence_support.py), compact_links 123–145.
+**Location** — [review_model.py](../starter/tools/review_model.py), finding_labels 116–134, [evidence_support.py](../starter/tools/evidence_support.py), compact_links 123–145.
 
 **Governing Contract** — REVIEW_MANAGEMENT_POLICY задаёт именованные поля, TECHNICAL_CONTRACTS включает ссылки поля Evidence в явный обход.
 
@@ -99,7 +99,7 @@ HIGH · VERIFIED · DEFECT · PRE_EXISTING · блокирует
 
 MEDIUM · VERIFIED · DEFECT · INTRODUCED · отдельно не блокирует
 
-**Location** — [task_model.py](starter/tools/task_model.py), acceptance_criteria 95–124.
+**Location** — [task_model.py](../starter/tools/task_model.py), acceptance_criteria 95–124.
 
 **Governing Contract** — TECHNICAL_CONTRACTS 127–138, уникальность определений внутри задачи.
 

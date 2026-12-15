@@ -6,7 +6,7 @@
 
 IMPLEMENTATION_ENGINEERING_AUDIT, INDEPENDENT, повторный проход. Исполнитель Codex, отдельно от автора исправления. Репозиторий `dreamworkerln/agent-driven-development`, GDI checkout `gdisk:/gdi/agent-driven-development`, `master`. Цель `beb494a4a0ef22ebdc22f79b2f0a8fd869c49554`, дерево `6cec9654bd001126fb07630b1ba5c3f76efd9699`. База `b20b92ef0da1ab5a1d91734612751986384419ec`, объект [пятого ИАР](AUDIT_P6_RECHECK_4.md). Перед проверкой в checkout отсутствовали изменения отслеживаемых файлов. Предыдущий отчёт присутствовал отдельным неотслеживаемым файлом. Для всех запусков использованы архивы точных Git-ревизий.
 
-Проверены последний дифф, технологический инвариант совпадения ключей, сценарии отказа и восстановления, взаимодействия с docs, Markdown headings и scoped evidence. Полный штатный suite обеспечивает регрессионный фон P6. [REVIEWER](starter/docs/development/REVIEWER.md), [TECHNICAL_CONTRACTS, §6 и §8](TECHNICAL_CONTRACTS.md), [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md), [TOOLING](starter/docs/development/TOOLING.md), [VALIDATION](VALIDATION.md).
+Проверены последний дифф, технологический инвариант совпадения ключей, сценарии отказа и восстановления, взаимодействия с docs, Markdown headings и scoped evidence. Полный штатный suite обеспечивает регрессионный фон P6. [REVIEWER](../starter/docs/development/REVIEWER.md), [TECHNICAL_CONTRACTS, §6 и §8](../TECHNICAL_CONTRACTS.md), [EVIDENCE_POLICY](../starter/docs/development/EVIDENCE_POLICY.md), [TOOLING](../starter/docs/development/TOOLING.md), [VALIDATION](../VALIDATION.md).
 
 ## Audit Coverage
 
