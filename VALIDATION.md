@@ -4,8 +4,9 @@
 
 P1 integrated policies/templates; P2 implements docs.py and shared helpers;
 P3 implements TODO structural checks and task CLI; P4 implements review
-structural checks, shared cross-domain validation and review CLI. External
-evidence tooling and integration acceptance remain pending.
+structural checks, shared cross-domain validation and review CLI. P5
+implements evidence structure/availability/hash checks. Integration and
+independent engineering acceptance remain pending.
 Distinguish historical starter 0.1 results, documentation smoke checks on
 the current snapshot, new-tool unit/integration tests, and practical pilot
 acceptance. Record actual revision, commands, results, environment and
@@ -155,7 +156,71 @@ availability/hash/locator validation is P5; evidence commands still exit
 implemented archive importer. Full migration/integration and independent
 review remain P6.
 
-## Target mechanical checks (after P2–P5 implementation)
+## P5 actual validation (2026-12-15)
+
+Tested candidate [61edd40](https://github.com/dreamworkerln/agent-driven-development/commit/61edd40a5a61d8acc6cbf9a335a5431722d6fb28), based on a95d9778c84d95cabff6f43da6d4324c21e90375.
+Linux, Python 3.13.5. All 41 baseline starter/test files match Git blob
+SHA. After connecting the P5 evidence module, all 54 existing tests passed.
+Final run with 14 new tests and updated documentation:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
+python3 starter/tools/docs.py --root starter check
+python3 starter/tools/tasks.py --root starter check
+python3 starter/tools/reviews.py --root starter check
+```
+
+68/68 tests PASS, 73.794 s. Documentation 27 files, 0 errors/warnings/skipped;
+TODO 0 records, valid empty index; REVIEW inactive INFO, exit 0. No external
+journal was opened during ordinary structure checking. Tests use synthetic
+temporary runs/packages, not the owner's production journals. Test coverage:
+strict locator/manifest fields, missing/unavailable mapping and run, malformed
+manifest, selected artifact scope, size/hash mismatches and missing digest,
+integrity error precedence, local/absolute paths, symlink/traversal and
+regular-file checks, recursive compact evidence links with cycle termination,
+gate and snapshot evidence, typed finding selection, review package evidence,
+permission failure (mock), change during verification, invalid dirty snapshot
+locator, bounded 1 MiB streaming and no content read on availability.
+P3/P4 evidence tests updated for no-artifact INFO exit 0 (not a fake PASS).
+
+Changed tested Git blob identities:
+- evidence_support.py: a6fa5688a57ef7ef779201beed64e5661444bac0
+- task_model.py: 54e620a56336482e0246459b8c918e278ea1162e
+- tasks.py: 615e5ae2dba4fcf16b42bc49697c4d4e13063b2d
+- reviews.py: 7e8c32194949dc827eb3bd3df00c0bf78796fb29
+- tests/test_evidence.py: 5b643d8fcd1972f5cd50ed8b5e9129cecbd08392
+- tests/test_reviews.py: a13c1b17f87328485cdd20e50fc57cde92c1eac8
+- tests/test_tasks.py: 23312b3376c8ff4f4e91fffd9a59137d8d2d1cd3
+- starter/README.md: 2fd90777bf9fe2c924a41c2ca0d5e415cc5de2f8
+- starter/docs/development/EVIDENCE_POLICY.md: dbb70e8af1e3284d59c434e2440369d078d09c60
+- starter/docs/development/REVIEW_MANAGEMENT_POLICY.md: 1bf55de34158102267c9c89002b1bb54af0721b1
+- starter/docs/development/TODO_MANAGEMENT_POLICY.md: 74f13c701f43af1352f6192f6bcf4563a641dceb
+
+All 43 starter/test files match the tested snapshot. Also parsed all 15
+Python source/test files with ast.parse(feature_version=(3,9)) on 3.13.5;
+syntax only, not a 3.9 runtime test. No Python 3.12/3.9 runtime or Windows
+validation, no CI. Owner reports local Python 3.12.15; use its actual
+interpreter executable and record version/platform, commit, command and
+result, for example:
+
+```sh
+python3.12 --version
+python3.12 -B -m unittest discover -s tests -v
+python3.12 starter/tools/docs.py --root starter check
+python3.12 starter/tools/tasks.py --root starter check
+python3.12 starter/tools/reviews.py --root starter check
+```
+
+No required package installation. Do not infer success before executing.
+The stated Python 3.9+ target stays unchanged. On Windows, symlink or
+hard-link test setup may require supported filesystem/permissions.
+Artifact checks detect changes during individual file verification but do
+not promise atomic external multi-file snapshot or protection against hostile
+concurrent directory replacement. The structure checker is global; explicit
+artifact verification is scoped to the selected record's evidence chain.
+P6 integration/migration and independent review remain outstanding.
+
+## Current mechanical checks
 
 From methodology root:
 

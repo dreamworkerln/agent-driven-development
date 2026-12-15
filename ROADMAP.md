@@ -16,7 +16,7 @@
 - [x] P2: docs.py check и shared helpers, 7 legacy + 23 новых тестов PASS (2026-12-15).
 - [x] P3: tasks.py, TODO schema/dependencies/scheduling/inventory, 42/42 тестов PASS (2026-12-15); полное evidence tooling — P5.
 - [x] P4: reviews.py, review schema/history/triage/inventory и общие межсистемные проверки; 54/54 тестов PASS (2026-12-15).
-- [ ] P5: evidence locator/manifest schema, availability/hash и интеграция двух CLI.
+- [x] P5: evidence locator/manifest schema, availability/hash и интеграция двух CLI; 68/68 тестов PASS (2026-12-15).
 - [ ] P6: интеграционные тесты, synthetic migration и независимая проверка.
 - [ ] Проверить пригодность и переносимость шаблона.
 - [ ] По отдельному заданию применить его в IQScope, проверить навигацию и reuse, устранить недостатки.

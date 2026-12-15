@@ -14,8 +14,9 @@ P1 — политики/шаблоны и навигация интегриро�
 общие Python helpers реализованы, 30 локальных тестов PASS (см. [VALIDATION](VALIDATION.md)).
 P3 — tasks.py и task_model.py реализованы; 42/42 локальных тестов PASS.
 P4 — reviews.py, review_model.py и общие межсистемные проверки реализованы;
-54/54 локальных тестов PASS. Следующий шаг P5 — evidence tooling, затем P6.
-Проверка внешнего evidence пока SKIPPED; внешнее ревью импортирует агент вручную.
+54/54 локальных тестов PASS. P5 — общий evidence tooling реализован;
+68/68 локальных тестов PASS. Следующий шаг P6 — интеграционная проверка,
+synthetic migration и независимый ИАР. Внешнее ревью импортирует агент вручную.
 Это ещё не принятая версия для миграции продукта.
 
 ## Три подсистемы и общий evidence
@@ -76,8 +77,8 @@ project/
     archive/
   tools/
     docs.py                     # implemented in P2
-    tasks.py                    # implemented in P3; evidence checks pending P5
-    reviews.py                  # implemented in P4; evidence checks pending P5
+    tasks.py                    # implemented P3/P5
+    reviews.py                  # implemented P4/P5
   <source / tests>
 journal_of_experiments/          # outside Git, actual runs/logs
 journal_of_reviews/              # outside Git, original packages

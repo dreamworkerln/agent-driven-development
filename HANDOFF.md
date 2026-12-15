@@ -19,8 +19,11 @@ P2: docs.py check/shared helpers реализованы; 30/30 тестов PASS
 P3: tasks.py и task_model.py реализованы; 42/42 тестов PASS, см. VALIDATION.md.
 P4: reviews.py/review_model.py и shared record_validation.py реализованы;
 54/54 тестов PASS. Оба CLI используют один review/triage/history parser;
-каждый проверяет собственный inventory. Evidence command пока SKIPPED.
-Ближайшее действие — P5 (evidence locator/manifest/availability/hash), затем P6.
+каждый проверяет собственный inventory. P5: общий evidence_support.py,
+structure/availability/hash checks реализованы; 68/68 тестов PASS.
+Ближайшее действие — P6 (integration, synthetic migration, independent IAR).
+Linux/Python 3.13.5 проверен; владелец сообщил о локальном Python 3.12.15,
+предложен отдельный прогон без изменения минимального Python 3.9+.
 Внешний импорт review — согласованный ручной workflow, не отдельный CLI.
 Не повторять завершённые согласования по историческому маршруту ниже; не менять
 IQScope/Chatter, CI или bootstrap без соответствующего задания.
