@@ -685,7 +685,7 @@ snapshot. The 68/68 test result is from P5; the full suite and the
 fresh-agent scenario trials have not been rerun/executed in P5.1.
 No CI or product/pilot changes. P6 remains the technical readiness gate; real operational trials now belong to P7.
 
-## P7 operational documentation validation (pilot, not yet run)
+## P7 operational documentation validation (pilot)
 
 Approved 2026-12-15 in P5.1; practical trials moved from P6 to P7 by the
 owner's later As Needed decision on the same date (INTEGRATION_ANALYSIS).
@@ -982,3 +982,10 @@ Aggregate SHA-256 starter/tests по той же схеме —
 Остаются ограничения документированного Markdown subset и платформенного
 покрытия, описанные выше. P6 открыт. Результаты SELF_REVIEW не меняют
 вердикт независимого отчёта на предыдущем SHA.
+
+## Решение владельца по P6 — 2026-12-15
+
+Владелец принял [ИАР6](AUDIT_P6_RECHECK_5.md) GREEN по реализации
+`beb494a4a0ef22ebdc22f79b2f0a8fd869c49554` в проверенных границах, закрыл
+P6 и разрешил практический пилот P7 на IQScope. Исторические вердикты и
+ограничения прогонов сохраняются. Практическая приёмка относится к P7.
