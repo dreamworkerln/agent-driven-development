@@ -220,6 +220,65 @@ concurrent directory replacement. The structure checker is global; explicit
 artifact verification is scoped to the selected record's evidence chain.
 P6 integration/migration and independent review remain outstanding.
 
+## P6 initial targeted checks (2026-12-15; PARTIAL)
+
+Target [eddbeb0](https://github.com/dreamworkerln/agent-driven-development/commit/eddbeb0a787e3aba1df8777297985cf444d85d3f).
+The 15 Python code/test blobs match P5 (d188eb4b74cf4116ced60fc04d0b75459952186b).
+This session could not access the earlier local snapshot; direct Git clone
+and repository ZIP retrieval failed. Connector source is available.
+Reconstructed exactly three production files locally and confirmed
+git hash-object against the target tree:
+common.py ae036a071b5c348e60c173cfa06032b2db04efb7,
+markdown_support.py 01046f24d552b26f94be7a69a6d777ccbb165f21,
+docs.py 4bf94c387753807b00db98cdcf936567be2f98f7.
+
+Linux/Python 3.13.5, actual targeted checks (not the 68-test regression
+suite, not the full starter or independent IAR). Nine temporary-fixture
+unit tests of common.py passed: valid JSON, nested duplicate keys,
+nonfinite numbers, Gregorian date, CRLF inventory preservation,
+diagnostic precedence, exclusive-create conflict, source-change conflict
+and managed-path traversal/symlink rejection. Six subprocess invocations
+of the actual docs.py on a temporary minimal tree with all six mandatory
+entry files produced four expected results and two discrepancies:
+
+| Input in AGENTS.md | Expected exit | Actual exit |
+| --- | --- | --- |
+| Clean heading | 0 | 0 |
+| Ordinary missing local link | 1 | 1 |
+| Missing link written inside fenced example | 0 | 0 |
+| Escaped literal opening bracket (see below) | 0 | 1 |
+| Windows drive-relative destination (see below) | 1 (portable-path expectation) | 0 |
+| Percent-encoded parent traversal outside root | 1 | 1 |
+
+Reproduction: create the six required entry files with simple headings;
+replace AGENTS.md with each case in turn. Run python3 -B tools/docs.py
+--root TEMP_PROJECT check with the verified modules.
+
+```md
+# Agent
+\[x](missing.md)
+```
+
+Escaped opening bracket is literal Markdown text, but LINK.finditer
+reports missing.md as a link and the checker errors. Investigate correct
+escape handling without broadening to a full Markdown parser.
+
+```md
+# Agent
+[x](C:missing.md)
+```
+
+Drive-relative Windows destination is skipped as a URI scheme by
+local_link. Investigate the portability contract and distinguish
+drive-relative paths from external URLs. Expected exit 1 above is
+an engineering expectation, not a newly approved rule.
+
+No production fixes, CI or pilot changes in this partial pass. Full
+regression/integration and clean-starter checks require the exact
+repository snapshot in the execution environment. Independent IAR
+and Python 3.12.15 runtime remain outstanding. Historical P5 68/68
+must not be represented as a new P6 run.
+
 ## Current mechanical checks
 
 From methodology root:
