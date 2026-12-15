@@ -135,7 +135,8 @@ checkpoint and approval per project. No forced empty sections; links to
 details are accepted where they identify substantive content. AC definitions
 may be directly linked from the Acceptance Criteria section (local Markdown,
 optional anchor); validate unique task-local IDs in those selected definitions,
-not arbitrary recursive links.
+not arbitrary recursive links. Count selected definitions by resolved file
+and source line, then check ID uniqueness across those definitions.
 
 Scheduling and aggregation exactly TODO №3/4/7/8 and I1/I2/I3. Check missing/
 self/cyclic dependencies and supersession independently; no READY from
@@ -336,7 +337,9 @@ manifest for purely in-repo text evidence or every temporary run.
 Evidence discovery for explicit command: main record and gate evidence,
 target snapshot_evidence, typed triage retraction/Addenda/reassessment evidence; Markdown
 links to compact records in ## Evidence, ## Validation and finding
-Evidence labels. Resolve reference-link uses at their actual position,
+Evidence labels. Validation and discovery share the same finding field
+boundaries (recognized label or end of finding). Nested subheadings and
+other bold captions remain in the field. Resolve reference-link uses at their actual position,
 independently of definition position; unused definitions do not add edges.
 Preserve code labels and ignore literal code examples. Reject symlink
 components of managed compact evidence before resolving the path.
@@ -430,7 +433,7 @@ style; deterministic numeric order, stable escaping, UTF-8 relative paths.
 ## 8. Inventory and documentation checks
 
 TODO_INVENTORY: manual "## Agreed Next-Action Order", optional list entries
-"- [TODO_001](todos/TODO_001_NAME/TODO.md) — action" or "- TODO_001 — action".
+`- [TODO_001](todos/TODO_001_NAME/TODO.md) — action` or `- TODO_001 — action`.
 Check existing IDs, duplicate order entries, terminal task as next action
 WARNING, preserve order and prose. Generated markers exact one pair
 BEGIN/END GENERATED TODO INVENTORY (HTML comments), rows ID (link to
@@ -457,7 +460,10 @@ skip symlinks as managed sources, no external crawling. Preserve D1–D10
 ADR/status/reachability checks for docs; Markdown paths plus supported
 anchors. Supported: ordinary inline Markdown links, angle-bracket paths,
 same-line reference links/definitions (actual uses and definitions separately);
-code labels are valid links, ignore fenced/inline code examples; percent-decode
+require a complete definition line including any optional delimited title.
+Validate unused definitions without adding navigation edges. Inline links
+may have empty or code labels. Use angle brackets for spaces or nested
+parentheses in paths. Ignore fenced/inline code examples; percent-decode
 paths, relative link resolver; headings ATX lowercased, punctuation
 stripped, whitespace→hyphen, duplicate suffix -1,-2, document supported
 subset, don't promise GitHub-specific full renderer/HTML parsing.

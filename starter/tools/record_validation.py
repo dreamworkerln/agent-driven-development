@@ -8,6 +8,24 @@ from markdown_support import Markdown, local_link
 FINDING = re.compile(r'(REVIEW_[0-9]{3,})/(F[0-9]{3,})\Z')
 
 
+FINDING_LABELS = ('Location', 'Governing Contract', 'Failure Scenario', 'Impact', 'Evidence', 'Acceptance Criteria')
+FIELD = re.compile(r'^\s*\*\*(' + '|'.join(FINDING_LABELS) + r')(?::\*\*|\*\*:)\s*(.*)$')
+
+
+def finding_fields(md, start, end):
+    """Yield label, first line, first-line value and exclusive stop."""
+    pending = None
+    for number, line in md.prose:
+        if start < number < end:
+            match = FIELD.match(line)
+            if match:
+                if pending:
+                    yield (*pending, number)
+                pending = (match[1], number, match[2])
+    if pending:
+        yield (*pending, end)
+
+
 def require(condition, message):
     if not condition:
         raise ContractError(message)

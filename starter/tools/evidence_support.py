@@ -8,7 +8,7 @@ import stat
 
 from common import ContractError, Diagnostics, fields, strict_object
 from markdown_support import Markdown
-from record_validation import FINDING, finding_ref, require
+from record_validation import FINDING, finding_fields, finding_ref, require
 
 CHUNK = 1024 * 1024
 
@@ -127,21 +127,18 @@ def compact_links(md, finding=None):
             ranges.append(md.section(name))
     if any(h.level == 2 and h.title == 'Findings' for h in md.headings):
         start, end = md.section('Findings')
-        active, current = None, None
-        for number, line in md.prose:
-            if not start < number < end:
+        # Only H3 starts another finding. H4+ and arbitrary bold captions
+        # remain part of the current field, just as in REVIEW validation.
+        # Retain unstructured introductory evidence in historical records.
+        sections = [(start, None)]
+        sections.extend((h.line, h.title) for h in md.headings if start < h.line < end and h.level == 3)
+        sections.append((end, None))
+        for (begin, title), (stop, _) in zip(sections, sections[1:]):
+            if finding is not None and not (title and title.startswith(finding + ' — ')):
                 continue
-            if re.match(r'^\s*#{1,6}\s+', line) or re.match(r'^\s*\*\*[^*]+(?::\*\*|\*\*:)', line):
-                if active is not None:
-                    ranges.append((active - 1, number))
-                    active = None
-                heading = re.match(r'^\s*###\s+(F[0-9]+) — ', line)
-                if heading:
-                    current = heading[1]
-                if (finding is None or finding == current) and re.match(r'^\s*\*\*Evidence(?::\*\*|\*\*:)', line):
-                    active = number
-        if active is not None:
-            ranges.append((active - 1, end))
+            for label, number, _, limit in finding_fields(md, begin, stop):
+                if label == 'Evidence':
+                    ranges.append((number - 1, limit))
     return [raw for n, raw in md.link_uses() if any(a < n < b for a, b in ranges)]
 
 

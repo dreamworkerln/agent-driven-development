@@ -94,12 +94,15 @@ def inspect(root):
                 metadata[field[1]].append(field[2])
                 if field[1] == 'Superseded by':
                     replacement_lines.add(number)
+        # Validate every declaration, but only a use is navigable.
+        declarations = {n for n, _, _ in md.reference_definitions()}
         for number, raw in md.destinations():
             try:
                 target, fragment = local_link(root, path, raw)
                 if target is None:
                     continue
-                edges[path].add(target)
+                if number not in declarations:
+                    edges[path].add(target)
                 if fragment and target.suffix.lower() == '.md':
                     if target not in parsed or not supported_anchor(fragment):
                         diagnostics.add('SKIPPED', f'{rel}:{number}: {raw}: unsupported/unscanned anchor')

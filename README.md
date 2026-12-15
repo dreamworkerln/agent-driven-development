@@ -12,14 +12,13 @@
 P1–P5.1 реализованы: policies/templates, три CLI (`docs.py`, `tasks.py`,
 `reviews.py`), общий evidence tooling, [TOOLING](starter/docs/development/TOOLING.md)
 и [PLAYBOOK](starter/docs/development/PLAYBOOK.md).
-P6: независимый [ИАР](AUDIT_P6.md) RED на содержимом `3af573a`
-(74/74 на Linux/Python 3.12.3); после объединённых исправлений локально
-85/85 PASS (Python 3.13.5). Follow-up SELF_REVIEW и результаты в
-[VALIDATION](VALIDATION.md), текущий статус в [PROGRESS](PROGRESS.md).
-Повторный независимый ИАР исправленного кандидата ещё впереди.
+P6 открыт. [Первый ИАР](AUDIT_P6.md) на `3af573a` и
+[повторный ИАР](AUDIT_P6_RECHECK.md) на `21edb27` дали RED.
+[Исправления и SELF_REVIEW](P6_REMEDIATION.md), [текущий checkpoint](PROGRESS.md).
+Для закрытия нужен отдельный независимый ИАР новой ревизии.
 Натурные испытания workflows и миграция — P7, на IQScope в отдельной ветке
 по отдельному заданию. Сопровождение методологии — As Needed, upstream-first;
-см. [принятое уточнение](INTEGRATION_ANALYSIS.md#p6p7--пилот-и-сопровождение-as-needed-принято-2026-12-15).
+см. [принятое уточнение](INTEGRATION_ANALYSIS.md), раздел «P6/P7 — пилот и сопровождение As Needed».
 Внешнее ревью импортирует агент вручную. Практическая приёмка впереди.
 
 ## Три подсистемы и общий evidence

@@ -9,9 +9,14 @@ from common import ContractError, strict_object
 FENCE = re.compile(r'^ {0,3}(\x60{3,}|~{3,})(.*)$')
 HEADING = re.compile(r'^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*$')
 LABEL = r'(?:\\[^\n]|[^\[\]\\\n])+'
-LINK = re.compile(r'\[(' + LABEL + r')\]\(\s*(<[^>\n]+>|[^\s()]+)(?:\s+[^\n)]*)?\s*\)')
-REFERENCE = re.compile(r'^ {0,3}\[(' + LABEL + r')\]:\s*(<[^>\n]+>|\S+)')
-REF_USE = re.compile(r'\[(' + LABEL + r')\](?:\[(' + LABEL + r')?\])?')
+# A title is a delimited token. Arbitrary trailing prose can contain links.
+TITLE = r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))"""
+OPTIONAL_TITLE = r'(?:[ \t]+' + TITLE + r')?[ \t]*'
+# Simple paths may contain paired parentheses, e.g. result(2).md.
+DESTINATION = r'(<[^>\n]+>|(?:[^\s()<>]|\([^\s()<>]*\))+)'
+LINK = re.compile(r'\[(' + LABEL + r'|)\]\([ \t]*' + DESTINATION + OPTIONAL_TITLE + r'\)')
+REFERENCE = re.compile(r'^ {0,3}\[(' + LABEL + r')\]:[ \t]*(<[^>\n]+>|[^\s<>]+)' + OPTIONAL_TITLE)
+REF_USE = re.compile(r'\[(' + LABEL + r'|)\](?:\[(' + LABEL + r')?\])?')
 
 
 def escaped(text, start):
@@ -196,7 +201,7 @@ class Markdown:
 
     def reference_definitions(self):
         for line, text in self.prose:
-            match = REFERENCE.match(text)
+            match = REFERENCE.fullmatch(text)
             if match:
                 yield line, reference_key(match[1]), match[2]
 

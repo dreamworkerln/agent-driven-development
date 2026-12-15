@@ -22,8 +22,8 @@ P4: reviews.py/review_model.py и shared record_validation.py реализова
 каждый проверяет собственный inventory. P5: общий evidence_support.py,
 structure/availability/hash checks реализованы; 68/68 тестов PASS.
 P5.1: [TOOLING](starter/docs/development/TOOLING.md), [PLAYBOOK](starter/docs/development/PLAYBOOK.md) и routing из starter AGENTS подготовлены.
-Ближайшее действие — P6 (regressions, CLI integration, small fixtures,
-independent IAR, fixes). P7 — реальные workflows и миграция IQScope в отдельной
+P6 остаётся открытым после двух RED. Актуальный следующий шаг в
+[PROGRESS](PROGRESS.md). P7 — реальные workflows и миграция IQScope в отдельной
 ветке по отдельному заданию, другой агент проводит ревизию, итерации до
 устранения существенных замечаний. As Needed/upstream-first, раздельные
 контексты; не создавать отдельный натурный мини-проект или регламент

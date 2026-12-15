@@ -83,26 +83,24 @@ def validate_metadata(m):
 
 
 def ac_definitions(lines):
-    ids_found = []
-    for _, line in lines:
+    for number, line in lines:
         match = re.match(r'^\s*(?:[-*+]\s+|#{1,6}\s+|\d+\.\s+)(?:\[)?(AC-[0-9]+)(?:\])?(?:[:\s—-]|$)', line)
         if match:
             local_number(match[1], 'AC-', 2)
-            ids_found.append(match[1])
-    return ids_found
+            yield number, match[1]
 
 
 def acceptance_criteria(record, md, store):
     lines = body_section(md, 'Acceptance Criteria')
-    ac = ac_definitions(lines)
+    local = dict(ac_definitions(lines))
+    ac = list(local.values())
     if store is not None:
         start, end = md.section('Acceptance Criteria')
         # Follow explicitly linked criteria once, not arbitrary document graphs.
         # A local definition can link to detail without adding more AC IDs.
-        definition_lines = {n for n, line in lines if ac_definitions([(n, line)])}
-        seen = set()
+        definitions = {}
         for n, raw in md.link_uses():
-            if not start < n < end or n in definition_lines:
+            if not start < n < end or n in local:
                 continue
             target, fragment = store.resolve_evidence_link(record.path, raw)
             if target is None or target.suffix.lower() != '.md' or target == record.path:
@@ -117,10 +115,11 @@ def acceptance_criteria(record, md, store):
                 last = next((h.line for h in detail.headings if h.line > heading.line and h.level <= heading.level), last)
             elif any(h.level == 2 and h.title == 'Acceptance Criteria' for h in detail.headings):
                 first, last = detail.section('Acceptance Criteria')
-            key = (target, first, last)
-            if key not in seen:
-                seen.add(key)
-                ac.extend(ac_definitions((n, line) for n, line in detail.prose if first < n < last))
+            # Overlapping scopes select the same physical definition only once.
+            selected = ((n, line) for n, line in detail.prose if first < n < last)
+            for number, identifier in ac_definitions(selected):
+                definitions[target, number] = identifier
+        ac.extend(definitions.values())
     require(ac and len(ac) == len(set(ac)), 'Acceptance Criteria: require unique local AC definitions')
 
 

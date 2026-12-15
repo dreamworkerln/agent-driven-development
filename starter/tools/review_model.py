@@ -6,7 +6,7 @@ from urllib.parse import quote
 from common import fields, nonempty_string, replace_generated, strict_object, valid_date
 from markdown_support import Markdown
 from record_support import id_number
-from record_validation import (body_section, cell, enum, finding_ref, graph_errors, ids,
+from record_validation import (FINDING_LABELS, finding_fields, body_section, cell, enum, finding_ref, graph_errors, ids,
                                local_number, reason_since, require, section_lines,
                                string, unique_strings, FINDING)
 
@@ -19,7 +19,6 @@ DISPOSITIONS = {'PENDING', 'TRACKED', 'NO_ACTION', 'DEFERRED', 'DISPUTED', 'RETR
 UNRESOLVED = {'PENDING', 'DEFERRED', 'DISPUTED'}
 REASSESSMENTS = {'FIXED', 'STILL_PRESENT', 'PARTIALLY_FIXED', 'RETRACTED', 'INCONCLUSIVE', 'NOT_CHECKED'}
 COVERAGE = {'COMPLETE', 'PARTIAL', 'NOT_CHECKED', 'OUT_OF_SCOPE', 'NOT_APPLICABLE'}
-LABELS = ('Location', 'Governing Contract', 'Failure Scenario', 'Impact', 'Evidence', 'Acceptance Criteria')
 FINDING_FIELDS = {
     'severity': {'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'},
     'confidence': {'VERIFIED', 'LIKELY', 'HYPOTHESIS', 'UNKNOWN'},
@@ -114,23 +113,15 @@ def structured_block(md, heading):
 
 
 def finding_labels(md, start, end):
-    labels, current = {}, None
-    pattern = r'^\s*\*\*(' + '|'.join(LABELS) + r')(?::\*\*|\*\*:)\s*(.*)$'
-    for number, line in md.prose:
-        if not start < number < end:
-            continue
-        match = re.match(pattern, line)
-        if match:
-            current = match[1]
-            require(current not in labels, f'duplicate finding label {current}')
-            labels[current] = [number, match[2]]
-        elif current:
-            labels[current][1] += '\n' + line
-    for label in LABELS:
-        require(label in labels, f'missing finding label {label}')
-        number, value = labels[label]
-        stop = min((n for n, _ in labels.values() if n > number), default=end)
-        require(value.strip() or any(number < b.start < stop and b.content.strip() for b in md.fences), f'empty finding label {label}')
+    seen = set()
+    for label, number, value, stop in finding_fields(md, start, end):
+        require(label not in seen, f'duplicate finding label {label}')
+        seen.add(label)
+        require(value.strip() or any(line.strip() for n, line in md.prose if number < n < stop)
+                or any(number < b.start < stop and b.content.strip() for b in md.fences),
+                f'empty finding label {label}')
+    for label in FINDING_LABELS:
+        require(label in seen, f'missing finding label {label}')
 
 
 def coverage_table(md):

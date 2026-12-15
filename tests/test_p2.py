@@ -264,6 +264,16 @@ class DocsExtendedTest(TempRoot):
         path = self.root / name
         self.write(name, path.read_text(encoding='utf-8') + '\n' + content)
 
+    def test_unused_definition_does_not_establish_navigation(self):
+        self.write('docs/detail.md', '# Detail\n')
+        self.append('docs/README.md', '\n[route]: detail.md\n')
+        errors, _, _ = docs.check(self.root)
+        self.assertTrue(any('detail.md: unreachable' in e for e in errors), errors)
+        self.append('docs/README.md', '[Details][route]\n')
+        self.assertEqual(docs.check(self.root)[0], [])
+        self.append('docs/README.md', '\n[unused]: missing.md\n')
+        self.assertTrue(any('missing target' in e for e in docs.check(self.root)[0]))
+
     def test_anchor_checks(self):
         self.write('docs/detail.md', '# Title\n## Some heading\n## Some heading\n')
         self.append('docs/README.md', '[ok](detail.md#some-heading-1)\n[bad](detail.md#absent)')

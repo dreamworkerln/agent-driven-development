@@ -617,6 +617,11 @@ and real-product workflow usability not checked in this local pass.
 Independent post-fix IAR/reassessment remains pending. The original RED
 is historical and remains unchanged. No CI, IQScope or LoRa Chatter changes.
 
+## P6 after second RED (2026-12-15, SELF_REVIEW)
+
+[Remediation, decisions, verification and limits](P6_REMEDIATION.md).
+Both independent RED reports remain historical evidence. P6 is open.
+
 ## Current mechanical checks
 
 From methodology root:

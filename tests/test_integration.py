@@ -232,7 +232,8 @@ class IntegrationTest(unittest.TestCase):
 
     def test_audit_typed_finding_reference_scope(self):
         from test_reviews import finding
-        first = finding().replace('**Evidence:** Actual test.', '**Evidence:** [`first`][proof]')
+        first = finding().replace('Actual test.', 'Actual.\n#### Measurements\n**Run**: [`first`][proof]')
+        first = first.replace('Bounded delay.', '[excluded](second.md)')
         second = finding('F002').replace('**Evidence:** Actual test.', '**Evidence:** [second](second.md)')
         self.review(body=BASE + '\n## Findings\n\n' + first + second + END + '\n## Notes\n\n[proof]: first.md\n')
         base = 'reviews/REVIEW_001_AUDIT/'
@@ -244,6 +245,69 @@ class IntegrationTest(unittest.TestCase):
         out = self.cli('reviews', 'evidence', 'REVIEW_002', '--hash', code=2)
         self.assertIn('first_journal: storage not configured', out)
         self.assertNotIn('second_journal: storage not configured', out)
+
+    def assert_run_chain(self, tool, rid, base):
+        self.write(base + '/result.md', '# Result\n' + locator_section({'runs': [run_locator()]}))
+        self.cli(tool, 'index')
+        self.checks()
+        args = (tool, 'evidence', rid, '--hash')
+        self.assertIn('storage not configured', self.cli(*args, code=2))
+        run = self.parent / 'journal' / 'RUN_001'
+        run.mkdir(parents=True)
+        raw = run / 'actual.bin'
+        raw.write_bytes(b'good')
+        (run / 'run.json').write_text(json.dumps({'run_id': run.name,
+            'artifacts': [artifact(raw.name, b'good')]}), encoding='utf-8')
+        self.write('evidence.local.json', json.dumps({'storages': {'experiment_journal': str(run.parent)}}))
+        self.assertIn('SHA-256 verified', self.cli(*args))
+        raw.write_bytes(b'evil')
+        self.assertIn('SHA-256', self.cli(*args, code=1))
+
+    def test_recheck_field_scope(self):
+        from evidence_support import compact_links
+        md = Markdown('## Findings\n**Evidence:** [legacy](old.md)\n'
+                      '### F001 — One\n**Evidence:** [first](a.md)\n'
+                      '#### Details\n**Run:** [next](b.md)\n**Impact**: [ignored](no.md)\n'
+                      '### F002 — Two\n**Evidence**: [other](c.md)\n## Notes\n[x](no.md)')
+        self.assertEqual(compact_links(md), ['old.md', 'a.md', 'b.md', 'c.md'])
+        self.assertEqual(compact_links(md, 'F001'), ['a.md', 'b.md'])
+        self.assertEqual(compact_links(md, 'F002'), ['c.md'])
+
+    def test_recheck_definition_prefix(self):
+        self.task(body=BODY + '\n## Evidence\n\n[tag]: result.md [log](result.md)\n')
+        self.assert_run_chain('tasks', 'TODO_001', 'todos/TODO_001_CACHE')
+
+    def test_recheck_finding_continuation(self):
+        self.review(body=REVIEW_BODY.replace('Actual test.', 'Actual test.\n\n**Run:** [log](result.md)'))
+        self.assert_run_chain('reviews', 'REVIEW_001', 'reviews/REVIEW_001_AUDIT')
+
+    def test_recheck_link_boundaries(self):
+        for title in ('', ' "title"', " 'title'", ' (title)', ' "[example](ignored.md)"'):
+            md = Markdown('[tag]: <a b.md>' + title + '\n\n[tag]')
+            self.assertEqual(list(md.link_uses()), [(3, '<a b.md>')])
+        for line in ('[tag]: a.md [log](b.md)', '[tag]: a.md [log][ref]',
+                     '[](b.md)', '[][ref]', '[unfinished](a.md [log](b.md)'):
+            with self.subTest(line=line):
+                md = Markdown(line + '\n\n[ref]: b.md')
+                self.assertEqual(list(md.link_uses()), [(1, 'b.md')])
+        self.assertEqual(list(Markdown('[run](run(1).md) [v](<run (2).md>)').link_uses()),
+                         [(1, 'run(1).md'), (1, '<run (2).md>')])
+        self.assertEqual(list(Markdown('![](img.md) [x](a.md "[y](b.md)")').link_uses()), [(1, 'a.md')])
+
+    def test_recheck_overlapping_criteria(self):
+        body = BODY.replace('- AC-01: no data loss.', '[all](criteria.md) and [section](criteria.md#acceptance-criteria)')
+        self.task(body=body, design='ACCEPTED', execution='IMPLEMENTED')
+        path = 'todos/TODO_001_CACHE/criteria.md'
+        content = '# Criteria\n\n## Acceptance Criteria\n\n- AC-01: ok.\n'
+        self.write(path, content)
+        self.cli('tasks', 'index')
+        self.checks()
+        self.write(path, content + '- AC-01: duplicate.\n')
+        self.assertIn('unique local AC', self.cli('tasks', 'index', code=1))
+        self.write(path, content)
+        self.write('todos/TODO_001_CACHE/other.md', content)
+        self.task(body=body.replace('[all](criteria.md)', '[all](other.md)'), design='ACCEPTED', execution='IMPLEMENTED')
+        self.assertIn('unique local AC', self.cli('tasks', 'index', code=1))
 
     def test_audit_validation_only_discovery(self):
         # Nothing else reaches this result. Removing Validation from the

@@ -29,8 +29,10 @@
 
 - P6 independent IAR + combined remediation (2026-12-15): original [AUDIT_P6.md](AUDIT_P6.md) RED, 8 findings/3 blockers, all 76 source files verified by matching aggregate SHA-256 against `3af573a`; independent 74/74 on Python 3.12.3. Owner authorized fixes. Implemented F001–F005/F007/F008 and self-review F001–F003/G02/G03; indirect invalidated/incomplete review gate G01 now diagnosed as impact WARNING (semantic basis requires engineering review); F006 deferred As Needed to P7. Local final 85/85 PASS (74+11, Linux/Python 3.13.5, 235.580 s); 3 starter CLI checks exit 0, 29 docs clean. Seven new test methods fail on old snapshot; exact Validation-discovery deletion mutation detected. Evidence, scope and decisions in VALIDATION; independent post-fix reassessment pending. Original verdict unchanged. No IQScope/Chatter/CI changes.
 
+- 2026-12-15, P6 после [повторного RED](AUDIT_P6_RECHECK.md) на `21edb27`. Исправлены F001–F003 второго прохода и смежные дефекты ссылок и достижимости. [Решения и SELF_REVIEW](P6_REMEDIATION.md), 91/91 на Python 3.12.3, семь мутаций обнаружены. P6 открыт.
+
 ## Следующее действие
 
-P6: передать исправленный кандидат с точной Git-ревизией независимому агенту на повторный ИАР и reassessment первоначальных findings по их AC. Проверить исправления и отсутствие новых существенных дефектов, не объявлять GREEN по локальным 85/85. F006 отложен до P7, G01 indirect acceptance basis требует инженерной оценки. Python 3.12.15, 3.9 runtime и Windows — по доступности, с честной фиксацией ограничений. P6 открыт; P7 и продуктовые изменения только по отдельному заданию. GDI master, git commit и gdi push; без bootstrap/CI.
+Передать опубликованный commit с этим checkpoint отдельному независимому исполнителю для нового полного ИАР P6. Проверить оба RED и новые риски. ИАР1 F006 остаётся до фактической оценки на P7. До независимого заключения P6 не закрывать. P7 только по отдельному заданию.
 
 Маршрут: [AGENTS](AGENTS.md) · [README](README.md) · [ROADMAP](ROADMAP.md) · [TASK_MANAGEMENT_DESIGN](TASK_MANAGEMENT_DESIGN.md) · [REVIEW_MANAGEMENT_DESIGN](REVIEW_MANAGEMENT_DESIGN.md).

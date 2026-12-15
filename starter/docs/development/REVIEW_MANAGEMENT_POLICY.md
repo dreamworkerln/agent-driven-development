@@ -98,6 +98,10 @@ NOT_APPLICABLE. acceptance_blocking boolean, engineering judgment.
 Required bold labels Location, Governing Contract, Failure Scenario,
 Impact, Evidence, Acceptance Criteria; explain unknown/not applicable
 when justified. Do not invent contract or evidence.
+A field runs to the next recognized bold label at line start or the
+end of the finding. Both **Evidence:** and **Evidence**: introduce the
+same field. Subheadings (H4 and deeper) and other bold captions such as
+**Run:** preserve its scope, including links on continuation lines.
 
 ## Triage and remediation
 

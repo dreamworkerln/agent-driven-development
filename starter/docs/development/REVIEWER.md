@@ -46,6 +46,11 @@ production transitions exercised with narrow fakes rather than rewritten
 logic, differential testing, fault injection/stress when justified and
 permitted. Do not invent a defect or claim a method was run if unavailable.
 Evaluate test scope and sensitivity separately from result.
+When a check selects a subset, derive the expected items from the fixture
+or source independently of the selector. Compare identities, including an
+excluded neighbor. Exercise a missing or damaged item reachable by only
+one route. Verify the reason for failure, since an unrelated error can
+produce the same exit code.
 
 ## ИАР / Implementation Engineering Audit (IEA)
 
@@ -83,6 +88,10 @@ of findings. Counts or severity alone do not compute verdict.
 Independent reassessment records prior finding FIXED/STILL_PRESENT/
 PARTIALLY_FIXED/RETRACTED/INCONCLUSIVE/NOT_CHECKED with evidence;
 CLOSED TODO is not proof FIXED. Do not erase old verdict.
+A repeat audit also examines the new target beyond prior findings.
+An author verifying their own changes records SELF_REVIEW. Where independent
+acceptance is required, hand the exact revision to a separate reviewer who
+did not implement those changes.
 
 Report actual scope/exclusions, target/base, findings, methods performed,
 unrun checks, limitations, assessment and evidence. Review response may
