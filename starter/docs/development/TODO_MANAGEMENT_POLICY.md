@@ -156,10 +156,10 @@ terminal next action warning. Order does not authorize implementation.
 PROGRESS is short operational snapshot, preserve unique facts before rewrite.
 
 CLI (Python 3.9+, stdlib, offline; availability see project README):
-P3 implements the task commands below except full evidence availability/hash
-checks (P5). Evidence lists gate references and exits 2 (SKIPPED).
-P4 adds full review schema/history and shared reciprocal finding/gate checks
-used by both CLIs; external locator validation is P5.
+Task commands below are implemented. Both domain CLIs share review/triage
+validation and evidence structure checks. Evidence verifies declared selected
+files, with optional --hash for size/SHA-256; see
+[EVIDENCE_POLICY](EVIDENCE_POLICY.md).
 Search follows linked Markdown inside each task directory, including archive;
 it does not traverse unrelated records, source trees or external journals.
 ```text

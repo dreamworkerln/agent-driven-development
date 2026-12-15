@@ -44,7 +44,7 @@ def main(argv=None):
         if store.diagnostics.exit_code:
             return store.diagnostics.exit_code
         if command == 'check':
-            print(f'{len(store.records)} TODO records; no formal errors in P3 scope (not acceptance)')
+            print(f'{len(store.records)} TODO records; no formal errors (not acceptance)')
         elif command == 'index':
             original, replacement = inventory
             changed = atomic_replace(root, root / 'TODO_INVENTORY.md', original, replacement,
@@ -77,8 +77,7 @@ def main(argv=None):
             else:
                 for gate in record.metadata.get('validation_gates', []):
                     print(f'{gate["id"]}: {gate["result"]}; {gate.get("evidence", "no record")}')
-                print('SKIPPED: explicit evidence availability/hash checks are pending P5; no PASS asserted')
-                return 2
+                return store.evidence.verify(record, args.hash)
         elif command == 'search':
             if not args.query.strip():
                 raise ContractError('empty search query')

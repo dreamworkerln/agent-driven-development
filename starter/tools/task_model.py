@@ -11,6 +11,7 @@ from record_validation import (body_section, cell, enum, finding_ref, graph_erro
                                local_number, reason_since, require, section_lines,
                                string, unique_strings)
 from review_model import check_reviews
+from evidence_support import EvidenceCatalog
 
 TERMINAL = {'CLOSED', 'CANCELLED', 'SUPERSEDED'}
 EXECUTION = TERMINAL | {'OPEN', 'IN_PROGRESS', 'PARTIAL', 'IMPLEMENTED'}
@@ -177,6 +178,13 @@ class TaskStore:
         if not self.diagnostics.exit_code:
             self.check_graphs()
         self.check_progress()
+        self.evidence = None
+        if not self.diagnostics.exit_code:
+            try:
+                self.evidence = EvidenceCatalog(self)
+                self.evidence.structure()
+            except (ValueError, OSError, RuntimeError) as exc:
+                self.error("evidence", exc)
 
     def evidence_path(self, source, raw):
         target, fragment = local_link(self.root, source, raw)
@@ -186,8 +194,6 @@ class TaskStore:
         require(md.unclosed_fence is None, f'{raw}: unclosed evidence fence')
         if fragment:
             require(supported_anchor(fragment) and fragment in md.anchors(), f'{raw}: missing/unsupported evidence anchor')
-        if any(h.level == 2 and h.title == 'Evidence Locators' for h in md.headings):
-            self.diagnostics.add('SKIPPED', f'{target.relative_to(self.root)}: locator/availability/hash validation pending P5')
         return target
 
     def check_graphs(self):

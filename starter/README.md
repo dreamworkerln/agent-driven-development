@@ -20,8 +20,8 @@
 
 ## Tooling status
 
-Development snapshot after P4: documentation, TODO and REVIEW checkers,
-shared Python helpers, task scheduling and both inventories implemented.
+Development snapshot after P5: documentation, TODO and REVIEW checkers,
+shared Python helpers, task scheduling, inventories and evidence checks implemented.
 Run from the project root:
 
 ```sh
@@ -32,9 +32,10 @@ python3 tools/reviews.py check
 
 Python 3.9+ standard library; the old check_docs.py name is retired.
 Review activation is optional; reviews.py index explicitly creates a missing
-inventory. Task/review evidence commands list references but return SKIPPED
-(exit 2) until P5 implements availability/hash checking. P5 evidence locators
-and P6 integration/independent review remain pending. External review exchange
+inventory. Ordinary task/review checks validate locator structure without opening
+external journals. Use tasks.py evidence TODO_ID or reviews.py evidence REVIEW_ID
+for selected artifacts; add --hash to stream size/SHA-256 checks.
+P6 integration/independent review remains pending. External review exchange
 is an authorized manual workflow, not an implemented archive importer.
 Do not treat this snapshot as an accepted release. Fill real project
 permissions and configuration before use.

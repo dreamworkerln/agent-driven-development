@@ -164,7 +164,7 @@ class StoreTest(unittest.TestCase):
         self.assertIn('REVIEW_001 IN_PROGRESS', self.ok('pending'))
         self.assertIn('Cache contract', self.ok('show', 'REVIEW_001'))
         self.assertEqual(self.cli('show', 'REVIEW_999').returncode, 2)
-        self.assertEqual(self.cli('evidence', 'REVIEW_001', '--hash').returncode, 2)
+        self.assertEqual(self.cli('evidence', 'REVIEW_001', '--hash').returncode, 0)
         self.assertIn('REVIEW_001', self.ok('search', 'CACHE'))
         before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
         for args in [('check',), ('pending',), ('triage',), ('history', 'REVIEW_001'), ('search', 'cache')]:

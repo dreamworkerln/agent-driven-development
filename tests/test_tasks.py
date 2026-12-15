@@ -134,7 +134,7 @@ class StoreTest(unittest.TestCase):
         self.assertIn('DESIGN.md', self.assert_ok('search', 'RARE DETAIL'))
         self.assertIn('Actual problem', self.assert_ok('show', 'TODO_001'))
         self.assertEqual(self.run_cli('show', 'TODO_999').returncode, 2)
-        self.assertEqual(self.run_cli('evidence', 'TODO_001', '--hash').returncode, 2)
+        self.assertEqual(self.run_cli('evidence', 'TODO_001', '--hash').returncode, 0)
         before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
         for cmd in [('check',), ('graph',), ('ready',), ('blocked',), ('search', 'cache')]:
             self.assert_ok(*cmd)

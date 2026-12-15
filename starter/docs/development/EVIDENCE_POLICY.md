@@ -197,6 +197,35 @@ manifest для каждого временного прогона.
 Обычный check сообщает SKIPPED для непроверенного внешнего evidence,
 не объявляет отсутствие доступа битой внутренней ссылкой или PASS.
 Явная проверка недоступного необходимого evidence не успешна.
+P5 tooling: из корня проекта:
+
+```sh
+python3 tools/tasks.py check
+python3 tools/reviews.py check
+python3 tools/tasks.py evidence TODO_042
+python3 tools/reviews.py evidence REVIEW_014 --hash
+```
+
+Обычный check проверяет JSON locators, локальные пути и compact evidence
+links, не открывает external mapping, manifest или raw artifacts. Явная
+availability читает необходимые manifests и проверяет возможность открыть
+выбранные regular files, без чтения их содержимого. --hash сверяет размер
+и SHA-256 потоково (блоки 1 MiB); идентичные проверки одного файла не
+повторяются в пределах команды. Без объявленных артефактов INFO, не PASS.
+Discovery следует от main record по gate/snapshot/addenda/reassessment,
+Evidence/Validation и finding Evidence links; typed finding reference
+включает shared record locators и выбранный finding, не все остальные
+findings/history. Не обходить arbitrary task dependencies или storage tree.
+В JSON относительные пути используют POSIX separators, без dot/dot-dot,
+пустых компонентов, Windows drive/UNC substitution и непереносимых имён.
+Символические ссылки/reparse points в artifact paths отклоняются. Проверка
+обнаруживает изменения файла во время чтения по metadata и размеру, но не
+является атомарным snapshot всего внешнего хранилища или защитой от
+враждебной конкурентной замены дерева. Не менять журнал во время проверки.
+Неверная/недоступная local mapping — SKIPPED exit 2; corrupt manifest или
+missing configured artifact — ERROR exit 1. Структурный check глобальный;
+явная команда проверяет только выбранную цепочку evidence.
+
 Механические проверки не заменяют семантический анализ, воспроизведение
 или независимое инженерное заключение. Checker не изменяет историю
 приёмки и не запускает скрипты, указанные в отчёте.

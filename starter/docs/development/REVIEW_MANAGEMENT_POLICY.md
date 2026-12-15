@@ -181,9 +181,10 @@ comments. Columns ID link, Title, Type, Mode, Status, Verdict, Target
 (short SHA / UNKNOWN), Findings count, derived Triage, Notes (Invalidated,
 Imported / incomplete). Numeric order including archive. Preserve manual
 bytes, no separate queue or duplicate fix statuses.
-P4 CLI (availability see project README). Both domain CLIs use the same
+CLI (availability see project README). Both domain CLIs use the same
 review/triage/history and reciprocal reference checks; each checks its own
-inventory. Evidence lists known references and exits 2 (SKIPPED) until P5.
+inventory. Evidence checks availability and optionally size/SHA-256 of
+declared artifacts according to [EVIDENCE_POLICY](EVIDENCE_POLICY.md).
 For new, optional --contracts records actual governing contracts; otherwise
 an explicit note requires manual completion before the review proceeds.
 New IAR records the requested scope as NOT_CHECKED, not completed coverage.

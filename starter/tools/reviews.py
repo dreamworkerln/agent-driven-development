@@ -56,7 +56,7 @@ def new_review(store, args):
         raise ContractError('invalid generated metadata')
     info = parse_review(Record(rid, path, False, metadata), md)
     for _, raw, _ in info.evidence:
-        store.evidence_path(path, raw)
+        store.evidence.collect(store.evidence_path(path, raw))
     store.recheck()
     verify_snapshot(store.root, store.snapshot)
     path = create_record(store.root, 'REVIEW', rid, slug, content, owner=args.reservation_owner)
@@ -99,7 +99,7 @@ def main(argv=None):
         if store.diagnostics.exit_code:
             return store.diagnostics.exit_code
         if command == 'check':
-            print(f'{len(store.reviews)} REVIEW records; no formal errors in P4 scope (not acceptance)')
+            print(f'{len(store.reviews)} REVIEW records; no formal errors (not acceptance)')
         elif command == 'index':
             original, replacement = generated
             path = root / 'REVIEW_INVENTORY.md'
@@ -121,8 +121,7 @@ def main(argv=None):
             else:
                 for label, raw, _ in store.review_info[args.id].evidence:
                     print(f'{label}: {raw}')
-                print('SKIPPED: explicit evidence availability/hash checks are pending P5; no PASS asserted')
-                return 2
+                return store.evidence.verify(store.reviews[args.id], args.hash)
         elif command in ('pending', 'triage', 'search'):
             if command == 'search' and not args.query.strip():
                 raise ContractError('empty search query')
