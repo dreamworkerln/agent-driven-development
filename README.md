@@ -14,7 +14,8 @@ P1–P5.1 реализованы: policies/templates, три CLI (`docs.py`, `ta
 и [PLAYBOOK](starter/docs/development/PLAYBOOK.md).
 P6 открыт. [Первый ИАР](AUDIT_P6.md) на `3af573a` и
 [второй ИАР](AUDIT_P6_RECHECK.md) на `21edb27`,
-[третий ИАР](AUDIT_P6_RECHECK_2.md) на `6382252` дали RED.
+[третий ИАР](AUDIT_P6_RECHECK_2.md) на `6382252` и
+[четвёртый ИАР](AUDIT_P6_RECHECK_3.md) на `78d5285` дали RED.
 [Предыдущие исправления](P6_REMEDIATION.md), [актуальные проверки и SELF_REVIEW](VALIDATION.md),
 [текущий checkpoint](PROGRESS.md).
 Для закрытия нужен отдельный независимый ИАР новой ревизии.

@@ -344,7 +344,11 @@ independently of definition position; unused definitions do not add edges.
 Preserve code labels and ignore literal code examples. Typed finding scope
 includes shared record locators and top-level Evidence compact links (common
 support for all findings), plus the selected finding Evidence; not Validation,
-sibling findings or history. Finding-specific support belongs in its own Evidence. Reject symlink
+sibling findings or history. Ordinary compact links carry that selection
+through intermediate records: a return to the owning REVIEW keeps the selected
+finding, regardless of fragment. A different explicit typed finding starts its
+own selection. An independent whole-record route still includes the whole
+record. Finding-specific support belongs in its own Evidence. Reject symlink
 components of managed compact evidence before resolving the path.
 Follow referenced compact Markdown evidence records
 and their ## Evidence/## Evidence Locators; visited set stops loops.
@@ -467,7 +471,8 @@ require a complete definition line including any optional delimited title.
 Validate unused definitions without adding navigation edges. Inline links
 may have empty or code labels. Recognize a complete inline link before
 interpreting backticks in its destination/title as prose code; literal code
-examples remain opaque. Do not delete code spans to synthesize status values.
+examples remain opaque. Link and definition destinations/titles protect comment markers inside them.
+Code and comments must not synthesize new status values or links when hidden.
 Use angle brackets for spaces or nested
 parentheses in paths. Ignore fenced/inline code examples; percent-decode
 paths, relative link resolver; headings ATX lowercased, punctuation

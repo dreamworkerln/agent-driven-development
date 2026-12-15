@@ -15,9 +15,23 @@ OPTIONAL_TITLE = r'(?:[ \t]+' + TITLE + r')?[ \t]*'
 # Simple paths may contain paired parentheses, e.g. result(2).md.
 DESTINATION = r'(<[^>\n]+>|(?:[^\s()<>]|\([^\s()<>]*\))+)'
 LINK_TAIL = re.compile(r'\([ \t]*' + DESTINATION + OPTIONAL_TITLE + r'\)')
-REFERENCE = re.compile(r'^ {0,3}\[(' + LABEL + r')\]:[ \t]*(<[^>\n]+>|[^\s<>]+)' + OPTIONAL_TITLE)
-INLINE_START = re.compile(r'[\[\x60]')
+REFERENCE = re.compile(r'\[(' + LABEL + r')\]:[ \t]*(<[^>\n]+>|[^\s<>]+)' + OPTIONAL_TITLE)
+INLINE_START = re.compile(r'<!--|[\[\x60]')
 BACKTICKS = re.compile(r'\x60+')
+INDENT = re.compile(r' *')
+
+COMMENT_OPEN = '<!--'
+COMMENT_CLOSE = '-->'
+
+
+@dataclass(frozen=True)
+class InlineToken:
+    kind: str
+    start: int
+    end: int
+    label: str = ''
+    destination: str = ''
+    label_tokens: tuple = ()
 
 
 def escaped(text, start):
@@ -28,11 +42,7 @@ def escaped(text, start):
 
 
 def backtick_runs(text):
-    """Map each run to its end and the next equal-length run's end.
-
-    A consumer chooses whether a run opens code in its current context;
-    runs inside a recognized link destination/title are literal characters.
-    """
+    """Map a backtick run to its end and the next equal-length run's end."""
     runs, next_end = {}, {}
     for match in reversed(list(BACKTICKS.finditer(text))):
         length = len(match.group())
@@ -41,137 +51,173 @@ def backtick_runs(text):
     return runs
 
 
-def raw_code_spans(text):
-    """Code spans in a label, with no nested link parsing."""
-    end = 0
-    for opening, (_, closing) in sorted(backtick_runs(text).items()):
-        if opening < end or escaped(text, opening) or closing is None:
+def comment_token(text, opening, content_start):
+    close = text.find(COMMENT_CLOSE, content_start)
+    if close < 0:
+        return InlineToken('open_comment', opening, len(text))
+    return InlineToken('comment', opening, close + len(COMMENT_CLOSE))
+
+
+def literal_token(text, start, runs):
+    if text.startswith(COMMENT_OPEN, start):
+        return comment_token(text, start, start + len(COMMENT_OPEN))
+    if start in runs:
+        _, close = runs[start]
+        if close is not None:
+            return InlineToken('code', start, close)
+    return None
+
+
+def project(text, start, end, tokens, *, mask_code=False):
+    """Project source spans without joining prose on opposite sides of a comment."""
+    chunks = []
+    position = start
+    for token in tokens:
+        if token.kind in ('comment', 'open_comment'):
+            chunks.append(text[position:token.start])
+            if start < token.start and token.end < end:
+                chunks.append(' ')
+            position = token.end
+        elif mask_code and token.kind == 'code':
+            chunks.extend((text[position:token.start], '\x01' * (token.end - token.start)))
+            position = token.end
+        elif token.label_tokens:
+            chunks.append(text[position:token.start])
+            chunks.append(project(text, token.start, token.end, token.label_tokens,
+                                  mask_code=mask_code))
+            position = token.end
+    chunks.append(text[position:end])
+    return ''.join(chunks)
+
+
+def bracket_label(text, start, runs):
+    """Find a label boundary and retain its comment and code spans."""
+    parts = []
+    pos = start + 1
+    while pos < len(text):
+        char = text[pos]
+        if char == '\\' and pos + 1 < len(text):
+            pos += 2
             continue
-        yield opening, closing
-        end = closing
+        if char == ']':
+            return pos, tuple(parts)
+        if char == '[':
+            return None
+        token = literal_token(text, pos, runs)
+        if token is not None:
+            parts.append(token)
+            pos = token.end
+        elif pos in runs:
+            pos = runs[pos][0]
+        else:
+            pos += 1
+    return None
 
 
-def code_mask(text):
-    """Preserve positions and boundaries, unlike deleting code spans."""
-    mask = list(text)
-    for begin, end in code_spans(text):
-        mask[begin:end] = '\x01' * (end - begin)
-    return ''.join(mask)
+def definition_token(text, start):
+    match = REFERENCE.match(text, start)
+    if match is None:
+        return None
+    end = match.end()
+    # A definition may be followed by comments, but trailing prose makes
+    # this an ordinary line. The title itself is opaque.
+    tail = end
+    while text.startswith(COMMENT_OPEN, tail):
+        tail = comment_token(text, tail, tail + len(COMMENT_OPEN)).end
+        while tail < len(text) and text[tail] in ' \t':
+            tail += 1
+    if tail == len(text):
+        return InlineToken('definition', start, end, match[1], match[2])
+    return None
+
+
+def scan_inline(text, in_comment=False, *, allow_definition=True):
+    """Lex the supported inline syntax in source order.
+
+    Bracket labels remain unresolved until document-wide definitions are known.
+    A link tail or definition is opaque once recognized. Source spans are used
+    for both projections and link extraction.
+    """
+    runs = backtick_runs(text)
+    tokens = []
+    position = 0
+    if in_comment:
+        token = comment_token(text, 0, 0)
+        tokens.append(token)
+        position = token.end
+    if allow_definition:
+        indent = 0
+        while True:
+            start = INDENT.match(text, position).end()
+            indent += start - position
+            if not text.startswith(COMMENT_OPEN, start):
+                break
+            token = comment_token(text, start, start + len(COMMENT_OPEN))
+            tokens.append(token)
+            position = token.end
+        if indent <= 3:
+            definition = definition_token(text, start)
+            if definition is not None:
+                tokens.append(definition)
+                position = definition.end
+
+    while match := INLINE_START.search(text, position):
+        start = match.start()
+        position = runs[start][0] if start in runs else match.end()
+        if escaped(text, start):
+            continue
+        token = literal_token(text, start, runs)
+        if token is not None:
+            tokens.append(token)
+            position = token.end
+            continue
+        if text[start] != '[':
+            continue
+        bracket = bracket_label(text, start, runs)
+        if bracket is None:
+            continue
+        end, parts = bracket
+        label = project(text, start + 1, end, parts)
+        image = start > 0 and text[start - 1] == '!' and not escaped(text, start - 1)
+        tail = LINK_TAIL.match(text, end + 1)
+        if tail is not None:
+            position = tail.end()
+            tokens.append(InlineToken('image' if image else 'link', start, position,
+                                      label, tail[1], parts))
+        else:
+            position = end + 1
+            tokens.append(InlineToken('image_label' if image else 'label', start, position,
+                                      label, label_tokens=parts))
+    return tokens
 
 
 def reference_key(label):
     return ' '.join(label.split()).casefold()
 
 
-def label_end(text, start, runs):
-    """Find a label's closing bracket, treating its code spans as opaque."""
-    pos = start + 1
-    while pos < len(text):
-        char = text[pos]
-        if char == '\\' and pos + 1 < len(text):
-            pos += 2
-        elif char == ']':
-            return pos
-        elif char == '[':
-            return None  # nested brackets outside code are not supported
-        elif pos in runs:
-            run_end, closing = runs[pos]
-            pos = closing if closing is not None and not escaped(text, pos) else run_end
-        else:
-            pos += 1
-    return None
-
-
-def inline_tokens(text, definitions, start=0):
-    """Return (kind, start, end, label, destination) for inline tokens.
-
-    Scan left to right. Code spans at the current position are opaque; an
-    inline link consumes its label, raw destination and title as one token.
-    Backticks in a destination/title cannot pair with code in later prose.
-    """
-    runs = backtick_runs(text)
-    position = start
-    while position < len(text):
-        token = INLINE_START.search(text, position)
-        if token is None:
-            break
-        start = token.start()
-        position = start + 1
-        if start in runs:
-            run_end, closing = runs[start]
-            position = closing if closing is not None and not escaped(text, start) else run_end
-            if position == closing:
-                yield "code", start, position, None, None
-            continue
-        if escaped(text, start):
-            continue
-        end = label_end(text, start, runs)
-        if end is None:
-            continue
-        image = start > 0 and text[start - 1] == '!' and not escaped(text, start - 1)
-        label = text[start + 1:end]
-        match = LINK_TAIL.match(text, end + 1)
-        if match:
-            position = match.end()
-            yield "image" if image else "link", start, position, label, match[1]
-            continue
-        ref_end = label_end(text, end + 1, runs) if text[end + 1:end + 2] == '[' else None
-        key = text[end + 2:ref_end] if ref_end is not None else label
-        raw = definitions.get(reference_key(key or label))
-        # Undefined reference syntax remains text; do not consume a second
-        # bracket that might itself start a valid inline link.
-        if raw is not None:
-            position = ref_end + 1 if ref_end is not None else end + 1
-            if ref_end is not None or text[position:position + 1] != '(':
-                yield "image" if image else "link", start, position, label, raw
-
-
-def link_uses(text, definitions):
-    """Return (start, end, display label, destination) for actual uses."""
-    for kind, begin, end, label, raw in inline_tokens(text, definitions):
-        if kind == 'link':
-            yield begin, end, label, raw
-
-
-def code_spans(text, start=0):
-    """Code spans in prose and labels, not destinations/titles."""
-    for kind, begin, end, label, _ in inline_tokens(text, {}, start):
-        if kind == 'code':
-            yield begin, end
-        else:
-            for left, right in raw_code_spans(label):
-                yield begin + 1 + left, begin + 1 + right
-
-
-def strip_comments(line, in_comment):
-    """Remove HTML comments outside same-line code spans, retaining text."""
-    chunks = []
-    pos = 0
-    while pos < len(line):
-        if in_comment:
-            end = line.find('-->', pos)
-            if end < 0:
-                break
-            pos = end + 3
-            in_comment = False
-            continue
-        start = line.find('<!--', pos)
-        # Keep one token walk until an actual comment starts. Restart after
-        # its end, not after each code span (which may be inside a label).
-        for begin, end in code_spans(line, pos):
-            if start >= 0 and start <= begin:
-                break
-            chunks.append(line[pos:end])
-            pos = end
-            start = line.find('<!--', pos)
-        if start >= 0:
-            chunks.append(line[pos:start])
-            pos = start + 4
-            in_comment = True
-        else:
-            chunks.append(line[pos:])
-            break
-    return ''.join(chunks), in_comment
+def link_uses(text, tokens, definitions):
+    """Resolve reference labels without re-lexing projected prose."""
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        index += 1
+        if token.kind == 'link':
+            yield token.start, token.end, token.label, token.destination
+        elif token.kind in ('label', 'image_label'):
+            following = tokens[index] if index < len(tokens) else None
+            paired = (following is not None and following.start == token.end
+                      and following.kind in ('label', 'link'))
+            label = (following.label or token.label) if paired else token.label
+            raw = definitions.get(reference_key(label))
+            if raw is None:
+                continue
+            if paired:
+                index += 1
+            elif text[token.end:token.end + 1] == '(':
+                continue
+            if token.kind == 'label':
+                end = following.end if paired else token.end
+                yield token.start, end, token.label, raw
 
 
 @dataclass(frozen=True)
@@ -196,6 +242,7 @@ class Markdown:
         self.fences = []
         self.visible = []
         self.prose = []  # outside fences/comments, retaining inline code
+        self._inline = []
         self.unclosed_fence = None
         active = None
         comment = False
@@ -210,8 +257,9 @@ class Markdown:
                 else:
                     body.append(line)
                 continue
-            # Ignore HTML comments outside inline code, including multi-line comments.
-            remainder, comment = strip_comments(line, comment)
+            tokens = scan_inline(line, comment)
+            comment = bool(tokens and tokens[-1].kind == 'open_comment')
+            remainder = project(line, 0, len(line), tokens)
             marker = FENCE.match(remainder)
             if marker and not (marker[1][0] == '\x60' and '\x60' in marker[2]):
                 active = (line_no, marker[1], marker[2].strip(), [])
@@ -221,7 +269,8 @@ class Markdown:
                 title = re.sub(r'[ \t]+#+[ \t]*$', '', heading[2]).strip()
                 self.headings.append(Heading(line_no, len(heading[1]), title))
             self.prose.append((line_no, remainder))
-            self.visible.append((line_no, code_mask(remainder)))
+            self.visible.append((line_no, project(line, 0, len(line), tokens, mask_code=True)))
+            self._inline.append((line_no, line, tokens))
         if active:
             self.unclosed_fence = active[0]
 
@@ -257,21 +306,19 @@ class Markdown:
         return self.json_section('Metadata')
 
     def reference_definitions(self):
-        for line, text in self.prose:
-            match = REFERENCE.fullmatch(text)
-            if match:
-                yield line, reference_key(match[1]), match[2]
+        for line, _, tokens in self._inline:
+            for token in tokens:
+                if token.kind == 'definition':
+                    yield line, reference_key(token.label), token.destination
 
     def link_uses(self):
         """Actual link usage lines, not the positions of their definitions."""
-        definitions, definition_lines = {}, set()
-        for line, key, raw in self.reference_definitions():
+        definitions = {}
+        for _, key, raw in self.reference_definitions():
             definitions.setdefault(key, raw)
-            definition_lines.add(line)
-        for line, text in self.prose:
-            if line not in definition_lines:
-                for _, _, _, raw in link_uses(text, definitions):
-                    yield line, raw
+        for line, text, tokens in self._inline:
+            for _, _, _, raw in link_uses(text, tokens, definitions):
+                yield line, raw
 
     def destinations(self):
         # Documentation checks also validate definitions, even unused ones.
@@ -287,7 +334,7 @@ class Markdown:
         for heading in self.headings:
             # This is a documented subset, not a GitHub renderer.
             title = heading.title
-            for begin, end, label, _ in sorted(link_uses(title, definitions), reverse=True):
+            for begin, end, label, _ in sorted(link_uses(title, scan_inline(title, allow_definition=False), definitions), reverse=True):
                 title = title[:begin] + label + title[end:]
             slug = re.sub(r'[^\w\s-]', '', title.lower())
             slug = re.sub(r'\s+', '-', slug.strip())

@@ -329,6 +329,71 @@ class IntegrationTest(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual([raw for _, raw in Markdown(source).link_uses()], expected)
 
+    def test_comment_link_combinations(self):
+        expected = [(1, 'first.md'), (1, 'last.md'), (2, '<result`v1`.md>'), (4, 'label.md')]
+        for title in ('"`<!--` [fake](hidden.md)"', "'<!-- [fake](hidden.md)'",
+                      '(<!-- literal -->)'):
+            with self.subTest(title=title):
+                source = (
+                    f'[First](first.md {title}) <!-- [fake](hidden.md) --> '
+                    '`[fake](hidden.md)` ![image](image.md "<!--") [Last](last.md)\n'
+                    f'[Ref][proof] [not a link]<!-- gap -->(missing.md)\n'
+                    f'[proof]: <result`v1`.md> {title} <!-- trailing -->\n'
+                    '[A<!-- ] [fake](hidden.md) -->label](label.md)\n'
+                    '<!--\n[hidden](hidden.md)\n--> ## Real section\n'
+                )
+                md = Markdown(source)
+                self.assertEqual(list(md.link_uses()), expected)
+                self.assertEqual(list(md.reference_definitions()), [(3, 'proof', '<result`v1`.md>')])
+                self.assertEqual(md.anchors(), {'real-section'})
+        self.assertNotIn('Accepted', dict(Markdown('- Status: Ac<!-- hidden -->cepted').visible)[1])
+        for prefix in ('<!-- note -->', '<!-- a --><!-- b -->', '  <!-- note --> ',
+                       '<!-- open\n-->'):
+            with self.subTest(prefix=prefix):
+                md = Markdown('[Forward][ref]\n' + prefix + '[ref]: actual.md')
+                self.assertEqual(list(md.link_uses()), [(1, 'actual.md')])
+
+
+    def test_comment_title_preserves_evidence_integrity(self):
+        storages = {}
+        for storage in ('journal', 'other'):
+            run = self.parent / storage / 'RUN_001'
+            run.mkdir(parents=True)
+            (run / 'run.json').write_text(json.dumps({'run_id': run.name,
+                'artifacts': [artifact('file.bin', b'yes')]}), encoding='utf-8')
+            (run / 'file.bin').write_bytes(b'yes')
+            storages[storage] = str(run.parent)
+        wanted = self.parent / 'journal/RUN_001/file.bin'
+        neighbor = self.parent / 'other/RUN_001/file.bin'
+        for tool, rid, base in [('tasks', 'TODO_001', 'todos/TODO_001_CACHE'),
+                                ('reviews', 'REVIEW_001', 'reviews/REVIEW_001_AUDIT')]:
+            result = self.write(base + '/result.md', '# Result\n' + locator_section({'runs': [run_locator('journal')]}))
+            self.write(base + '/other.md', '# Other\n' + locator_section({'runs': [run_locator('other')]}))
+            for mixed in (False, True):
+                with self.subTest(tool=tool, mixed=mixed):
+                    links = ('[Neighbor](other.md)\n' if mixed else '') + '[Log](result.md "`<!--`")'
+                    if tool == 'tasks':
+                        self.task(body=BODY + '\n## Evidence\n' + links)
+                    else:
+                        self.review(body=REVIEW_BODY.replace('Actual test.', links))
+                    self.cli(tool, 'index')
+                    self.checks()
+                    args = (tool, 'evidence', rid, '--hash')
+                    self.write('evidence.local.json', json.dumps({'storages': {'other': storages['other']}}))
+                    self.assertIn('journal: storage not configured', self.cli(*args, code=2))
+                    self.write('evidence.local.json', json.dumps({'storages': storages}))
+                    wanted.write_bytes(b'bad')
+                    out = self.cli(*args, code=1)
+                    self.assertIn(str(wanted) + ': SHA-256 or streamed size mismatch', out)
+                    self.assertEqual(str(neighbor) + ': SHA-256 verified' in out, mixed)
+                    wanted.write_bytes(b'yes')
+                    out = self.cli(*args)
+                    self.assertIn(str(wanted) + ': SHA-256 verified', out)
+                    self.assertEqual(str(neighbor) + ': SHA-256 verified' in out, mixed)
+            result.unlink()
+            self.assertIn('missing target', self.cli('docs', 'check', code=1))
+            self.write(base + '/result.md', '# Result\n' + locator_section({'runs': [run_locator('journal')]}))
+
     def test_third_iar_evidence_destination_integrity(self):
         storages = {}
         for storage in ('journal', 'other'):
@@ -407,6 +472,37 @@ class IntegrationTest(unittest.TestCase):
         for storage in ('record_locator', 'record_link', 'selected'):
             self.assertIn(storage + ': storage not configured', out)
         self.assertNotIn('sibling: storage not configured', out)
+
+    def test_finding_scope_survives_transitive_backlinks(self):
+        from test_reviews import finding
+        base = 'reviews/REVIEW_001_AUDIT/'
+        first = finding().replace('Actual test.', '[Selected](selected.md)')
+        second = finding('F002').replace('Actual test.', '[Sibling](sibling.md)')
+        self.review(body=BASE + '\n## Findings\n\n' + first + second + END)
+        self.write(base + 'sibling.md', '# Sibling\n' + locator_section({'runs': [run_locator('sibling')]}))
+        self.write(base + 'selected.md', '# Selected\n## Evidence\n[Hop](hop.md)\n')
+        self.write(base + 'hop.md', '# Hop\n' + locator_section({'runs': [run_locator('selected')]}) +
+                   '\n## Evidence\n[Back](REVIEW.md#f001-defect) [Cycle](selected.md)\n')
+        body = REVIEW_BODY + section('Previous Findings Reassessment',
+                    {'REVIEW_001/F001': {'result': 'FIXED', 'evidence': 'REVIEW_001/F001'}})
+        self.review('REVIEW_002', body=body, previous_reviews=['REVIEW_001'])
+        run = self.parent / 'selected' / 'RUN_001'
+        run.mkdir(parents=True)
+        path = run / 'file.bin'
+        path.write_bytes(b'yes')
+        (run / 'run.json').write_text(json.dumps({'run_id': run.name,
+            'artifacts': [artifact(path.name, b'yes')]}), encoding='utf-8')
+        self.write('evidence.local.json', json.dumps({'storages': {'selected': str(run.parent)}}))
+        self.cli('reviews', 'index')
+        out = self.cli('reviews', 'evidence', 'REVIEW_002', '--hash')
+        self.assertEqual(out.count(str(path) + ': SHA-256 verified'), 1)
+        self.assertNotIn('sibling: storage not configured', out)
+        # A separate whole-record route still opts into the other finding.
+        body += '\n## Evidence\n[Full](../REVIEW_001_AUDIT/REVIEW.md)\n'
+        self.review('REVIEW_002', body=body, previous_reviews=['REVIEW_001'])
+        out = self.cli('reviews', 'evidence', 'REVIEW_002', '--hash', code=2)
+        self.assertIn('sibling: storage not configured', out)
+        self.assertEqual(out.count(str(path) + ': SHA-256 verified'), 1)
 
     def test_audit_validation_only_discovery(self):
         # Nothing else reaches this result. Removing Validation from the

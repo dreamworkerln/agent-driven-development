@@ -159,16 +159,22 @@ class EvidenceCatalog:
                 self.typed.setdefault(path, []).append(child)
 
     def collect(self, start):
-        todo, seen = [(start, None)], set()
+        todo, seen, paths = [(start, None)], set(), set()
         while todo:
-            node = todo.pop()
-            if node in seen:
+            path, scope = todo.pop()
+            if (path, scope) in seen:
                 continue
-            seen.add(node)
+            seen.add((path, scope))
+            paths.add(path)
+            finding = scope[1] if scope is not None and path == scope[0] else None
+            node = (path, finding)
             if node not in self.edges:
                 self.scan(*node)
-            todo.extend(self.edges[node])
-        return sorted({path for path, _ in seen})
+            for target, selected in self.edges[node]:
+                # Typed edges start a new selection. Ordinary compact links
+                # retain the selection when returning to its owning review.
+                todo.append((target, (target, selected) if selected is not None else scope))
+        return sorted(paths)
 
     def scan(self, path, finding):
         md = Markdown(self.store.read(path))
@@ -197,7 +203,7 @@ class EvidenceCatalog:
         for raw in compact_links(md, finding):
             target, _ = self.store.resolve_evidence_link(path, raw)
             if target is not None and target.suffix.lower() == '.md' and (target.is_file() or target == self.store.prospective_path):
-                children.append((self.store.evidence_path(path, raw), finding if target == path else None))
+                children.append((self.store.evidence_path(path, raw), None))
         self.edges[path, finding] = children
 
     def structure(self):

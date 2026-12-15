@@ -217,7 +217,10 @@ Discovery следует явным gate/snapshot/addenda/reassessment/Evidence/
 и finding Evidence links, с visited set. Typed finding включает shared
 record locators, compact links из верхнеуровневого ## Evidence (общая
 опора всех findings) и Evidence выбранного finding, не Validation,
-соседние findings/history. Частную опору помещать в Evidence самого finding.
+соседние findings/history. При возврате через связанные compact records
+к исходному REVIEW остаётся выбранный finding. Отдельная ссылка на весь
+REVIEW вне этой области расширяет выборку. Частную опору помещать в
+Evidence самого finding.
 Глобальная структурная ошибка может остановить даже scoped evidence command.
 Если raw journal недоступен, обычный check не ломается из-за этого;
 явная availability/hash не подтверждается. При отсутствии digest

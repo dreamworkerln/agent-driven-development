@@ -220,7 +220,11 @@ Reference links учитываются по позиции использова�
 включает shared record locators, compact links из верхнеуровневого
 ## Evidence и Evidence выбранного finding, но не Validation, соседние
 findings/history. Верхнеуровневый ## Evidence — общая опора всех findings;
-ссылки только одного finding помещать в его собственное поле Evidence. Не обходить arbitrary task dependencies или storage tree.
+ссылки только одного finding помещать в его собственное поле Evidence.
+Обычные ссылки сохраняют область при транзитивном возврате к исходному
+REVIEW. Его соседние findings входят в выборку только при отдельном
+маршруте на REVIEW целиком или при явном выборе другого finding.
+Не обходить arbitrary task dependencies или storage tree.
 В JSON относительные пути используют POSIX separators, без dot/dot-dot,
 пустых компонентов, Windows drive/UNC substitution и непереносимых имён.
 Symlink-компоненты compact evidence paths отклоняются до разрешения
