@@ -17,9 +17,11 @@ schema/CLI/evidence contracts сохранены в [TECHNICAL_CONTRACTS.md](TEC
 P1: starter policies/templates/navigation и migration/validation интегрированы.
 P2: docs.py check/shared helpers реализованы; 30/30 тестов PASS, см. VALIDATION.md.
 P3: tasks.py и task_model.py реализованы; 42/42 тестов PASS, см. VALIDATION.md.
-Direct review gates/reciprocal triage проверяются структурно, полная review schema
-в P4, availability/hash/locator checks в P5; evidence command пока SKIPPED.
-Ближайшее действие — P4 (reviews.py), затем P5–P6 по плану P0–P8.
+P4: reviews.py/review_model.py и shared record_validation.py реализованы;
+54/54 тестов PASS. Оба CLI используют один review/triage/history parser;
+каждый проверяет собственный inventory. Evidence command пока SKIPPED.
+Ближайшее действие — P5 (evidence locator/manifest/availability/hash), затем P6.
+Внешний импорт review — согласованный ручной workflow, не отдельный CLI.
 Не повторять завершённые согласования по историческому маршруту ниже; не менять
 IQScope/Chatter, CI или bootstrap без соответствующего задания.
 

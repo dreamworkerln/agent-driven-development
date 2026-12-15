@@ -15,8 +15,9 @@
 - [x] P1: интегрировать starter policies, role routing, templates, migration/validation (2026-12-14); полная проверка впереди.
 - [x] P2: docs.py check и shared helpers, 7 legacy + 23 новых тестов PASS (2026-12-15).
 - [x] P3: tasks.py, TODO schema/dependencies/scheduling/inventory, 42/42 тестов PASS (2026-12-15); полное evidence tooling — P5.
-- [ ] P4: reviews.py, review schema/history/triage/inventory и общие межсистемные проверки.
-- [ ] P5–P6: evidence и интеграционные тесты/независимая проверка.
+- [x] P4: reviews.py, review schema/history/triage/inventory и общие межсистемные проверки; 54/54 тестов PASS (2026-12-15).
+- [ ] P5: evidence locator/manifest schema, availability/hash и интеграция двух CLI.
+- [ ] P6: интеграционные тесты, synthetic migration и независимая проверка.
 - [ ] Проверить пригодность и переносимость шаблона.
 - [ ] По отдельному заданию применить его в IQScope, проверить навигацию и reuse, устранить недостатки.
 - [ ] После получения пригодной версии провести bootstrap разработки самой методологии.

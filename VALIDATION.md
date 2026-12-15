@@ -3,8 +3,9 @@
 ## Status and scope
 
 P1 integrated policies/templates; P2 implements docs.py and shared helpers;
-P3 implements TODO structural checks and task CLI. Full review/evidence
-validation and integration acceptance remain pending.
+P3 implements TODO structural checks and task CLI; P4 implements review
+structural checks, shared cross-domain validation and review CLI. External
+evidence tooling and integration acceptance remain pending.
 Distinguish historical starter 0.1 results, documentation smoke checks on
 the current snapshot, new-tool unit/integration tests, and practical pilot
 acceptance. Record actual revision, commands, results, environment and
@@ -92,6 +93,67 @@ P5 will implement locator/availability/hash checks. Search follows linked
 Markdown within the task directory; external raw evidence is not read.
 No runtime test on Python 3.9 or Windows. No independent review yet; P6
 will test full integration, migration and semantic boundaries.
+
+## P4 actual validation (2026-12-15)
+
+Tested candidate [94472d5](https://github.com/dreamworkerln/agent-driven-development/commit/94472d5a97dcd10ba9b4866c83dac3f8e0170191), based on afb157323b11739b09737f0420a9dfd3b370271e.
+Linux, Python 3.13.5. Reused the verified local P3 snapshot (37/37
+starter/test Git blob SHA matched), 42/42 baseline tests PASS. Changes
+include reviews.py, review_model.py, shared record_validation.py, common
+atomic_create, task_model/tasks refactor and test_reviews.py. The existing
+P3 review fixture was made valid under the full P4 schema; no test removed.
+
+Final local commands:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
+python3 starter/tools/docs.py --root starter check
+python3 starter/tools/tasks.py --root starter check
+python3 starter/tools/reviews.py --root starter check
+```
+
+54/54 tests PASS (42 previous + 12 new; full run 53.287 s). 27 Markdown
+documents; 0 errors/warnings/skipped. TODO empty inventory valid. REVIEW
+not activated INFO (0 records, exit 0); no fictitious record or inventory
+in starter. Local starter/test snapshot includes the updated starter
+README and TODO/REVIEW policies.
+
+P4 tests cover status/verdict/target/conditional fields, historical unknown
+provenance and findings (preserved RED/unknown status), Audit Coverage,
+finding labels/identities/JSON, triage states, archived reviews and
+reservations, direct/cross-domain checks, branch/merge history and cycles,
+reassessment and addendum evidence refs, optional activation and dirty new,
+stale inventory/CRLF/manual bytes, activation/write race detection and
+read-only subprocesses. Existing P3 invalidated-review and reciprocal
+links tests remain in the full suite. Same parser and checks run from both
+domain CLIs. No semantic assessment, automatic triage, or historical
+verdict rewriting is performed.
+
+Changed tested Git blob identities:
+- common.py: ae036a071b5c348e60c173cfa06032b2db04efb7
+- record_validation.py: 40d64b0e9c5ce4d534114edbf8097d5c4846f7f2
+- review_model.py: 5818b715394f07e39cfc8a7a1da601343019370c
+- reviews.py: 9c02b088517d9df76fab7ba40c25072992271112
+- task_model.py: 122ab336f1cc0e2b7b6e359d2ee8da6f8480c4f1
+- tasks.py: 453d869261d3817b578cd95dc90cb3e084d22b47
+- tests/test_reviews.py: 8afbb0af3e5303eb40143baadcc5a36fd12129e9
+- tests/test_tasks.py: ac9caacace571b45dadebf2798f6feea09e5a676
+- starter/README.md: 5680981008a358d8d87696f692a0a2a6aac56734
+- starter/docs/development/REVIEW_MANAGEMENT_POLICY.md: 463e5f153b8b2100a1bf398d4a0025b854a2b597
+- starter/docs/development/TODO_MANAGEMENT_POLICY.md: 47cceff36266024a202b780ae64b60b2fd4f049c
+
+All changed blobs match the locally tested bytes; unchanged starter/test
+files match the verified baseline (41 files total). First inventory
+activation uses a same-directory temporary file and an exclusive hard
+link to avoid overwriting an existing file; filesystems without hard-link
+support fail instead of silently falling back to unsafe overwrite. No
+Windows/Python 3.9 runtime or unsupported-filesystem test. New IAR
+starts with NOT_CHECKED coverage; missing --contracts requires manual
+completion before proceeding. No CI or independent IAR. Evidence
+availability/hash/locator validation is P5; evidence commands still exit
+2 SKIPPED. Review exchange remains an authorized manual workflow, not an
+implemented archive importer. Full migration/integration and independent
+review remain P6.
 
 ## Target mechanical checks (after P2–P5 implementation)
 
