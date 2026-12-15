@@ -279,6 +279,78 @@ repository snapshot in the execution environment. Independent IAR
 and Python 3.12.15 runtime remain outstanding. Historical P5 68/68
 must not be represented as a new P6 run.
 
+## P6 local integration and remediation (2026-12-15; SELF_REVIEW)
+
+GDI 0.8 restored a clean master checkout; base commit
+7f203cf04c893172f136a84696630b6317f85a49. No new product, CI or bootstrap.
+Owner explicitly authorized ordinary Git commit followed by GDI push.
+Three defects fixed under existing contracts, no schema/permission change:
+
+- Escaped opening bracket was treated as a real Markdown link. Shared inline
+  link matching now respects odd/even preceding backslashes, supports escaped
+  label delimiters and is reused for anchors and ADR replacement checks.
+- Windows drive-relative C:missing.md / C: was accepted as an external URI;
+  reject single-letter drive prefixes before URI parsing, including already
+  rejected absolute/percent-decoded variants. Ordinary HTTPS/mailto unchanged.
+- Malformed execution array in a queued TODO caused TypeError in inventory
+  processing despite schema diagnostics. Stop inventory rendering/queue
+  processing after invalid shared snapshot, preserve ERROR/exit 1 and files.
+
+Regression sensitivity: copied exact base starter/tests via git archive,
+added the final integration test file, and ran its escaped_links,
+invalid_metadata and nonportable_drive tests separately. All three failed
+on base for the above reasons (drive-relative had two failing subcases).
+They pass after fixes; six new tests in test_integration.py include heading
+label/anchor delimiters, complete TODO/REVIEW CLI gate lifecycle with archive,
+historical verdict invalidation, and small legacy migration preserving
+TODO_007, REVIEW_009, measured 43 ms, RED and unknown original SHA/author.
+Subprocesses run from outside the fixture with --root and UTF-8/space paths;
+checks preserve file bytes, missing external mapping exits 2, available
+original hashes correctly, lost original exits 1 without rewriting the report.
+
+Final actual Linux/Python 3.13.5 verification:
+
+```sh
+python3 -B -m unittest discover -s tests -v
+python3 -B starter/tools/docs.py --root starter check
+python3 -B starter/tools/tasks.py --root starter check
+python3 -B starter/tools/reviews.py --root starter check
+```
+
+74/74 PASS (68 preserved + 6 new), 117.900 seconds; previous intermediate
+73/73 PASS in 109.336 s before the final anchor regression and fixture
+refinement. docs.py: 29 Markdown documents, 0 errors/warnings/skipped;
+tasks.py: 0 records, valid inventory; reviews.py: not activated INFO, 0
+records. All three checks exit 0. Python 3.9 AST grammar: 16 files parsed,
+syntax only, not a 3.9 runtime test. No 3.12.15 or Windows runtime here.
+
+Tested changed Git blob identities:
+- starter/tools/docs.py: babae5292c6773b8bc3f4aef2faf96e4aa8428ab
+- starter/tools/markdown_support.py: da68f15869430cde5ca63753333b3eaaee7f2a05
+- starter/tools/task_model.py: 140d01fc7da37d7e9fc0da3fed5678e26b8c5e96
+- tests/test_integration.py: 917ba9b82635e93e6723926e3f281ef67bc5d42d
+
+Manual Review Exchange self-rehearsal, separate disposable fixture:
+request ZIP contained five declared artifacts including exact Git-object
+bytes of four selected source/policy/template files at the base SHA;
+verified request/response manifests, sizes, digests and selection. Two
+synthetic responses preserved unchanged with provenance and locators;
+identical digest + original ID reused one canonical record, distinct pass
+received REVIEW_002 with previous_reviews, prior RED unchanged. Rejected
+traversal, symlink, duplicate path and over-limit archive entries before
+extraction using fixture-specific preflight. All three real checkers,
+review history, two explicit hashes and missing original (exit 1, ordinary
+check still exit 0) behaved as expected. First transport rehearsal used
+working-tree source bytes; the repeated pass used exact Git objects and is
+the one supporting target identity here. This is a manual procedure exercise
+with synthetic claims, not production import implementation, full archive
+security coverage or an independent review. No fixture archives committed.
+
+P6 remains PARTIAL until independent IAR and resolution of blocking findings;
+separate runtime portability checks remain open. Real-project workflows and
+migration stay P7. Next: review the committed candidate, fix findings and
+recheck; do not claim practical acceptance from these tests alone.
+
 ## Current mechanical checks
 
 From methodology root:

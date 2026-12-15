@@ -11,7 +11,7 @@ import sys
 sys.dont_write_bytecode = True
 
 from common import ContractError, Diagnostics, project_root
-from markdown_support import (LINK, Markdown, local_destination, local_link,
+from markdown_support import (Markdown, inline_links, local_destination, local_link,
                               supported_anchor)
 
 ENTRY_FILES = ('AGENTS.md', 'ROADMAP.md', 'PROGRESS.md', 'docs/README.md',
@@ -120,7 +120,7 @@ def inspect(root):
             if metadata['Status'] == ['Superseded']:
                 targets = []
                 for value in metadata['Superseded by']:
-                    for match in LINK.finditer(value):
+                    for match in inline_links(value):
                         try:
                             target = local_destination(root, path, match[1])
                             if (target in parsed and target != path

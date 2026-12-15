@@ -243,6 +243,8 @@ class TaskStore:
                 require(not self.records and not required, 'missing inventory; create valid skeleton first')
                 self.diagnostics.add('INFO', 'TODO inventory not activated')
                 return None
+            if self.diagnostics.exit_code:
+                return None
             original = self.snapshot[path]
             manual = Markdown(replace_generated(original, 'TODO', '').decode('utf-8'))
             seen = set()

@@ -9,8 +9,19 @@ from common import ContractError, strict_object
 FENCE = re.compile(r'^ {0,3}(\x60{3,}|~{3,})(.*)$')
 HEADING = re.compile(r'^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*$')
 INLINE_CODE = re.compile(r'(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)')
-LINK = re.compile(r'(?<!!)\[[^\]\n]+\]\(\s*(<[^>\n]+>|[^\s()]+)(?:\s+[^\n)]*)?\s*\)')
+LINK = re.compile(r'(?<!!)\[(?:\\[^\n]|[^\[\]\\\n])+\]\(\s*(<[^>\n]+>|[^\s()]+)(?:\s+[^\n)]*)?\s*\)')
 REFERENCE = re.compile(r'^ {0,3}\[[^\]\n]+\]:\s*(<[^>\n]+>|\S+)')
+
+
+def inline_links(text):
+    """Ordinary inline links, excluding escaped opening brackets."""
+    for match in LINK.finditer(text):
+        start = match.start()
+        index = start
+        while index and text[index - 1] == '\\':
+            index -= 1
+        if (start - index) % 2 == 0:
+            yield match
 
 
 def strip_comments(line, in_comment):
@@ -124,7 +135,7 @@ class Markdown:
 
     def destinations(self):
         for line, text in self.visible:
-            for m in LINK.finditer(text):
+            for m in inline_links(text):
                 yield line, m[1]
             m = REFERENCE.match(text)
             if m:
@@ -134,7 +145,11 @@ class Markdown:
         used = set()
         for heading in self.headings:
             # This is a documented subset, not a GitHub renderer.
-            title = LINK.sub(lambda m: m[0].split('](', 1)[0][1:], heading.title)
+            title = heading.title
+            for match in reversed(list(inline_links(title))):
+                # Destination group starts after the opening '(' and optional spaces.
+                label = title[match.start() + 1:match.start(1)].rstrip()[:-2]
+                title = title[:match.start()] + label + title[match.end():]
             slug = re.sub(r'[^\w\s-]', '', title.lower())
             slug = re.sub(r'\s+', '-', slug.strip())
             if not slug:
@@ -159,7 +174,7 @@ def local_link(root, source, raw):
     applies after percent decoding and symlink resolution.
     """
     url = raw.strip('<>')
-    if re.match(r'^[A-Za-z]:[\\/]', url) or url.startswith(('\\\\', '/')) and not url.startswith('//'):
+    if re.match(r'^[A-Za-z]:', url) or url.startswith(('\\\\', '/')) and not url.startswith('//'):
         raise ContractError('absolute local path is not portable')
     try:
         parsed = urlsplit(url)
