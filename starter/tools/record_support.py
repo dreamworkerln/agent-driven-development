@@ -137,11 +137,12 @@ def allocate(domain, records, retired, ranges, owner=None):
     raise ContractError(f'no free reserved ID for {owner}')
 
 
-def create_record(root, domain, value, slug, content):
+def create_record(root, domain, value, slug, content, *, owner=None):
     """Exclusive creation, then recheck IDs. Partial writes are reported.
 
     Caller must authorize and validate the full record schema and allocate
-    ID from current reservations. No distributed concurrency guarantee.
+    ID with the intended reservation owner. Recheck allocation before writing.
+    No distributed concurrency guarantee.
     """
     id_number(domain, value)
     slug = make_slug('', slug)
@@ -152,9 +153,11 @@ def create_record(root, domain, value, slug, content):
         raise ContractError('; '.join(errors))
     if value in records:
         raise ContractError(f'{value}: already exists')
-    retired, _ = reservations(root, domain, records)
+    retired, ranges = reservations(root, domain, records)
     if id_number(domain, value) in retired:
         raise ContractError(f'{value}: retired')
+    if allocate(domain, records, retired, ranges, owner) != value:
+        raise ContractError(f'{value}: stale allocation or reservation owner mismatch')
     parent = managed_path(root, DOMAINS[domain])
     parent.mkdir(exist_ok=True)
     directory = managed_path(root, parent / f'{value}_{slug}')
@@ -167,7 +170,8 @@ def create_record(root, domain, value, slug, content):
         records, errors = discover(root, domain)
         if errors or records.get(value) is None or records[value].path != path:
             raise ContractError('; '.join(errors) or 'post-create record missing')
-        reservations(root, domain, records)
+        if reservations(root, domain, records) != (retired, ranges):
+            raise ContractError('reservations changed during creation')
     except (ContractError, OSError, UnicodeError) as exc:
         raise ContractError(f'partial creation at {directory}: {exc}; inspect manually') from exc
     return path

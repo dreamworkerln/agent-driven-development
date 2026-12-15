@@ -8,10 +8,36 @@ from common import ContractError, strict_object
 
 FENCE = re.compile(r'^ {0,3}(\x60{3,}|~{3,})(.*)$')
 HEADING = re.compile(r'^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*$')
-INLINE_CODE = re.compile(r'(\x60+).*?\1')
+INLINE_CODE = re.compile(r'(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)')
 LINK = re.compile(r'(?<!!)\[[^\]\n]+\]\(\s*(<[^>\n]+>|[^\s()]+)(?:\s+[^\n)]*)?\s*\)')
 REFERENCE = re.compile(r'^ {0,3}\[[^\]\n]+\]:\s*(<[^>\n]+>|\S+)')
-COMMENT = re.compile(r'<!--.*?(?:-->|$)')
+
+
+def strip_comments(line, in_comment):
+    """Remove HTML comments outside same-line code spans, retaining text."""
+    chunks = []
+    pos = 0
+    while pos < len(line):
+        if in_comment:
+            end = line.find('-->', pos)
+            if end < 0:
+                break
+            pos = end + 3
+            in_comment = False
+            continue
+        start = line.find('<!--', pos)
+        code = INLINE_CODE.search(line, pos)
+        if code is not None and (start < 0 or code.start() < start):
+            chunks.append(line[pos:code.end()])
+            pos = code.end()
+        elif start >= 0:
+            chunks.append(line[pos:start])
+            pos = start + 4
+            in_comment = True
+        else:
+            chunks.append(line[pos:])
+            break
+    return ''.join(chunks), in_comment
 
 
 @dataclass(frozen=True)
@@ -49,24 +75,8 @@ class Markdown:
                 else:
                     body.append(line)
                 continue
-            # Ignore HTML comments (including multi-line comments).
-            remainder = line
-            if comment:
-                if '-->' not in remainder:
-                    continue
-                remainder = remainder.split('-->', 1)[1]
-                comment = False
-            if '<!--' in remainder:
-                prefix, suffix = remainder.split('<!--', 1)
-                while '-->' in suffix:
-                    prefix += suffix.split('-->', 1)[1]
-                    if '<!--' not in prefix:
-                        remainder = prefix
-                        break
-                    prefix, suffix = prefix.split('<!--', 1)
-                else:
-                    remainder = prefix
-                    comment = True
+            # Ignore HTML comments outside inline code, including multi-line comments.
+            remainder, comment = strip_comments(line, comment)
             marker = FENCE.match(remainder)
             if marker and not (marker[1][0] == '\x60' and '\x60' in marker[2]):
                 active = (line_no, marker[1], marker[2].strip(), [])
@@ -103,6 +113,7 @@ class Markdown:
     def metadata(self):
         if (len(self.headings) < 2 or self.headings[0].level != 1
                 or self.headings[1].level != 2 or self.headings[1].title != 'Metadata'
+                or sum(h.level == 1 for h in self.headings) != 1
                 or any(line.strip() for line in self.lines[:self.headings[0].line - 1])
                 or any(line.strip() for line in self.lines[self.headings[0].line:
                                                            self.headings[1].line - 1])):

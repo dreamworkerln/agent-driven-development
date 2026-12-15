@@ -5,6 +5,10 @@ from collections import defaultdict, deque
 import os
 from pathlib import Path
 import re
+import sys
+
+# Read-only CLI must not create bytecode caches in the checkout.
+sys.dont_write_bytecode = True
 
 from common import ContractError, Diagnostics, project_root
 from markdown_support import (LINK, Markdown, local_destination, local_link,

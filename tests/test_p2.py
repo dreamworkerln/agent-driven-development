@@ -1,5 +1,6 @@
 """P2 regression tests: production helpers and actual CLI subprocesses."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -101,6 +102,22 @@ class CommonTest(TempRoot):
             common.atomic_replace(self.root, dest, b'old', b'other')
         self.assertEqual(dest.read_bytes(), b'new')
 
+    def test_atomic_replace_detects_last_callback_change(self):
+        dest = self.write('inventory.md', 'old')
+        source = self.write('source.md', 'before')
+        snapshot = common.read_snapshot(self.root, [source])
+        calls = 0
+        def late_change():
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                source.write_text('late', encoding='utf-8')
+        with self.assertRaises(common.ContractError):
+            common.atomic_replace(self.root, dest, b'old', b'new',
+                                  sources=snapshot, recheck=late_change)
+        self.assertEqual(dest.read_bytes(), b'old')
+        self.assertEqual(list(self.root.glob('.inventory.md.*')), [])
+
     def test_managed_paths(self):
         with self.assertRaises(common.ContractError):
             common.managed_path(self.root, '../escape')
@@ -127,6 +144,16 @@ class MarkdownTest(unittest.TestCase):
                     'outside\n' + template, template + '\n~~~json\n{}\n~~~'):
             with self.subTest(bad=bad), self.assertRaises(common.ContractError):
                 Markdown(bad).metadata()
+
+    def test_inline_comment_markers_and_multiple_comments(self):
+        md = Markdown('`<!--`\n[one](one.md)\n<!-- hide -->[two](two.md)'
+                      '<!-- hide -->[three](three.md)\n')
+        self.assertEqual(list(md.destinations()),
+                         [(2, 'one.md'), (3, 'two.md'), (3, 'three.md')])
+
+    def test_second_h1_is_not_a_record(self):
+        with self.assertRaises(common.ContractError):
+            Markdown('# T\n## Metadata\n~~~json\n{}\n~~~\n# Another\n').metadata()
 
     def test_headings_and_comments(self):
         md = Markdown('# Title\n## Some _name_!\n## Some _name_!\n## Some _name_!-1\n'
@@ -192,6 +219,16 @@ class RecordTest(TempRoot):
         self.assertFalse((self.root / 'todos/TODO_001_OTHER').exists())
         self.assertEqual(path.read_text(encoding='utf-8'), text)
 
+    def test_creation_rechecks_reservation_owner(self):
+        self.write('todos/ID_RESERVATIONS.json', json.dumps({'reservations': [
+            {'from': 1, 'to': 3, 'owner': 'other', 'created': '2026-12-15'}]}))
+        text = self.record_text('TODO_001')
+        with self.assertRaises(common.ContractError):
+            records.create_record(self.root, 'TODO', 'TODO_001', 'TASK', text)
+        self.assertFalse((self.root / 'todos/TODO_001_TASK').exists())
+        records.create_record(self.root, 'TODO', 'TODO_001', 'TASK', text,
+                              owner='other')
+
     def test_post_create_race_detected(self):
         original = records.discover
         calls = 0
@@ -256,14 +293,16 @@ class DocsExtendedTest(TempRoot):
         self.assertTrue(any('symlink' in w for w in warnings))
 
     def test_cli_exit_codes_read_only(self):
-        command = [sys.executable, str(TEMPLATE / 'starter/tools/docs.py')]
+        command = [sys.executable, str(self.root / 'tools/docs.py')]
+        env = os.environ.copy()
+        env.pop('PYTHONDONTWRITEBYTECODE', None)
         def run(*args):
             return subprocess.run(command + list(args), cwd=self.root,
-                                  text=True, capture_output=True)
+                                  text=True, capture_output=True, env=env)
         before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
         result = run('check')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
         self.assertEqual(run('--root', str(self.root), 'check').returncode, 0)
         self.assertEqual(run('--root', str(self.root / 'missing'), 'check').returncode, 2)
         self.assertEqual(run().returncode, 2)

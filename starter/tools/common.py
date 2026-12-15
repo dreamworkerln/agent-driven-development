@@ -166,9 +166,9 @@ def atomic_replace(root, path, original, replacement, *, sources=None,
     path = managed_path(root, path)
     expected = dict(sources or {})
     expected[path] = original
-    verify_snapshot(root, expected)
     if recheck is not None:
         recheck()
+    verify_snapshot(root, expected)
     if original == replacement:
         return False
     mode = stat.S_IMODE(path.stat().st_mode)
@@ -180,9 +180,9 @@ def atomic_replace(root, path, original, replacement, *, sources=None,
             stream.flush()
             os.fsync(stream.fileno())
         os.chmod(temp, mode)
-        verify_snapshot(root, expected)
         if recheck is not None:
             recheck()
+        verify_snapshot(root, expected)
         managed_path(root, path)
         os.replace(temp, path)
         return True
