@@ -802,9 +802,27 @@ percent-encoded не терялись. После правки 11 targeted tests
 вернуть same-file skip, удалить code mask, исключить shared Evidence из
 scoped discovery) обнаружены отдельными тестами; не общий mutation score.
 
-Checkpoint исправлений: полный suite на окончательном starter/tests запущен,
-итог ещё не получен. Проверенный набор фиксируется после завершения прогона.
-Промежуточный результат не является завершённым SELF_REVIEW.
+Окончательный `python -m unittest discover -s tests -v`: **96/96 PASS**
+(91 прежний + 5 новых методов, 314.271 s, exit 0). Предшествующий полный
+прогон до последней правки comment/code boundary также 96/96 (309.467 s),
+но не является результатом окончательного снимка. Точные starter/tests
+окончательного прогона побайтово сверены с checkout `2bf4133237a50d0536829fbfde74bda8bf94a500`;
+aggregate SHA-256 (LC_ALL=C sort of NUL-delimited file names under starter/tests,
+sha256sum records, sha256sum; exclude __pycache__):
+`e8b634f4c9e7a69b44647ff333f4ef8930f9d2ec5a9dcb860af7c9b9c42d11a9`.
+Изолированные мутации 4/4 обнаружены, ни одна не сохранена в production.
+Git fsck --full --strict и diff --check прошли; исходные три аудита не изменены.
+Checkpoint исправлений `2bf4133` опубликован через GDI (receipt PUBLISHED).
+
+### Assessment SELF_REVIEW
+
+В заданном scope все четыре замечания ИАР3 обработаны; F001–F003
+исправлены, F004 устранён уточнением контракта с сохранением проверенного
+поведения. Дополнительная смежная регрессия comment/code boundary
+исправлена. Предыдущий набор 91 теста сохранён и успешно выполнен.
+Новых подтверждённых блокеров в собственной проверке не установлено.
+Это завершённый локальный SELF_REVIEW, не независимое принятие: точный
+финальный коммит с результатами передать другому агенту на повторный ИАР.
 
 Структурные проверки starter: docs 29 документов/0 ошибок/0 предупреждений/0
 skipped; tasks/reviews exit 0. Python 3.9 grammar — 16 файлов; runtime
