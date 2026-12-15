@@ -351,6 +351,164 @@ separate runtime portability checks remain open. Real-project workflows and
 migration stay P7. Next: review the committed candidate, fix findings and
 recheck; do not claim practical acceptance from these tests alone.
 
+## P6 follow-up SELF_REVIEW (2026-12-15; RED, partial scope)
+
+Target: `3af573a708a999ced0866eff0862c7ce7402dcd0`, clean master restored
+through GDI; implementation author is reviewer, not independent. Base
+`7f203cf04c893172f136a84696630b6317f85a49` is the preceding P6 revision;
+no assertion that findings below were introduced by that delta (origin
+UNKNOWN until differential reproduction). Scope: actual shared Markdown,
+TODO/REVIEW models and CLI, evidence traversal and prospective record
+creation against TECHNICAL_CONTRACTS §§3–8, TODO/Review/Evidence policies,
+TOOLING and REVIEWER. Linux/Python 3.13.5, disposable copies of starter,
+real subprocess calls; no edits to production code or tests. Existing
+74/74 is the preceding P6 test run, not a new suite run in this pass.
+
+| Direction | Method / scope | Status | Evidence / limitations |
+| --- | --- | --- | --- |
+| Contract and functional correctness | Trace selected real paths; run negative cases and controls | PARTIAL | F001–F003, G01–G03 below |
+| Regression / integration | Same fixtures with plain vs code label, direct vs indirect review evidence | PARTIAL | Paired results; not full BASE..TARGET regression attribution |
+| Error propagation, partial failure, integrity | New records, unavailable and corrupted evidence | PARTIAL | F001/F002; no full fault-injection campaign |
+| Concurrency, resources, portability | Read shared helpers and path logic | PARTIAL | No new race/stress or Windows/3.9/3.12.15 runtime checks |
+| Documentation / workflow | Compare relevant contracts and actual CLI | PARTIAL | F003, G01–G03; real-project usability remains P7 |
+| Test sensitivity / maintainability | Targeted missing cases and implementation trace | PARTIAL | Not a full suite rerun or complexity audit |
+| Independent IAR | Separate agent | NOT_CHECKED | This is SELF_REVIEW; independent report pending |
+
+### F001 — Inline code stripping silently omits evidence and invents links
+
+HIGH / VERIFIED / DEFECT / origin UNKNOWN / acceptance-blocking.
+Location: `starter/tools/markdown_support.py` lines 101, 136–142;
+`evidence_support.py` `compact_links`, `EvidenceCatalog.scan`;
+`docs.py` consumes the same destinations. Contract: TECHNICAL_CONTRACTS
+§§6,8 and EVIDENCE_POLICY discovery/integrity; ignore code *examples*,
+but check actual ordinary inline Markdown links and explicit evidence.
+
+Reproduction on clean temporary starter: valid DRAFT/OPEN/NOT_RUN
+TODO_001_CACHE with Description; add the following section:
+
+```md
+## Evidence
+
+[`result`](result.md)
+```
+
+Create `result.md` next to TODO.md with H1 and Evidence Locators JSON
+`{"runs":[{"storage":"experiment_journal","run_id":"RUN_001","manifest":"run.json"}]}`.
+With mapping absent, `tasks.py --root FIXTURE evidence TODO_001 --hash`
+returns 0, `INFO: no declared artifacts; no artifact integrity check
+applicable`. Replace only the label by `[result]`: returns 2, storage
+not configured. Stronger control: configure experiment_journal to a
+real temporary external directory, create RUN_001/log.txt containing
+three bytes `bad`, and run.json with matching run_id and an artifact
+entry for log.txt, size 3, SHA-256 of three bytes `yes`. Code label
+again returns 0/no artifacts; plain label returns 1 SHA-256 mismatch.
+`docs.py check` also returns 0 for a code-labelled link to missing.md,
+versus 1 for the same ordinary label. Conversely, the Markdown literal
+`[x]` followed by an inline code span containing `code`, followed by
+`(missing.md)` is not a link; the current parser deletes the span and
+both docs.py and tasks.py evidence report a missing target (exit 1).
+No malicious concurrency or special filesystem required.
+
+Impact: actual corrupt or unavailable artifacts skipped, false successful
+mechanical integrity result, false errors on ordinary text. The root
+cause is deleting spans *before* recognizing link boundaries. AC: real
+links with code labels are checked/discovered like plain labels; inline
+code examples and literal separated text do not create links; repeat
+corrupt/missing/available controls through production CLI and preserve
+P6 escaped-link and anchor regressions. Do not broaden to a complete
+Markdown renderer unnecessarily.
+
+### F002 — New record commands can successfully create invalid locators
+
+MEDIUM / VERIFIED / DEFECT / origin UNKNOWN / acceptance-blocking for
+safe creation. Location: `tasks.py` lines 92–101, `reviews.py` `new_review`,
+`record_support.py` `create_record`, `evidence_support.py` structure pass.
+Contract: shared locator schema and safe record creation, full record
+schema validation in create_record caller contract. Reproduction: on
+separate clean starter copies, run tasks.py new with title `Bad locator`
+and `--description` containing `Actual problem.` followed by a Markdown
+Evidence Locators section with fenced JSON `{"local":[{"path":"../escape"}]}`.
+For reviews.py new use the same appended section in `--scope`, with valid
+CODE_REVIEW, reviewer agent, INDEPENDENT, repository fixture, full SHA of
+40 `a` characters, CLEAN, contracts `Actual contract`. Both actual new
+commands returned 0 and created TODO_001/REVIEW_001 respectively; subsequent
+same-domain check returned 1 `unsafe/nonportable relative path: '../escape'`.
+The generated record blocks ordinary shared structural operations until
+manual repair; not just the expected stale inventory after new.
+
+AC: either reject unsupported structured input or validate the full
+prospective record using shared schema/discovery before filesystem mutation;
+invalid supplied locators cannot create records or consume IDs. Test both
+entrypoints and a valid input control. Do not claim arbitrary Markdown
+semantic validation or implement a new transaction subsystem.
+
+### F003 — Linked acceptance criteria conflict with local-only checker
+
+MEDIUM / VERIFIED behavior, LIKELY contract inconsistency / origin UNKNOWN /
+blocking status to confirm when resolving. Location: `task_model.py` 85–99;
+TECHNICAL_CONTRACTS §3 body allows links identifying substantive details;
+TODO_MANAGEMENT_POLICY Body and lifecycle says link substantive details.
+Fixture: ACCEPTED/IMPLEMENTED/NOT_RUN TODO, Scope and Acceptance Criteria;
+replace `- AC-01: no data loss.` by `[Detailed criteria](criteria.md)`;
+create adjacent criteria.md with H1 and `- AC-01: no data loss.`. Actual
+tasks.py index exit 1 `Acceptance Criteria: require unique local AC
+definitions`. A direct AC-01 list is accepted. Local IDs are necessary,
+but what "local" means for detailed linked content must be consistent.
+Impact: unnecessary duplication or rejection of valid decomposition.
+AC: resolve the existing rule consistently (support referenced substantive
+AC with stable IDs and duplicate detection, or explicitly document the
+required small local ID list with linked details); no duplicate normative
+AC text or unnecessary global search. Not proposing a new mandatory schema.
+
+### Additional validation gaps / ambiguities (not established blockers)
+
+G01 (HIGH potential impact, verified behavior, semantic limitation):
+`review_model.py` `check_reviews` maps gates only by the immediate evidence
+path (lines 316–337). An ACCEPTED/IMPLEMENTED TODO with PASS gate directly
+pointing to a GREEN REVIEW with VERDICT INVALIDATED addendum fails index
+(exit 1), as required. Point the same gate instead to compact result.md
+whose only Evidence link is that review: both indices and both checks
+return 0. The historical report stays GREEN + Invalidated. This is a
+potential indirect invalidation gap; a generic link may be background
+rather than the basis of acceptance, so do not blindly propagate verdicts
+through every evidence link. Clarify/verify how the actual acceptance basis
+is represented; no new PASS can rely solely on explicitly invalidated
+review evidence. Similar historical incomplete direct control correctly
+returned exit 1. Distinguish semantic manual review from formal validation.
+
+G02 (MEDIUM potential, verified behavior): compact result path `alias.md`
+symlink to an ordinary adjacent `real.md` is accepted by tasks.py index and
+evidence --hash (0, no declared artifacts); docs.py check warns symlink
+source skipped but exits 0. `local_link` resolves before `TaskStore.read`
+checks managed_path. No escape from root demonstrated; artifact paths have
+separate safe_stat protection. Determine whether to reject all symlink
+components for managed compact evidence or explicitly distinguish internal
+aliases from artifacts; preserve root containment and avoid untracked
+retargeting during snapshots. Do not infer hostile filesystem protection.
+
+G03 (LOW, verified behavior, semantic limit): a COMPLETE GREEN review with
+Findings containing only `TBD` passes reviews.py index and check, triage
+NOT_REQUIRED. Policy says structured or explicit none; code only requires
+nonempty text when no structured findings. This cannot be reliably solved
+by classifying arbitrary prose. Consider explicit placeholder check or
+clarification/manual review; no new required grammar assumed. Additional
+Markdown scope boundary: a reference-style evidence link with definition
+under a different heading passes docs.py and is not followed by evidence
+--hash (0, no artifacts); reference definitions are documented, usage
+resolution across sections not clearly promised. Clarify supported
+subset or handle real references when needed; do not silently claim
+full Markdown support.
+
+Assessment: RED for the reviewed technical scope because F001 establishes
+an integrity blocker (F002 also requires safe-new remediation). This is
+not an independent verdict or complete IAR; F003 and G01–G03 need
+appropriate adjudication, not automatic policy expansion. No changes to
+starter/tools/tests, no new TODO/REVIEW subsystem, CI or pilot actions.
+Independent agent receives target 3af573a and original REVIEWER scope,
+not these findings before its own analysis, to reduce anchoring. Compare
+reports, resolve material findings and reproduce failing baselines before
+fixing, then rerun actual tests. P6 remains open.
+
 ## Current mechanical checks
 
 From methodology root:
