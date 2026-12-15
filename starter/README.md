@@ -20,17 +20,21 @@
 
 ## Tooling status
 
-Development snapshot after P3: documentation and TODO checkers, shared Python
-helpers, task scheduling and inventory implemented. Run from the project root:
+Development snapshot after P4: documentation, TODO and REVIEW checkers,
+shared Python helpers, task scheduling and both inventories implemented.
+Run from the project root:
 
 ```sh
 python3 tools/docs.py check
 python3 tools/tasks.py check
+python3 tools/reviews.py check
 ```
 
 Python 3.9+ standard library; the old check_docs.py name is retired.
-Task commands check/index/ready/blocked/graph/show/search/new are available.
-The evidence command lists gate references but returns SKIPPED (exit 2)
-until P5 implements availability/hash checking. P4 review CLI and full review
-schema, P5 evidence locators, and P6 integration/independent review remain pending. Do not treat this snapshot as an
-accepted release. Fill real project permissions and configuration before use.
+Review activation is optional; reviews.py index explicitly creates a missing
+inventory. Task/review evidence commands list references but return SKIPPED
+(exit 2) until P5 implements availability/hash checking. P5 evidence locators
+and P6 integration/independent review remain pending. External review exchange
+is an authorized manual workflow, not an implemented archive importer.
+Do not treat this snapshot as an accepted release. Fill real project
+permissions and configuration before use.

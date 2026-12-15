@@ -9,31 +9,10 @@ import sys
 sys.dont_write_bytecode = True
 
 from common import ContractError, atomic_replace, project_root, verify_snapshot
-from markdown_support import Markdown, local_link
+from markdown_support import Markdown
+from record_validation import search_details
 from record_support import Record, allocate, create_record, make_slug
 from task_model import TaskStore, scheduling, validate_body, validate_metadata
-
-
-def search_details(store, record, query):
-    # Only linked Markdown inside this record's directory; not arbitrary source
-    # trees, other records, raw data or external journals.
-    todo = [record.path]
-    seen = set()
-    while todo:
-        path = todo.pop()
-        if path in seen:
-            continue
-        seen.add(path)
-        content = store.read(path)
-        if query in content.casefold() or query in path.name.casefold():
-            yield path
-        for _, raw in Markdown(content).destinations():
-            try:
-                target, _ = local_link(store.root, path, raw)
-                if target and target.is_relative_to(record.path.parent) and target.suffix.lower() == '.md' and target.is_file():
-                    todo.append(target)
-            except (ValueError, OSError):
-                continue
 
 
 def main(argv=None):

@@ -96,7 +96,7 @@ class StoreTest(unittest.TestCase):
         m = dict(id='REVIEW_001', title='Audit', reviewer='reviewer', status='COMPLETE', verdict=verdict,
                  type='CODE_REVIEW', review_mode='INDEPENDENT', created='2026-12-15', updated='2026-12-15',
                  target=dict(repository='project', commit='a' * 40, checkout='CLEAN'))
-        body = '## Scope\nCache.\n\n## Governing Contracts\nCache contract.\n\n## Findings\n\n### F001 — Defect\n\n```json\n{"id":"F001","severity":"HIGH","confidence":"VERIFIED","type":"DEFECT","origin":"PRE_EXISTING","acceptance_blocking":true}\n```\nEvidence.\n'
+        body = '## Scope\nCache.\n\n## Governing Contracts\nCache contract.\n\n## Findings\n\n### F001 — Defect\n\n```json\n{"id":"F001","severity":"HIGH","confidence":"VERIFIED","type":"DEFECT","origin":"PRE_EXISTING","acceptance_blocking":true}\n```\n**Location:** Cache.\n**Governing Contract:** Cache contract.\n**Failure Scenario:** Timeout.\n**Impact:** Delayed work.\n**Evidence:** Actual result.\n**Acceptance Criteria:** Bounded delay.\n\n## Assessment\nScoped historical assessment.\n\n## Limitations\nNone known.\n'
         if triage is not None:
             body += '\n## Finding Triage\n\n```json\n' + json.dumps(triage) + '\n```\n'
         if invalidated:

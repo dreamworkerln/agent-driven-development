@@ -181,7 +181,17 @@ comments. Columns ID link, Title, Type, Mode, Status, Verdict, Target
 (short SHA / UNKNOWN), Findings count, derived Triage, Notes (Invalidated,
 Imported / incomplete). Numeric order including archive. Preserve manual
 bytes, no separate queue or duplicate fix statuses.
-Target commands (availability see project README):
+P4 CLI (availability see project README). Both domain CLIs use the same
+review/triage/history and reciprocal reference checks; each checks its own
+inventory. Evidence lists known references and exits 2 (SKIPPED) until P5.
+For new, optional --contracts records actual governing contracts; otherwise
+an explicit note requires manual completion before the review proceeds.
+New IAR records the requested scope as NOT_CHECKED, not completed coverage.
+Explicit index activation publishes a complete file exclusively (same-directory
+temporary file and hard link); filesystems lacking this operation report an
+error without overwriting an existing inventory. Existing indexes use atomic
+replacement with optimistic source rechecks. Historical imports with explicit
+limitations may omit unavailable audit coverage; do not invent it.
 ```text
 python3 tools/reviews.py [--root PATH] check|index|pending|triage
 python3 tools/reviews.py [--root PATH] show REVIEW_014

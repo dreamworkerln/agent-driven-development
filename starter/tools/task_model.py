@@ -7,6 +7,10 @@ from common import (ContractError, Diagnostics, fields, managed_path,
                     nonempty_string, replace_generated, valid_date)
 from markdown_support import Markdown, local_link, supported_anchor
 from record_support import discover, id_number, reservations
+from record_validation import (body_section, cell, enum, finding_ref, graph_errors, ids,
+                               local_number, reason_since, require, section_lines,
+                               string, unique_strings)
+from review_model import check_reviews
 
 TERMINAL = {'CLOSED', 'CANCELLED', 'SUPERSEDED'}
 EXECUTION = TERMINAL | {'OPEN', 'IN_PROGRESS', 'PARTIAL', 'IMPLEMENTED'}
@@ -14,70 +18,7 @@ VERIFICATION = {'NOT_RUN', 'PARTIAL', 'PASS', 'FAIL', 'INCONCLUSIVE'}
 DESIGN = {'DRAFT', 'ACCEPTED'}
 HEADER = ('| ID | Title | Design | Execution | Verification | Scheduling |\n'
           '| --- | --- | --- | --- | --- | --- |\n')
-FINDING = re.compile(r'(REVIEW_[0-9]{3,})/(F[0-9]{3,})\Z')
 TASK_MENTION = re.compile(r'(?<![\w])TODO_[0-9]+(?![\w])')
-
-
-def require(condition, message):
-    if not condition:
-        raise ContractError(message)
-
-
-def string(value, label):
-    require(nonempty_string(value), f'{label}: expected nonempty string')
-
-
-def enum(value, allowed, label):
-    require(isinstance(value, str) and value in allowed, f'{label}: invalid value {value!r}')
-
-
-def unique_strings(value, label):
-    require(isinstance(value, list), f'{label}: expected array')
-    for item in value:
-        string(item, label)
-    require(len(value) == len(set(value)), f'{label}: duplicate value')
-    return value
-
-
-def ids(value, domain, label):
-    for item in unique_strings(value, label):
-        id_number(domain, item)
-    return value
-
-
-def local_number(value, prefix, width=3):
-    require(isinstance(value, str) and re.fullmatch(re.escape(prefix) + r'[0-9]+', value),
-            f'{value}: invalid {prefix} identity')
-    n = int(value[len(prefix):])
-    require(n > 0 and value == f'{prefix}{n:0{width}d}', f'{value}: noncanonical identity')
-    return n
-
-
-def finding_ref(value):
-    m = FINDING.fullmatch(value) if isinstance(value, str) else None
-    require(m is not None, f'{value}: expected REVIEW-ID/F-ID')
-    id_number('REVIEW', m[1])
-    local_number(m[2], 'F')
-    return m[1], m[2]
-
-
-def reason_since(value):
-    fields(value, ('reason', 'since'))
-    string(value['reason'], 'reason')
-    require(valid_date(value['since']), 'since: invalid date')
-
-
-def section_lines(md, name, optional=False, include_inline=False):
-    if optional and not any(h.level == 2 and h.title == name for h in md.headings):
-        return []
-    start, end = md.section(name)
-    return [(n, line) for n, line in (md.prose if include_inline else md.visible) if start < n < end]
-
-
-def body_section(md, name):
-    lines = section_lines(md, name)
-    require(any(line.strip() for _, line in lines), f'{name}: empty section')
-    return lines
 
 
 def aggregate(gates):
@@ -162,37 +103,6 @@ def validate_body(record, md):
     require(not record.archived or m['execution'] in TERMINAL, 'only terminal TODO may be archived')
 
 
-def graph_errors(graph):
-    """Iterative DFS, with concrete cycle edges; reusable for review history."""
-    errors, colors = [], {}
-    for node, targets in graph.items():
-        for target in targets:
-            if target not in graph:
-                errors.append(f'{node}: missing referenced ID {target}')
-    for start in graph:
-        if colors.get(start):
-            continue
-        colors[start] = 1
-        chain = [start]
-        stack = [(start, iter(graph[start]))]
-        while stack:
-            node, children = stack[-1]
-            target = next(children, None)
-            if target is None:
-                stack.pop()
-                chain.pop()
-                colors[node] = 2
-            elif target not in graph or colors.get(target) == 2:
-                continue
-            elif colors.get(target) == 1:
-                errors.append('cycle: ' + ' -> '.join(chain[chain.index(target):] + [target]))
-            else:
-                colors[target] = 1
-                chain.append(target)
-                stack.append((target, iter(graph[target])))
-    return errors
-
-
 def scheduling(m, records):
     if m['execution'] in TERMINAL:
         return '—', []
@@ -212,17 +122,14 @@ def scheduling(m, records):
     return state, reasons
 
 
-def cell(value):
-    value = value.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-    return re.sub(r'([\\|\[\]()*_`])', r'\\\1', value)
-
-
 class TaskStore:
+    """Shared project snapshot for both domain CLIs; TODO inventory methods below."""
     def __init__(self, root):
         self.root, self.diagnostics = root, Diagnostics()
         self.snapshot, self.absent = {}, set()
         self.records, self.reviews = {}, {}
         self.retired, self.ranges = set(), []
+        self.review_retired, self.review_ranges = set(), []
         self.review_info = {}
         self.gate_targets = {}
         self.load()
@@ -251,6 +158,8 @@ class TaskStore:
                 retired, ranges = reservations(self.root, domain, found)
                 if domain == 'TODO':
                     self.retired, self.ranges = retired, ranges
+                else:
+                    self.review_retired, self.review_ranges = retired, ranges
             except (ValueError, OSError) as exc:
                 self.error(domain + ' reservations', exc)
         for record in self.records.values():
@@ -264,7 +173,7 @@ class TaskStore:
                         self.gate_targets[record.id, gate['id']] = self.evidence_path(record.path, gate['evidence'])
             except (ValueError, OSError) as exc:
                 self.error(record.id, exc)
-        self.check_reviews()
+        check_reviews(self)
         if not self.diagnostics.exit_code:
             self.check_graphs()
         self.check_progress()
@@ -293,93 +202,6 @@ class TaskStore:
                 for dep in record.metadata.get('depends_on', []):
                     if self.records[dep].metadata['execution'] != 'CLOSED':
                         self.diagnostics.add('WARNING', f'{key}: historical CLOSED depends on non-CLOSED {dep}; impact review required')
-
-    def check_reviews(self):
-        # P3 checks reciprocal identities and directly referenced review gates.
-        # Full review schema, history and evidence checks belong to P4/P5.
-        paths = {r.path: r.id for r in self.reviews.values()}
-        for rid, record in self.reviews.items():
-            try:
-                md = Markdown(self.read(record.path))
-                require(md.metadata() == record.metadata, 'review changed during discovery')
-                findings, invalidated = set(), False
-                if any(h.level == 2 and h.title == 'Findings' for h in md.headings):
-                    start, end = md.section('Findings')
-                    for h in md.headings:
-                        if h.level == 3 and start < h.line < end:
-                            match = re.fullmatch(r'(F[0-9]+) — .+', h.title)
-                            require(match is not None, 'invalid finding heading')
-                            fid = match[1]
-                            local_number(fid, 'F')
-                            require(fid not in findings and md.json_section(h.title, 3).get('id') == fid, 'duplicate or mismatched finding')
-                            findings.add(fid)
-                triage = md.json_section('Finding Triage') if any(h.level == 2 and h.title == 'Finding Triage' for h in md.headings) else {}
-                tracked = {}
-                for fid, item in triage.items():
-                    require(fid in findings, f'{fid}: unknown triage finding')
-                    fields(item, ('disposition',), ('todos', 'reason'))
-                    enum(item['disposition'], {'TRACKED', 'PENDING', 'NO_ACTION', 'DEFERRED', 'DISPUTED', 'RETRACTED'}, 'disposition')
-                    targets = ids(item.get('todos', []), 'TODO', 'triage todos')
-                    if item['disposition'] == 'TRACKED':
-                        require(targets, f'{fid}: TRACKED requires TODOs')
-                        tracked[fid] = targets
-                    else:
-                        require(not targets, f'{fid}: untracked finding has TODO links')
-                        if item['disposition'] != 'PENDING':
-                            string(item.get('reason'), 'triage reason')
-                    if 'reason' in item:
-                        string(item['reason'], 'triage reason')
-                if any(h.level == 2 and h.title == 'Addenda' for h in md.headings):
-                    start, end = md.section('Addenda')
-                    for h in md.headings:
-                        if h.level == 3 and start < h.line < end:
-                            addendum = md.json_section(h.title, 3)
-                            invalidated |= addendum.get('effect') == 'INVALIDATED' and addendum.get('affected') == 'VERDICT'
-                for tid in ids(record.metadata.get('related_todos', []), 'TODO', 'related_todos'):
-                    require(tid in self.records, f'related TODO missing: {tid}')
-                self.review_info[rid] = (findings, tracked, invalidated)
-            except (ValueError, OSError) as exc:
-                self.error(rid, exc)
-        for rid, (_, tracked, _) in self.review_info.items():
-            for fid, targets in tracked.items():
-                ref = f'{rid}/{fid}'
-                for tid in targets:
-                    task = self.records.get(tid)
-                    backlinks = task.metadata.get('origin_findings', []) if task else []
-                    if not isinstance(backlinks, list) or ref not in backlinks:
-                        self.error(ref, f'missing reciprocal TODO link: {tid}')
-                    if task and task.metadata.get('execution') in ('CANCELLED', 'SUPERSEDED'):
-                        self.diagnostics.add('WARNING', f'{ref}: tracked {tid} cancelled/superseded; reassess scope')
-        for tid, task in self.records.items():
-            try:
-                for ref in unique_strings(task.metadata.get('origin_findings', []), 'origin_findings'):
-                    rid, fid = finding_ref(ref)
-                    info = self.review_info.get(rid)
-                    require(info is not None and fid in info[0] and tid in info[1].get(fid, []), f'{ref}: missing reciprocal review triage link')
-                for gate in task.metadata.get('validation_gates', []):
-                    if not isinstance(gate, dict):
-                        continue
-                    target = self.gate_targets.get((tid, gate.get('id'))) if isinstance(gate.get('id'), str) else None
-                    rid = paths.get(target)
-                    if not rid or gate.get('result') == 'NOT_APPLICABLE':
-                        continue
-                    meta = self.reviews[rid].metadata
-                    status, verdict = meta.get('status'), meta.get('verdict')
-                    mapped = {'GREEN': 'PASS', 'RED': 'FAIL', 'INCONCLUSIVE': 'INCONCLUSIVE', 'NOT_ISSUED': 'NOT_RUN'}.get(verdict) if isinstance(verdict, str) else None
-                    require(mapped is not None and ((status == 'COMPLETE') == (verdict != 'NOT_ISSUED')) and status in ('COMPLETE', 'IN_PROGRESS', 'BLOCKED', 'CANCELLED'), f'{rid}: invalid/unknown status/verdict for gate')
-                    require(gate.get('result') == mapped or gate.get('result') == 'INCONCLUSIVE', f'{rid}: incompatible review gate result')
-                    if gate.get('result') == 'PASS':
-                        target_meta = meta.get('target')
-                        complete = isinstance(target_meta, dict) and nonempty_string(target_meta.get('repository')) and isinstance(target_meta.get('commit'), str) and re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', target_meta['commit']) and target_meta.get('checkout') in ('CLEAN', 'DIRTY')
-                        if complete and target_meta['checkout'] == 'DIRTY':
-                            self.evidence_path(self.reviews[rid].path, target_meta.get('snapshot_evidence', ''))
-                        imported = meta.get('imported_from', {})
-                        incomplete = not complete or not nonempty_string(meta.get('reviewer')) or not isinstance(imported, dict) or bool(imported.get('limitations'))
-                        invalid = self.review_info.get(rid, (None, None, True))[2]
-                        if invalid or incomplete:
-                            self.diagnostics.add('WARNING' if task.metadata.get('execution') == 'CLOSED' else 'ERROR', f'{tid}: {rid} invalidated/incomplete review cannot establish new PASS; impact review required')
-            except (ValueError, OSError, TypeError) as exc:
-                self.error(tid, exc)
 
     def check_progress(self):
         try:

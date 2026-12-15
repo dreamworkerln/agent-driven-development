@@ -189,3 +189,30 @@ def atomic_replace(root, path, original, replacement, *, sources=None,
     finally:
         if temp.exists():
             temp.unlink()
+
+
+def atomic_create(root, path, content, *, sources=None, recheck=None):
+    """Publish a complete new file without overwriting a concurrent creator."""
+    path = managed_path(root, path)
+    expected = dict(sources or {})
+    if recheck is not None:
+        recheck()
+    verify_snapshot(root, expected)
+    if path.exists():
+        raise ContractError(f'{path}: already exists')
+    fd, name = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
+    temp = Path(name)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if recheck is not None:
+            recheck()
+        verify_snapshot(root, expected)
+        managed_path(root, path)
+        # Same-directory hard link is exclusive and publishes complete bytes.
+        # If the filesystem lacks support, fail without replacing an existing file.
+        os.link(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
