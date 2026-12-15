@@ -9,6 +9,7 @@
 | Требования | [REQUIREMENTS](REQUIREMENTS.md) |
 | Форматы и протоколы | [formats](formats/README.md) |
 | Разработка и проверка | [development](development/README.md) |
+| Рабочие сценарии и инструменты | [PLAYBOOK](development/PLAYBOOK.md), [TOOLING](development/TOOLING.md) |
 | Инженерные задачи и планы | [TODO inventory](../TODO_INVENTORY.md) |
 | Ревью и ИАР | [review policy](development/REVIEW_MANAGEMENT_POLICY.md); REVIEW_INVENTORY при активации |
 | Evidence и журналы | [EVIDENCE_POLICY](development/EVIDENCE_POLICY.md) |

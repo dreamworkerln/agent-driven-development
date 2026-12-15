@@ -15,8 +15,11 @@ P1 — политики/шаблоны и навигация интегриро�
 P3 — tasks.py и task_model.py реализованы; 42/42 локальных тестов PASS.
 P4 — reviews.py, review_model.py и общие межсистемные проверки реализованы;
 54/54 локальных тестов PASS. P5 — общий evidence tooling реализован;
-68/68 локальных тестов PASS. Следующий шаг P6 — интеграционная проверка,
-synthetic migration и независимый ИАР. Внешнее ревью импортирует агент вручную.
+68/68 локальных тестов PASS на P5. P5.1 — Operational Documentation:
+[TOOLING](starter/docs/development/TOOLING.md) и [PLAYBOOK](starter/docs/development/PLAYBOOK.md),
+маршрутизация из AGENTS. Следующий шаг P6 — интеграционная проверка,
+synthetic migration, независимый ИАР и fresh-agent workflows без истории чата.
+Внешнее ревью импортирует агент вручную.
 Это ещё не принятая версия для миграции продукта.
 
 ## Три подсистемы и общий evidence
@@ -27,6 +30,7 @@ synthetic migration и независимый ИАР. Внешнее ревью 
 | TODO Management | [TODO_MANAGEMENT_POLICY](starter/docs/development/TODO_MANAGEMENT_POLICY.md) |
 | Review & Audit Management | [REVIEWER](starter/docs/development/REVIEWER.md), [REVIEW_MANAGEMENT_POLICY](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md) |
 | Общий workflow / DoD | [WORKFLOW](starter/docs/development/WORKFLOW.md) |
+| Практические сценарии и CLI | [PLAYBOOK](starter/docs/development/PLAYBOOK.md), [TOOLING](starter/docs/development/TOOLING.md) |
 | Evidence, эксперименты, внешние журналы | [EVIDENCE_POLICY](starter/docs/development/EVIDENCE_POLICY.md) |
 
 ## Как пользоваться

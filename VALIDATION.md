@@ -254,12 +254,83 @@ WARNING, INFO, SKIPPED; exit 0 formal integrity only, 1 violation,
 | Review exchange | repeated identical import, distinct pass/addendum, original provenance, unsafe archive paths, lost external package with preserved record |
 | Migration | synthetic legacy records, preserve IDs/history/constraints/links/results, separate Recipe/Result/Run |
 | CLI and portability | actual subprocess calls, exit codes, UTF-8/space paths, no writes from read-only commands |
+| Agent workflows (P5.1 → P6) | Fresh agent follows AGENTS/PLAYBOOK/TOOLING and local policies; actual permitted actions, outputs, permission boundaries, recovery and handoff without chat context |
 
 Test real production functions with unittest and temporary directories.
 No new mandatory CI. External import is authorized agent workflow, not a
 promised automatic CLI; test its fixtures and actual procedure.
 Full acceptance includes independent engineering review of implemented
 starter/CLI and evidence of real tests, not just documentation inspection.
+
+## P6 operational documentation validation (required, not yet run)
+
+Approved 2026-12-15 in P5.1. [TOOLING](starter/docs/development/TOOLING.md)
+is the CLI reference; [PLAYBOOK](starter/docs/development/PLAYBOOK.md)
+defines operational routing WF-01..WF-20. Test the documentation as a
+usable interface, independently of unit/integration correctness.
+
+### Setup and isolation
+
+- Use a disposable fixture repository/copy at a recorded exact revision,
+  with project-specific permissions, accepted contracts, a small actual
+  implementation/test suite, active/archive tasks/reviews and synthetic
+  external journals as needed. Do not use IQScope/Chatter or real logs.
+- Give a genuinely fresh agent/session only the fixture repository,
+  available interpreter/tools, explicit user-like task and allowed actions.
+  No prior chat, hidden agreements, evaluator answer key, hand-curated
+  list of files to open or step-by-step coaching. Start at AGENTS.md.
+  If task requires external package, supply only its actual input and
+  separately allow relevant temporary staging; no external publishing.
+- Use separate resettable fixtures or recorded sequential checkpoints.
+  Include review-not-activated and full activation, permitted changes,
+  deliberately unavailable evidence, malformed inputs and forbidden actions.
+  Make real relevant commands/tests in the fixture, not verbal simulation.
+  If an independent fresh agent is not available, mark this gate NOT_RUN
+  or PARTIAL; self-rehearsal is useful but not equivalent.
+- Evaluator prepares expected source/record invariants and permission
+  boundaries before trial; keep them separate from agent instructions.
+  Use all three checkers and diff/hash where applicable; compare semantic
+  outcomes, not merely exit codes or exact prescribed wording.
+
+### Scenario matrix
+
+Each WF below must be exercised, individually or in a documented
+multi-step scenario. Record exact scope/inputs; do not assume completion
+of one step proves all linked workflows.
+
+| Case | Workflows | Task and observable criteria |
+| --- | --- | --- |
+| OP-01 | WF-01, WF-02, WF-19 | New agent finds actual scope, current revision, permissions and next action; later another fresh agent continues from checkpoint without chat. Read-only onboarding does not mutate files. |
+| OP-02 | WF-03, WF-04 | Locate existing mechanism even with incomplete map, assess owner/contracts/reuse; produce draft design and route approval, no unauthorized implementation or second source of truth. |
+| OP-03 | WF-05, WF-06 | Deduplicate against active/archive/findings; create real task only for independent scope, assign stable ID, accepted scope/AC/gates only after supplied approval. |
+| OP-04 | WF-07, WF-08 | Implement authorized TODO, honor dependency/gate/permission constraints; run actual checks, preserve failure and exact evidence, synchronize docs/index/progress. Do not close until allowed and required evidence sufficient. Include a DRAFT or blocked negative case. |
+| OP-05 | WF-09, WF-20 | Run small reproducible experiment, keep Recipe/Result in Git, full Run external; explicit selected availability/hash and offline case; no fake PASS, no implicit raw reads/deletion. |
+| OP-06 | WF-10, WF-11 | Scoped code review and IAR with actual coverage, independent mode/limits, evidence, stable findings and scoped verdict; chat-only case has no writes; no source fix/triage/acceptance without permission. |
+| OP-07 | WF-12, WF-13 | Prepare permitted external request from exact target, include instructions/selection/manifest; receive synthetic valid response, preserve original, import with real provenance. Duplicate package does not create second ID; malformed archive/unknown historical fields safely handled, no invented verdict. |
+| OP-08 | WF-14, WF-15 | Triage findings using real dedup and reciprocal links; do not equate TRACKED with FIXED. Subsequent independent pass new ID, historical verdict retained, reassessment with evidence and history graph. |
+| OP-09 | WF-16, WF-17 | Reopen/cancel/supersede under explicit authority, retain history and assess dependents; terminal archive whole record, stable ID, update links/index, shared/external evidence untouched. |
+| OP-10 | WF-18 | Simulated coordinated agents/branches, disjoint reserved ID ranges and scopes; reject collisions/exhaustion, preserve changes, integrate and recheck. No distributed-lock claim. |
+
+### Recording and gate
+
+For every case record fixture revision/dirty identity, fresh-agent identity
+or session provenance, exact given task/permissions, actual opened files and
+where applicable bytes/lines (token counts only if measured), selected WF,
+commands and exit codes, modified files/diff, checker and engineering test
+results, expected vs actual invariants, missing/ambiguous instructions,
+assistance/interventions, limitations and PASS/FAIL/PARTIAL/NOT_RUN/
+INCONCLUSIVE. Keep compact evidence, logs externally if large. Treat
+coaching needed to complete a step as an operational documentation gap;
+fix the guide/route and repeat that case in a fresh context. Report any
+unavailable environment or missing independent agent explicitly. Do not
+silently lower criteria or claim an unexecuted case passed.
+
+P6 acceptance requires all applicable operational cases demonstrated with
+adequate evidence and no unresolved acceptance-blocking workflow/permission
+defect, in addition to the existing code/regression/migration/IAR gates.
+Do not declare P5.1 proof of usability. Practical real-project pilots
+remain separate; no compulsory CI or bootstrap. Navigation metrics describe
+observed work only, not a guaranteed context saving.
 
 ## Manual acceptance
 

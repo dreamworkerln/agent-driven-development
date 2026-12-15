@@ -21,7 +21,9 @@ P4: reviews.py/review_model.py и shared record_validation.py реализова
 54/54 тестов PASS. Оба CLI используют один review/triage/history parser;
 каждый проверяет собственный inventory. P5: общий evidence_support.py,
 structure/availability/hash checks реализованы; 68/68 тестов PASS.
-Ближайшее действие — P6 (integration, synthetic migration, independent IAR).
+P5.1: [TOOLING](starter/docs/development/TOOLING.md), [PLAYBOOK](starter/docs/development/PLAYBOOK.md) и routing из starter AGENTS подготовлены.
+Ближайшее действие — P6 (integration, synthetic migration, independent IAR,
+fresh-agent workflow validation по VALIDATION.md без истории чата).
 Linux/Python 3.13.5 проверен; владелец сообщил о локальном Python 3.12.15,
 предложен отдельный прогон без изменения минимального Python 3.9+.
 Внешний импорт review — согласованный ручной workflow, не отдельный CLI.

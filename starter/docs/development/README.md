@@ -2,6 +2,8 @@
 
 - [DOCUMENTATION](DOCUMENTATION.md) — канонические источники, уровни, статусы.
 - [WORKFLOW](WORKFLOW.md) — reuse gate, разрешения, разработка и handoff.
+- [PLAYBOOK](PLAYBOOK.md) — выбор и выполнение рабочих сценариев агента; читать адресно.
+- [TOOLING](TOOLING.md) — справочник CLI, примеры, диагностика, evidence и ограничения.
 - [TODO_MANAGEMENT_POLICY](TODO_MANAGEMENT_POLICY.md) — задачи, metadata, зависимости, приёмка, inventory.
 - [REVIEWER](REVIEWER.md) — независимая инженерная проверка и ИАР.
 - [REVIEW_MANAGEMENT_POLICY](REVIEW_MANAGEMENT_POLICY.md) — отчёты, findings, triage, повторные проверки, внешний импорт.

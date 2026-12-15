@@ -398,7 +398,8 @@ MIGRATION/VALIDATION/REFERENCES, starter, templates и tests.
 | P3 | TODO discovery/schema/dependency/lifecycle, index/check, read-only views/new | Проверены инварианты №1–9 и безопасные мутации |
 | P4 | REVIEW discovery/schema/findings/verdict/triage/reassessment, index/check/views/new | Проверены R1–R10 и взаимные связи TODO ↔ finding |
 | P5 | Общая evidence model/locator/manifest и explicit availability/hash checks | Offline/available/missing/mismatch, provenance, scope и отказ от fake PASS |
-| P6 | Интеграционные тесты, чистая копия starter, synthetic migration, independent review | Все обязательные тесты фактически выполнены; негативные случаи и переносимость подтверждены |
+| P5.1 | Operational Documentation: TOOLING, PLAYBOOK и AGENTS routing (принято 2026-12-15) | CLI reference соответствует реализации; 20 сценариев доступны адресно из starter; P6 acceptance protocol сохранён |
+| P6 | Интеграционные тесты, чистая копия starter, synthetic migration, independent review, fresh-agent workflow test | Все обязательные тесты фактически выполнены; негативные случаи, переносимость и самостоятельное применение workflows подтверждены |
 | P7 | Пилот IQScope по отдельному заданию | Migration map, сохранены исходные контракты/ID/evidence, navigation/reuse measurement |
 | P8 | Refine, затем bootstrap; Chatter по отдельному заданию | Практическая пригодность по результатам пилота; исторические записи не утрачены |
 
@@ -622,3 +623,21 @@ export.py или удалённый сервис до практической �
 technical contracts, migration, templates и tests. Реализация ещё впереди.
 
 Каноническая запись решения: [REVIEW_MANAGEMENT_DESIGN.md](REVIEW_MANAGEMENT_DESIGN.md), R8/I6.2. Следующий этап P1: политики и шаблоны, далее реализация и проверки по P2–P6. IQScope/Chatter не затрагивать.
+
+## P5.1 — Operational Documentation (принято 2026-12-15)
+
+Владелец утвердил дополнительный этап перед P6: подготовить
+[TOOLING](starter/docs/development/TOOLING.md) и
+[PLAYBOOK](starter/docs/development/PLAYBOOK.md), связать их с AGENTS,
+а в P6 проверять не только Python-код, но и способность нового агента
+выполнять рабочие сценарии исключительно по документации репозитория.
+
+Основание: существующие policies задают канонические правила, однако
+сквозная последовательность чтения, действий, команд, изменений и
+checkpoint была распределена между ними. TOOLING — справка фактического
+CLI, PLAYBOOK — адресный маршрут WF-01..WF-20; не дублировать нормативные
+схемы и не расширять разрешения. Политики остаются каноническими.
+Связанные документы: AGENTS/README, WORKFLOW, DOCUMENTATION, TODO/Review/
+Evidence policies, MIGRATION, VALIDATION и ROADMAP. Новые CLI не требуются.
+P6 включает отдельный fresh-agent trial на временных fixtures; результат
+не выводить из одного факта написания руководства. Пилоты и CI отдельно.

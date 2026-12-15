@@ -15,12 +15,14 @@
   [review policy](docs/development/REVIEW_MANAGEMENT_POLICY.md).
   REVIEW_INVENTORY.md создаётся при активации, не заранее.
 - Workflow / DoD: [WORKFLOW](docs/development/WORKFLOW.md).
+- Operational workflows: [PLAYBOOK](docs/development/PLAYBOOK.md).
+- CLI guide: [TOOLING](docs/development/TOOLING.md).
 - Evidence: [EVIDENCE_POLICY](docs/development/EVIDENCE_POLICY.md).
   Full runs and original review packages stay outside Git.
 
 ## Tooling status
 
-Development snapshot after P5: documentation, TODO and REVIEW checkers,
+Development snapshot after P5.1: documentation, TODO and REVIEW checkers,
 shared Python helpers, task scheduling, inventories and evidence checks implemented.
 Run from the project root:
 
@@ -35,7 +37,7 @@ Review activation is optional; reviews.py index explicitly creates a missing
 inventory. Ordinary task/review checks validate locator structure without opening
 external journals. Use tasks.py evidence TODO_ID or reviews.py evidence REVIEW_ID
 for selected artifacts; add --hash to stream size/SHA-256 checks.
-P6 integration/independent review remains pending. External review exchange
+P6 integration/independent review and fresh-agent workflow validation remain pending. External review exchange
 is an authorized manual workflow, not an implemented archive importer.
 Do not treat this snapshot as an accepted release. Fill real project
 permissions and configuration before use.

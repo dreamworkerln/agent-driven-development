@@ -3,7 +3,11 @@
 ## Обязательный маршрут
 
 1. Прочитать этот файл и [PROGRESS](PROGRESS.md); сверить задачу, scope,
-   актуальные ref/HEAD, рабочее дерево и полномочия.
+   актуальные ref/HEAD, рабочее дерево и полномочия. Выбрать нужный сценарий
+   по [PLAYBOOK](docs/development/PLAYBOOK.md#выбор-сценария), открыть только
+   соответствующий раздел и связанные политики. Синтаксис команд, read/write
+   границы, диагностика и evidence — [TOOLING](docs/development/TOOLING.md).
+   Playbook не выдаёт новых полномочий; не читать всё руководство заранее.
 2. Для инженерной задачи открыть [TODO_INVENTORY](TODO_INVENTORY.md)
    и соответствующий TODO.md, при необходимости [TODO policy](docs/development/TODO_MANAGEMENT_POLICY.md).
    ROADMAP задаёт стратегию; READY не разрешает работу. Перед новой задачей
