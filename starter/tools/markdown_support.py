@@ -61,6 +61,7 @@ class Markdown:
         self.headings = []
         self.fences = []
         self.visible = []
+        self.prose = []  # outside fences/comments, retaining inline code
         self.unclosed_fence = None
         active = None
         comment = False
@@ -85,6 +86,7 @@ class Markdown:
             if heading:
                 title = re.sub(r'[ \t]+#+[ \t]*$', '', heading[2]).strip()
                 self.headings.append(Heading(line_no, len(heading[1]), title))
+            self.prose.append((line_no, remainder))
             self.visible.append((line_no, INLINE_CODE.sub('', remainder)))
         if active:
             self.unclosed_fence = active[0]
