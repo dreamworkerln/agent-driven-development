@@ -12,3 +12,5 @@ percentiles, throughput, ресурсы и состояние diagnostics. Ра�
 Компактные значимые results и versioned recipe сохранять в Git; полные
 прогоны, raw logs/captures и объёмные derived outputs — внешний журнал
 по [EVIDENCE_POLICY](EVIDENCE_POLICY.md).
+
+Пустой starter: метрики и методика не настроены; согласовать применимость и правила до измерений.

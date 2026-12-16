@@ -41,6 +41,17 @@ class IntegrationTest(unittest.TestCase):
         self.assertNotIn('Traceback', result.stderr)
         return result.stdout
 
+    def index(self, tool):
+        """Fixture activation includes the P7.2 documentation route."""
+        result = self.cli(tool, 'index')
+        if tool == 'reviews':
+            name = 'docs/README.md'
+            text = (self.root / name).read_text(encoding='utf-8')
+            route = '[Review inventory](../REVIEW_INVENTORY.md)'
+            if route not in text:
+                self.write(name, text.rstrip() + '\n\n' + route + '\n')
+        return result
+
     def checks(self):
         before = self.snapshot()
         for tool in ('docs', 'tasks', 'reviews'):
@@ -99,7 +110,7 @@ class IntegrationTest(unittest.TestCase):
                  '--mode', 'INDEPENDENT', '--repository', 'fixture', '--commit', 'a' * 40,
                  '--checkout', 'CLEAN', '--scope', 'Cache', '--contracts', 'Cache contract')
         self.cli('tasks', 'index')
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.checks()
         self.assertIn('REVIEW_001 IN_PROGRESS', self.cli('reviews', 'pending'))
         triage = section('Finding Triage', {'F001': {'disposition': 'TRACKED', 'todos': ['TODO_001']}})
@@ -108,7 +119,7 @@ class IntegrationTest(unittest.TestCase):
         t = self.task(design='ACCEPTED', execution='IMPLEMENTED', verification='FAIL',
                       origin_findings=['REVIEW_001/F001'], validation_gates=[gate('FAIL', evidence=gate_ref)])
         self.cli('tasks', 'index')
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.checks()
         self.assertNotIn('REVIEW_001/F001', self.cli('reviews', 'triage'))
         self.assertIn('UNIT: FAIL', self.cli('tasks', 'evidence', 'TODO_001'))
@@ -123,7 +134,7 @@ class IntegrationTest(unittest.TestCase):
                   origin_findings=['REVIEW_001/F001'], validation_gates=[gate(evidence=g2)])
         self.task('TODO_002', depends_on=['TODO_001'])
         self.cli('tasks', 'index')
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.checks()
         self.assertIn('TODO_002 READY', self.cli('tasks', 'ready'))
         self.assertEqual(r.read_bytes(), old)
@@ -131,12 +142,12 @@ class IntegrationTest(unittest.TestCase):
         archive = self.root / 'reviews/archive'
         archive.mkdir()
         r.parent.rename(archive / r.parent.name)
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.checks()
         self.assertEqual((archive / r.parent.name / 'REVIEW.md').read_bytes(), old)
         # Invalidate the historical acceptance without rewriting GREEN or CLOSED.
         self.write(r2.relative_to(self.root), r2.read_text(encoding='utf-8') + addendum(evidence='result.md'))
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.assertIn('impact review required', self.cli('tasks', 'check'))
         self.assertIn('impact review required', self.cli('reviews', 'check'))
         self.assertIn('CLOSED', t.read_text(encoding='utf-8'))
@@ -169,7 +180,7 @@ class IntegrationTest(unittest.TestCase):
                                    'limitations': ['Unknown target SHA and author']},
                     reviewer=None, review_mode='UNKNOWN', target={'repository': 'fixture', 'commit': None, 'checkout': 'UNKNOWN'})
         self.cli('tasks', 'index')
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.checks()
         self.assertIn('Imported / incomplete', (self.root / 'REVIEW_INVENTORY.md').read_text(encoding='utf-8'))
         self.assertIn('NOT_RUN', self.cli('tasks', 'show', 'TODO_007'))
@@ -248,7 +259,7 @@ class IntegrationTest(unittest.TestCase):
 
     def assert_run_chain(self, tool, rid, base):
         self.write(base + '/result.md', '# Result\n' + locator_section({'runs': [run_locator()]}))
-        self.cli(tool, 'index')
+        self.index(tool)
         self.checks()
         args = (tool, 'evidence', rid, '--hash')
         self.assertIn('storage not configured', self.cli(*args, code=2))
@@ -392,7 +403,7 @@ class IntegrationTest(unittest.TestCase):
                         self.task(body=BODY + '\n## Evidence\n' + links)
                     else:
                         self.review(body=REVIEW_BODY.replace('Actual test.', links))
-                    self.cli(tool, 'index')
+                    self.index(tool)
                     self.checks()
                     args = (tool, 'evidence', rid, '--hash')
                     self.write('evidence.local.json', json.dumps({'storages': {'other': storages['other']}}))
@@ -433,7 +444,7 @@ class IntegrationTest(unittest.TestCase):
                             self.task(body=BODY + '\n## Evidence\n\n' + links)
                         else:
                             self.review(body=REVIEW_BODY.replace('Actual test.', links))
-                        self.cli(tool, 'index')
+                        self.index(tool)
                         self.checks()
                         (self.root / 'evidence.local.json').unlink(missing_ok=True)
                         out = self.cli(*args, code=2)
@@ -509,7 +520,7 @@ class IntegrationTest(unittest.TestCase):
         (run / 'run.json').write_text(json.dumps({'run_id': run.name,
             'artifacts': [artifact(path.name, b'yes')]}), encoding='utf-8')
         self.write('evidence.local.json', json.dumps({'storages': {'selected': str(run.parent)}}))
-        self.cli('reviews', 'index')
+        self.index('reviews')
         out = self.cli('reviews', 'evidence', 'REVIEW_002', '--hash')
         self.assertEqual(out.count(str(path) + ': SHA-256 verified'), 1)
         self.assertNotIn('sibling: storage not configured', out)
@@ -551,7 +562,7 @@ class IntegrationTest(unittest.TestCase):
             out = self.cli(tool, 'new', 'New record', *extra, option,
                            'Actual.' + locator_section({'runs': [run_locator()]}))
             self.assertIn(('TODO' if tool == 'tasks' else 'REVIEW') + '_001 created', out)
-            self.cli(tool, 'index')
+            self.index(tool)
         self.checks()
         self.cli('tasks', 'evidence', 'TODO_001', '--hash', code=2)
         self.cli('reviews', 'evidence', 'REVIEW_001', '--hash', code=2)
@@ -566,7 +577,7 @@ class IntegrationTest(unittest.TestCase):
         self.cli('reviews', 'index', code=1)
         self.review(body=REVIEW_BODY + section('Finding Triage', {'F001': dict(disposition, evidence='proof.md')}))
         self.write(r.parent.relative_to(self.root) / 'proof.md', '# Retraction proof\n' + locator_section({'runs': [run_locator()]}))
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.checks()
         self.assertIn('COMPLETE', (self.root / 'REVIEW_INVENTORY.md').read_text())
         self.assertIn('RED', self.cli('reviews', 'show', 'REVIEW_001'))
@@ -574,7 +585,7 @@ class IntegrationTest(unittest.TestCase):
         # A linked, identifiable in-record rationale is also allowed.
         self.review(body=REVIEW_BODY + section('Finding Triage', {'F001': dict(disposition, evidence='#retraction-proof')}) +
                     '\n## Retraction proof\n\nObserved the contrary result in test run 7.\n')
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.checks()
 
     def test_audit_complete_requires_structured_or_explicit_none(self):
@@ -582,7 +593,7 @@ class IntegrationTest(unittest.TestCase):
             self.review(body=BASE + '\n## Findings\n\n' + prose + END, verdict='GREEN')
             self.assertIn('explicit no findings', self.cli('reviews', 'index', code=1))
         self.review(body=BASE + '\n## Findings\n\nNo findings established.\n' + END, verdict='GREEN')
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.checks()
         # Preserve unstructured historical material, with explicit incomplete coverage.
         self.review(body=BASE + '\n## Findings\n\nOriginal prose finding.\n' + END +
@@ -590,7 +601,7 @@ class IntegrationTest(unittest.TestCase):
                     imported_from={'source': 'legacy report', 'original_id': 'old', 'original_date': None,
                                    'limitations': ['Unknown target']},
                     target={'repository': 'fixture', 'commit': None, 'checkout': 'UNKNOWN'})
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.assertIn('Structured findings only; original coverage not verified', (self.root / 'REVIEW_INVENTORY.md').read_text())
         self.checks()
 
@@ -650,7 +661,7 @@ class IntegrationTest(unittest.TestCase):
                   validation_gates=[gate(evidence='result.md')])
         self.write('todos/TODO_001_CACHE/result.md', '# Result\n\n## Evidence\n\n[Review](' + ev + ')\n')
         self.assertIn('indirect evidence references invalidated', self.cli('tasks', 'index'))
-        self.cli('reviews', 'index')
+        self.index('reviews')
         self.assertIn('confirm independent acceptance basis', self.cli('reviews', 'check'))
         self.task(design='ACCEPTED', execution='IMPLEMENTED', verification='PASS', validation_gates=[gate(evidence=ev)])
         self.assertIn('cannot establish new PASS', self.cli('tasks', 'check', code=1))

@@ -225,3 +225,11 @@ graph. Shared parser/ID/reservations/safe writes/diagnostics per TODO policy.
 Check status/verdict, exact target, finding schemas, triage backlinks,
 history/reassessment, addenda, inventory, archive, evidence, optional
 activation. No external scan by default, no automatic judgment or writes.
+
+### Normative route when activated
+
+При активации Review Management обеспечить действительную локальную ссылку
+на REVIEW_INVENTORY из достижимого из AGENTS индекса (например docs/README).
+Не создавать битую ссылку в неактивном starter. Обновление документации входит
+в разрешённый checkpoint; `reviews.py index` не переписывает AGENTS/индексы
+документации автоматически. См. [DOCUMENTATION](DOCUMENTATION.md).

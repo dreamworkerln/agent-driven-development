@@ -14,3 +14,5 @@ pass/fail/skip/not run и ограничения. Отдельно отлича�
 [TODO policy](TODO_MANAGEMENT_POLICY.md), сохранение Recipe/Result/Run —
 [EVIDENCE_POLICY](EVIDENCE_POLICY.md). Проверка независимым ревьюером —
 [REVIEWER](REVIEWER.md), не замена остальным gates.
+
+Пустой starter: конкретные тесты и профили не настроены; согласовать их и полномочия запуска с владельцем.

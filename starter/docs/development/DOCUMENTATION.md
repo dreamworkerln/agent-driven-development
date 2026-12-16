@@ -120,6 +120,59 @@ Historical record | Replacement`; сохранить ID, основание, л�
 Source/Test для удалённого механизма. Deprecated/Superseded, но ещё
 существующий в коде, остаётся в действующем реестре с реальным scope.
 
+## Normative coverage and L0 routes
+
+Канонический вход — [AGENTS](../../AGENTS.md). Наличие файла, доступность из
+другого entrypoint и наличие неиспользуемого reference definition не означают
+достижимость из L0. До операции выбрать применимый сценарий в [PLAYBOOK](PLAYBOOK.md),
+прочитать его Required reading и общий checkpoint, соблюдать условия и полномочия.
+При отсутствии, недоступности или конфликте обязательных инструкций остановить
+затронутую операцию, указать blocker и согласовать восстановление; разрешённая
+диагностика возможна. Не выдумывать workflow или права.
+
+Универсальный обязательный минимум P7/1 независимо задан в checker: AGENTS,
+PROGRESS, ROADMAP, TODO_INVENTORY, docs/README, ARCHITECTURE, REQUIREMENTS,
+GLOSSARY, SYSTEM_MAP, indexes systems/specifications/contracts/adr/requirements/
+formats/references, development index и его документы DOCUMENTATION, WORKFLOW,
+PLAYBOOK, TOOLING, TODO_MANAGEMENT_POLICY, REVIEWER, REVIEW_MANAGEMENT_POLICY,
+EVIDENCE_POLICY, BUILD, TESTING, PERFORMANCE. REVIEW_INVENTORY обязателен при
+активации Review Management (inventory либо records); отсутствие в неактивном
+starter допустимо. BUILD/TESTING/PERFORMANCE сохраняются даже при пока
+ненастроенном проекте; явно указать состояние и путь согласования.
+
+AGENTS имеет прямые действительные Markdown link uses к PROGRESS, ROADMAP,
+TODO_INVENTORY, docs/README, SYSTEM_MAP и восьми общим development policies
+(DOCUMENTATION, WORKFLOW, PLAYBOOK, TOOLING, TODO_MANAGEMENT_POLICY, REVIEWER,
+REVIEW_MANAGEMENT_POLICY, EVIDENCE_POLICY). Остальные обязательные документы
+достижимы через индексы. docs/README ссылается на основные представления и
+обязательные indexes; development index — на все обязательные development
+документы; SYSTEM_MAP — на три architecture indexes. Индексы systems,
+specifications, contracts и ADR включают соответствующие файлы/представления
+своих каталогов; совмещённый L2/L3 не требует дублирования записи. Представления
+вне этих каталогов адресуются через SYSTEM_MAP/L2, не перемещаются ради checker.
+
+В AGENTS `## Project normative routes` с таблицей `Scope | Required document`:
+условие применимости и одна действительная локальная Markdown-ссылка на строку.
+Пустой starter — header/separator. Правила, уже записанные в AGENTS, не требуют
+дублирования. Проектные нормативы не отменяют универсальный минимум. Не считать
+наличие маршрута разрешением выполнить любую описанную операцию. WF-21 сопоставляет
+проектные декларации с фактическим стеком и baseline, включая удалённые записи.
+
+PLAYBOOK содержит таблицу выбора `Запрос / ситуация | Сценарий`, ровно одну
+ссылку на каждый `## WF-NN Title` с label WF-ID и точным anchor. Минимум WF-01–21,
+дополнительные WF-22+ по той же схеме. Обязательные непустые H3: Trigger,
+Required reading, Preconditions, Permissions, Procedure, Checkpoints, Result,
+Exceptions. Required reading содержит реальные локальные link uses на применимые
+нормативы; общий checkpoint можно связать ссылкой. Ссылки только в примерах,
+комментариях или definitions без use не создают маршрута.
+
+Checker проверяет формальный минимум, прямые связи, индексы, достижимость из
+AGENTS и структуру WF. Обязательные маршруты ведут к локальным regular Markdown
+files, без directory fallback, symlink или выхода за root. Недоступность проверки
+не означает отсутствия объекта; ERROR/SKIPPED по [TOOLING](TOOLING.md). Семантика
+инструкций, полнота проектных деклараций и фактическое исполнение проверяются
+агентом, в том числе [WF-21](PLAYBOOK.md#wf-21-architecture-and-documentation-audit).
+
 ## ADR lifecycle
 
 Уникальный стабильный ID; сохранить исторические даты и содержание. В новом

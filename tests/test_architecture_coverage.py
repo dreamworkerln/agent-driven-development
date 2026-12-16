@@ -9,7 +9,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'starter/tools'))
 import docs
-from architecture_fixture import MAP, CARD, SPEC, row, view, add_row, populate
+from architecture_fixture import MAP, CARD, SPEC, row, view, add_row, populate, index_file
 
 
 class ArchitectureCoverageTest(unittest.TestCase):
@@ -87,6 +87,7 @@ class ArchitectureCoverageTest(unittest.TestCase):
         self.write(CARD, '# Cache\n\n' + view(implementation='Planned', spec='[Contract](#l3-contract)') +
                    '\n## L3 contract\n\nActual planned contract.\n')
         add_row(self.root, row(implementation='Planned'))
+        index_file(self.root, CARD)
         self.check()
         original = self.read(CARD)
         for anchor in ('#l2-cache', '#cache'):
@@ -98,6 +99,7 @@ class ArchitectureCoverageTest(unittest.TestCase):
         self.base()
         self.write('docs/architecture/systems/QUEUE.md', '# Queue\n\n' + view('queue', 'Planned'))
         add_row(self.root, row('queue', 'Planned'))
+        index_file(self.root, 'docs/architecture/systems/QUEUE.md')
         self.check()
 
     def test_a12_source_na(self):

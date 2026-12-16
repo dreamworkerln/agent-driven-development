@@ -363,13 +363,8 @@ def visible_lines(content):
     yield from Markdown(content).visible
 
 
-def local_link(root, source, raw, *, reject_symlinks=False, prospective=None,
-               directory_index=True):
-    """Resolve ordinary local paths, including same-document fragments.
-
-    Return (target, fragment); remote URLs are (None, ''). Root containment
-    applies after percent decoding and symlink resolution.
-    """
+def local_link_candidate(source, raw):
+    """Decode the local destination without asserting filesystem availability."""
     url = raw.strip('<>')
     if re.match(r'^[A-Za-z]:', url) or url.startswith(('\\\\', '/')) and not url.startswith('//'):
         raise ContractError('absolute local path is not portable')
@@ -383,7 +378,22 @@ def local_link(root, source, raw, *, reject_symlinks=False, prospective=None,
             raise ContractError('absolute or nonportable local path')
         if not path and not fragment:
             return None, ''
-        unresolved = source.parent / path if path else source
+        return (source.parent / path if path else source), fragment
+    except (UnicodeError, RuntimeError) as exc:
+        raise ContractError(f'invalid local link: {exc}') from exc
+
+
+def local_link(root, source, raw, *, reject_symlinks=False, prospective=None,
+               directory_index=True):
+    """Resolve ordinary local paths, including same-document fragments.
+
+    Return (target, fragment); remote URLs are (None, ''). Root containment
+    applies after percent decoding and symlink resolution.
+    """
+    try:
+        unresolved, fragment = local_link_candidate(source, raw)
+        if unresolved is None:
+            return None, ''
         if reject_symlinks:
             # Check before resolve erases symlink components, including aliases
             # inside root. Relative parent traversal is allowed within root.

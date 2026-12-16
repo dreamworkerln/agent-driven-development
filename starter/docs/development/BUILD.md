@@ -9,3 +9,5 @@
 
 Ссылки на реальные конфиги и скрипты добавлять после проверки пути.
 Versioned experiment recipe, build pins и compact results — по [EVIDENCE_POLICY](EVIDENCE_POLICY.md).
+
+Пустой starter: конкретная сборка не настроена. До применения согласовать проектные правила с владельцем.

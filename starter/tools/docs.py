@@ -11,7 +11,8 @@ import sys
 sys.dont_write_bytecode = True
 
 from common import ContractError, Diagnostics, project_root
-from architecture_support import inspect_architecture, DESIGN, ADR_NAME
+from architecture_support import (inspect_architecture, inspect_normative_routes,
+                                  DESIGN, ADR_NAME)
 from markdown_support import (Markdown, local_destination, local_link,
                               supported_anchor)
 
@@ -138,7 +139,8 @@ def inspect(root):
                         pass
                 if not targets:
                     diagnostics.add('ERROR', f'{rel}: Superseded ADR requires a local replacement ADR link')
-    inspect_architecture(root, parsed, diagnostics)
+    catalog = inspect_architecture(root, parsed, diagnostics)
+    inspect_normative_routes(root, parsed, diagnostics, unreadable, catalog)
     # Preserve architecture reachability. Managed task/review records are
     # discovered independently, not required to be linked by docs indexes.
     queue = deque(sorted(entrypoints))

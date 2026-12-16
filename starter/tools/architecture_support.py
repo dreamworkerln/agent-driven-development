@@ -3,14 +3,16 @@
 Only declared views and references are checked, not semantic completeness.
 Use the shared Markdown lexer/resolver, never discover code ownership by filename.
 """
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass
 from pathlib import Path
+import os
 import re
+import stat
 
 from common import ContractError
 from markdown_support import (Markdown, escaped, link_uses, local_link,
-                              scan_inline, supported_anchor)
+                              local_link_candidate, scan_inline, supported_anchor)
 
 MAP = 'docs/architecture/SYSTEM_MAP.md'
 MECHANISM_ID = re.compile(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z')
@@ -72,14 +74,18 @@ def table(md, start, end, header):
         yield number, row
 
 
-def single_link(md, value):
+def single_link_parts(md, value):
     definitions = {}
     for _, key, raw in md.reference_definitions():
         definitions.setdefault(key, raw)
     uses = list(link_uses(value, scan_inline(value, allow_definition=False), definitions))
     if len(uses) != 1 or uses[0][0:2] != (0, len(value)) or not uses[0][2].strip():
         raise ContractError('expected exactly one local Markdown link')
-    return uses[0][3]
+    return uses[0][2], uses[0][3]
+
+
+def single_link(md, value):
+    return single_link_parts(md, value)[1]
 
 
 def section_end(md, heading):
@@ -403,3 +409,317 @@ class ArchitectureCatalog:
 
 def inspect_architecture(root, parsed, diagnostics):
     return ArchitectureCatalog(root, parsed, diagnostics).check_all()
+
+
+# P7/1 independent mandatory minimum: never derive it from the documents
+# being checked. Project extensions cannot subtract these requirements.
+DEVELOPMENT = 'docs/development/'
+DEV_NAMES = ('DOCUMENTATION', 'WORKFLOW', 'PLAYBOOK', 'TOOLING',
+             'TODO_MANAGEMENT_POLICY', 'REVIEWER', 'REVIEW_MANAGEMENT_POLICY',
+             'EVIDENCE_POLICY', 'BUILD', 'TESTING', 'PERFORMANCE')
+DEV_DOCS = tuple(DEVELOPMENT + name + '.md' for name in DEV_NAMES)
+DEV_INDEX = DEVELOPMENT + 'README.md'
+PLAYBOOK = DEVELOPMENT + 'PLAYBOOK.md'
+ARCH_INDEXES = tuple('docs/architecture/' + kind + '/README.md'
+                     for kind in ('systems', 'specifications', 'contracts'))
+DOC_INDEX_TARGETS = ('docs/ARCHITECTURE.md', 'docs/REQUIREMENTS.md', 'docs/GLOSSARY.md',
+                     MAP, *ARCH_INDEXES, 'docs/adr/README.md',
+                     'docs/requirements/README.md', 'docs/formats/README.md',
+                     'docs/references/README.md', DEV_INDEX)
+REQUIRED_NORMS = ('AGENTS.md', 'PROGRESS.md', 'ROADMAP.md', 'TODO_INVENTORY.md',
+                  'docs/README.md', *DOC_INDEX_TARGETS, *DEV_DOCS)
+L0_DIRECT = ('PROGRESS.md', 'ROADMAP.md', 'TODO_INVENTORY.md', 'docs/README.md', MAP,
+             *(DEVELOPMENT + name + '.md' for name in DEV_NAMES[:8]))
+WF_SECTIONS = ('Trigger', 'Required reading', 'Preconditions', 'Permissions',
+               'Procedure', 'Checkpoints', 'Result', 'Exceptions')
+_WF_TARGETS = {
+    'D': DEVELOPMENT + 'DOCUMENTATION.md', 'W': DEVELOPMENT + 'WORKFLOW.md',
+    'T': DEVELOPMENT + 'TODO_MANAGEMENT_POLICY.md', 'R': DEVELOPMENT + 'REVIEW_MANAGEMENT_POLICY.md',
+    'V': DEVELOPMENT + 'REVIEWER.md', 'E': DEVELOPMENT + 'EVIDENCE_POLICY.md',
+    'O': DEVELOPMENT + 'TOOLING.md', 'X': DEVELOPMENT + 'TESTING.md',
+    'M': MAP, 'I': 'docs/README.md', 'A': 'AGENTS.md', 'P': 'PROGRESS.md', 'S': 'ROADMAP.md',
+}
+WF_READING = {
+    f'WF-{n:02d}': tuple(_WF_TARGETS[k] for k in keys)
+    for n, keys in enumerate(('DISM', 'WTRE', 'MDW', 'MDWT', 'TMD', 'TWD',
+                              'TWMD', 'TWEDX', 'EOX', 'VRED', 'VRE', 'RVE',
+                              'RE', 'RT', 'VR', 'TW', 'TR', 'ATR', 'WOP', 'EO',
+                              'DWVRME'), 1)
+}
+
+
+class NormativeCoverage:
+    """Strict confirmed L0 routes, index membership and workflow schemas.
+
+    The normal multi-root graph remains a separate compatibility check.
+    Only actual local Markdown link uses are edges; unknown reachability is
+    not absence. No external URL, directory fallback or symlink is a route.
+    """
+    def __init__(self, root, parsed, diagnostics, unreadable, catalog):
+        self.root, self.diagnostics, self.catalog = root, diagnostics, catalog
+        self.parsed = dict(parsed)
+        self.unreadable = set(unreadable)
+        self.invalid = set()
+        self.missing = set()
+        self.route_cache = {}
+
+    def emit(self, code, source, line, message, level='ERROR'):
+        self.diagnostics.add(level, f'{code} {source.relative_to(self.root)}:{line}: {message}',
+                             incomplete=level == 'SKIPPED')
+
+    def load(self, path):
+        """Lazy read of linked Markdown outside the legacy scan, without writes."""
+        if path in self.parsed:
+            return self.parsed[path]
+        if path in self.unreadable or path in self.invalid or path in self.missing:
+            return None
+        try:
+            if any(p.is_symlink() for p in (path, *path.parents) if p.is_relative_to(self.root)):
+                raise ContractError('symlink is not a managed path')
+            if not stat.S_ISREG(path.stat().st_mode):
+                raise ContractError('expected regular file')
+            self.parsed[path] = Markdown(path.read_text(encoding='utf-8'))
+            return self.parsed[path]
+        except (FileNotFoundError, NotADirectoryError):
+            self.missing.add(path)
+        except OSError:
+            self.unreadable.add(path)
+        except ValueError:
+            self.invalid.add(path)
+        return None
+
+    def require_file(self, path):
+        if self.load(path) is None:
+            if path in self.unreadable:
+                self.emit('ACOV-UNAVAILABLE', path, 1, 'mandatory normative document unreadable', 'SKIPPED')
+            else:
+                self.emit('ACOV-NORM-MISSING', path, 1, 'mandatory normative document absent or invalid')
+            return False
+        return True
+
+    def resolve(self, source, raw):
+        """Return (target, anchor, confirmed); None target = not a route.
+
+        Raises OSError only when the target itself cannot be resolved. A
+        known unreadable target/unsupported anchor is a tentative route.
+        """
+        target, anchor = local_link(self.root, source, raw, reject_symlinks=True, directory_index=False)
+        if target is None or target.suffix.lower() != '.md':
+            return None, '', False
+        md = self.load(target)
+        if md is None:
+            if target in self.unreadable:
+                return target, anchor, False
+            raise ContractError('invalid Markdown target')
+        if anchor:
+            if not supported_anchor(anchor):
+                return target, anchor, False
+            if anchor not in md.anchors():
+                raise ContractError('missing heading anchor')
+        return target, anchor, True
+
+    def routes(self, source, bounds=None):
+        """Confirmed and tentative target sets plus unresolvable IO flag."""
+        key = (source, bounds)
+        if key in self.route_cache:
+            return self.route_cache[key]
+        md = self.load(source)
+        confirmed, tentative = set(), set()
+        unknown = source in self.unreadable
+        if md is not None:
+            for line, raw in md.link_uses():
+                if bounds and not bounds[0] < line < bounds[1]:
+                    continue
+                try:
+                    target, _, valid = self.resolve(source, raw)
+                    if target is not None:
+                        (confirmed if valid else tentative).add(target)
+                except OSError:
+                    # No symlink/fallback can be a valid mandatory route. The
+                    # decoded lexical candidate therefore identifies exactly
+                    # which target could be unavailable, not every direct link.
+                    try:
+                        candidate, _ = local_link_candidate(source, raw)
+                        if candidate is not None:
+                            candidate = Path(os.path.abspath(candidate))
+                            if candidate.is_relative_to(self.root) and candidate.suffix.lower() == '.md':
+                                tentative.add(candidate)
+                    except ValueError:
+                        continue
+                except ValueError:
+                    # Invalid links are not traversable. Legacy link checks
+                    # diagnose ordinary links; mandatory membership below
+                    # diagnoses a missing valid route independently.
+                    continue
+        result = confirmed, tentative, unknown
+        self.route_cache[key] = result
+        return result
+
+    def require_routes(self, source, targets, code, bounds=None, context=''):
+        if self.load(source) is None:
+            return  # require_file or scan already diagnosed the source
+        confirmed, tentative, unknown = self.routes(source, bounds)
+        for target in sorted(set(targets) - confirmed):
+            message = f'{context}required link to {target.relative_to(self.root)}'
+            if target in tentative or unknown:
+                self.emit('ACOV-UNAVAILABLE', source, bounds[0] if bounds else 1,
+                          message + ' cannot be confirmed', 'SKIPPED')
+            else:
+                self.emit(code, source, bounds[0] if bounds else 1, message + ' missing or invalid')
+
+    def project_routes(self, agents):
+        md = self.load(agents)
+        if md is None:
+            return set()
+        targets = set()
+        try:
+            start, end = md.section('Project normative routes')
+            for number, (scope, value) in table(md, start, end, ('Scope', 'Required document')):
+                try:
+                    if not meaningful(scope):
+                        raise ContractError('project normative scope is required')
+                    target, _, valid = self.resolve(agents, single_link(md, value))
+                    if target is None:
+                        raise ContractError('required project route must be local Markdown')
+                    targets.add(target)
+                    if not valid:
+                        self.emit('ACOV-UNAVAILABLE', agents, number,
+                                  f'{value}: required project route unavailable', 'SKIPPED')
+                except OSError as exc:
+                    self.emit('ACOV-UNAVAILABLE', agents, number, str(exc), 'SKIPPED')
+                except ValueError as exc:
+                    self.emit('ACOV-L0-ROUTE', agents, number, str(exc))
+        except ContractError as exc:
+            self.emit('ACOV-L0-ROUTE', agents, 1, str(exc))
+        return targets
+
+    def check_reachability(self, agents, required):
+        if self.load(agents) is None:
+            return
+        queue, visited, incomplete = deque([agents]), set(), False
+        while queue:
+            source = queue.popleft()
+            if source in visited:
+                continue
+            visited.add(source)
+            confirmed, tentative, unknown = self.routes(source)
+            queue.extend(sorted(confirmed - visited))
+            incomplete |= bool(tentative - confirmed) or unknown
+        for path in sorted(required - visited):
+            if path in self.missing or path in self.invalid:
+                continue  # already a definite file violation
+            if incomplete:
+                self.emit('ACOV-UNAVAILABLE', agents, 1,
+                          f'L0 reachability of {path.relative_to(self.root)} unknown', 'SKIPPED')
+            else:
+                self.emit('ACOV-L0-ROUTE', agents, 1,
+                          f'{path.relative_to(self.root)} unreachable from AGENTS.md')
+
+    def check_indexes(self):
+        for source, names in (('docs/README.md', DOC_INDEX_TARGETS),
+                              (DEV_INDEX, DEV_DOCS), (MAP, ARCH_INDEXES)):
+            self.require_routes(self.root / source, [self.root / n for n in names], 'ACOV-INDEX')
+        # Index a file once, including combined L2/L3; logical views outside
+        # these directories are addressed from L1/L2, not relocated.
+        for index_name in (*ARCH_INDEXES, 'docs/adr/README.md'):
+            index = self.root / index_name
+            targets = []
+            for path, md in self.parsed.items():
+                if path == index or path.name == 'README.md' or not path.is_relative_to(index.parent):
+                    continue
+                if index_name == 'docs/adr/README.md':
+                    include = bool(ADR_NAME.fullmatch(path.name))
+                else:
+                    include = (bool(l2_headings(md)) or path in self.catalog.l3_targets
+                               or any(h.level == 2 and h.title.startswith('L3 ') for h in md.headings)
+                               or index_name != ARCH_INDEXES[0])
+                if include:
+                    targets.append(path)
+            self.require_routes(index, targets, 'ACOV-INDEX')
+
+    def check_workflows(self):
+        source = self.root / PLAYBOOK
+        md = self.load(source)
+        if md is None:
+            return
+        declared = defaultdict(list)
+        anchors = {h.line: slug for h, slug in md.heading_anchors()}
+        for heading in md.headings:
+            if heading.level != 2 or not heading.title.startswith('WF-'):
+                continue
+            match = re.fullmatch(r'(WF-([0-9]{2,})) (\S.*)', heading.title)
+            if not match or int(match[2]) < 1 or match[1] != f'WF-{int(match[2]):02d}':
+                self.emit('ACOV-WF-SCHEMA', source, heading.line, 'invalid workflow heading/ID')
+                continue
+            declared[match[1]].append(heading)
+        selected = defaultdict(list)
+        try:
+            start, end = md.section('Выбор сценария')
+            for number, (trigger, value) in table(md, start, end, ('Запрос / ситуация', 'Сценарий')):
+                try:
+                    label, raw = single_link_parts(md, value)
+                    if not meaningful(trigger) or not re.fullmatch(r'WF-[0-9]{2,}', label):
+                        raise ContractError('expected trigger and WF-ID link label')
+                    selected[label].append(number)
+                    target, anchor, valid = self.resolve(source, raw)
+                    if target != source or not anchor:
+                        raise ContractError(f'{label}: selection must link to its local workflow heading')
+                    if not valid:
+                        self.emit('ACOV-UNAVAILABLE', source, number, f'{label}: anchor not confirmed', 'SKIPPED')
+                    elif len(declared[label]) != 1 or anchor != anchors.get(declared[label][0].line):
+                        raise ContractError(f'{label}: wrong workflow selection anchor')
+                except OSError as exc:
+                    self.emit('ACOV-UNAVAILABLE', source, number, str(exc), 'SKIPPED')
+                except ValueError as exc:
+                    self.emit('ACOV-WF-SCHEMA', source, number, str(exc))
+        except ContractError as exc:
+            self.emit('ACOV-WF-SCHEMA', source, 1, str(exc))
+        for wid in sorted(set(WF_READING) | set(declared) | set(selected)):
+            heads = declared[wid]
+            rows = selected[wid]
+            if not heads or not rows:
+                self.emit('ACOV-WF-MISSING', source, 1, f'{wid}: missing workflow section or selection row')
+            if len(heads) > 1 or len(rows) > 1:
+                self.emit('ACOV-WF-DUP', source, 1, f'{wid}: duplicate workflow section or selection row')
+            for head in heads:
+                end = section_end(md, head)
+                for name in WF_SECTIONS:
+                    sections = [h for h in md.headings if head.line < h.line < end and h.level == 3 and h.title == name]
+                    if len(sections) != 1:
+                        self.emit('ACOV-WF-SCHEMA', source, head.line, f'{wid}: expected one {name} subsection')
+                        continue
+                    sub = sections[0]
+                    bounds = (sub.line, section_end(md, sub))
+                    heading_lines = {h.line for h in md.headings}
+                    if not any(bounds[0] < n < bounds[1] and n not in heading_lines and meaningful(line)
+                               for n, line in md.visible):
+                        self.emit('ACOV-WF-SCHEMA', source, sub.line, f'{wid}: empty {name}')
+                    if name == 'Required reading':
+                        targets = [self.root / n for n in WF_READING.get(wid, ())]
+                        self.require_routes(source, targets, 'ACOV-WF-SCHEMA', bounds, wid + ': ')
+                        confirmed, tentative, unknown = self.routes(source, bounds)
+                        if not targets and not confirmed:
+                            self.emit('ACOV-UNAVAILABLE' if tentative or unknown else 'ACOV-WF-SCHEMA',
+                                      source, sub.line, f'{wid}: no confirmed local reading link',
+                                      'SKIPPED' if tentative or unknown else 'ERROR')
+
+    def check_all(self):
+        agents = self.root / 'AGENTS.md'
+        required = {self.root / n for n in REQUIRED_NORMS}
+        review_index = self.root / 'REVIEW_INVENTORY.md'
+        # Same activation boundary as review management: inventory or records.
+        if (review_index in self.parsed or review_index in self.unreadable or review_index.exists()
+                or any(p.name == 'REVIEW.md' and p.is_relative_to(self.root / 'reviews')
+                       for p in set(self.parsed) | self.unreadable)):
+            required.add(review_index)
+        for path in sorted(required):
+            self.require_file(path)
+        required.update(self.project_routes(agents))
+        self.require_routes(agents, [self.root / n for n in L0_DIRECT], 'ACOV-L0-ROUTE')
+        self.check_reachability(agents, required)
+        self.check_indexes()
+        self.check_workflows()
+
+
+def inspect_normative_routes(root, parsed, diagnostics, unreadable, catalog):
+    NormativeCoverage(root, parsed, diagnostics, unreadable, catalog).check_all()

@@ -65,6 +65,16 @@ def add_row(root, text):
     path.write_text(original.replace('\n\n## Navigation', '\n' + text + '\n\n## Navigation'), encoding='utf-8')
 
 
+def index_file(root, name):
+    """Explicit navigation for a test artifact, independent of checker code."""
+    path = root / name
+    index = path.parent / 'README.md'
+    text = index.read_text(encoding='utf-8')
+    link = f'[{path.stem}]({path.name})'
+    if link not in text:
+        index.write_text(text.rstrip() + '\n\n- ' + link + '\n', encoding='utf-8')
+
+
 def populate(root, write, implementation='Partial', verification='Not tested'):
     write(SPEC, SPEC_TEXT)
     if implementation != 'Planned':
@@ -74,3 +84,5 @@ def populate(root, write, implementation='Partial', verification='Not tested'):
         write('docs/evidence/cache.md', '# Cache evidence\n\n## Result\nScoped fixture result.\n')
     write(CARD, '# Cache\n\n' + view(implementation=implementation, verification=verification))
     add_row(root, row(implementation=implementation))
+    index_file(root, CARD)
+    index_file(root, SPEC)

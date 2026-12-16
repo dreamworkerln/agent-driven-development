@@ -5,9 +5,13 @@
 1. Прочитать этот файл и [PROGRESS](PROGRESS.md); сверить задачу, scope,
    актуальные ref/HEAD, рабочее дерево и полномочия. Выбрать нужный сценарий
    по [PLAYBOOK](docs/development/PLAYBOOK.md#выбор-сценария), открыть только
-   соответствующий раздел и связанные политики. Синтаксис команд, read/write
+   соответствующий раздел, общий checkpoint и применимые документы из
+   Required reading до начала операции. Синтаксис команд, read/write
    границы, диагностика и evidence — [TOOLING](docs/development/TOOLING.md).
    Playbook не выдаёт новых полномочий; не читать всё руководство заранее.
+   Если обязательный workflow/норматив отсутствует, недоступен или противоречив,
+   зафиксировать blocker и остановить затронутую операцию до восстановления
+   или согласования, не заменять процедуру придуманной.
 2. Для инженерной задачи открыть [TODO_INVENTORY](TODO_INVENTORY.md)
    и соответствующий TODO.md, при необходимости [TODO policy](docs/development/TODO_MANAGEMENT_POLICY.md).
    ROADMAP задаёт стратегию; READY не разрешает работу. Перед новой задачей
@@ -19,7 +23,9 @@
 4. Перед новым механизмом выполнить [Reuse Before Invention](docs/development/WORKFLOW.md#reuse-before-invention).
    Отсутствие записи в карте не доказывает отсутствия реализации:
    адресный поиск по коду. Перед существенной реализацией — Consistency Gate,
-   затем согласованный scope и AC, разрешение на действие.
+   затем согласованный scope и AC, разрешение на действие. Новый механизм
+   зарегистрировать L1–L3 до изменения кода согласно
+   [DOCUMENTATION](docs/development/DOCUMENTATION.md).
 5. Если задача — review/ИАР, сначала [REVIEWER](docs/development/REVIEWER.md)
    и [REVIEW_MANAGEMENT_POLICY](docs/development/REVIEW_MANAGEMENT_POLICY.md).
    REVIEW_INVENTORY открывать при активации. Review-only не означает
@@ -28,6 +34,10 @@
 6. Работать малыми проверяемыми шагами по [WORKFLOW](docs/development/WORKFLOW.md).
    При изменении поведения обновить затронутые нормативные документы,
    карту, tests, TODO/evidence, inventory и PROGRESS; общий DoD — WORKFLOW.
+   До закрытия инженерного TODO явно проверить Architecture Coverage в обоих
+   направлениях для scope задачи (в том числе обосновать отсутствие влияния).
+   Для ревизии архитектуры и документации применять
+   [WF-21](docs/development/PLAYBOOK.md#wf-21-architecture-and-documentation-audit).
    Правила evidence — [EVIDENCE_POLICY](docs/development/EVIDENCE_POLICY.md).
 
 ## Непереговорные правила
@@ -63,3 +73,12 @@
 Специфичные правила проекта должны быть согласованы и вписаны сюда либо
 адресно связаны с обязательным документом. Локальные AGENTS для отдельных
 деревьев допустимы только при необходимости и не отменяют глобальные правила.
+
+## Project normative routes
+
+Обязательные проектные документы по условиям применимости. Правила, полностью
+описанные в самом AGENTS, не требуют отдельной строки. Не указывать внешние URL
+вместо локального норматива; пустой starter не имеет project-specific routes.
+
+| Scope | Required document |
+| --- | --- |
