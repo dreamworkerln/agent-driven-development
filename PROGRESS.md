@@ -52,4 +52,11 @@
 [Отчёт, ограничения и GDI](IQSCOPE_P7_REPORT.md). P7 открыт до решения владельца.
 ИАР1 F006 остаётся отложенным As Needed.
 
+2026-12-16: по downstream-ревью и согласованию владельца проведено
+[исследование архитектурного покрытия и ADR/TODO](history/P7_ARCHITECTURE_COVERAGE_RESEARCH.md).
+Семь контрольных прогонов docs.py на временных копиях выявили границы
+формального контроля. Варианты уточнений предложены, новые нормы не приняты.
+Обсудить решения до изменения starter/tools; P7 открыт, продуктовая работа
+IQScope приостановлена.
+
 Маршрут: [AGENTS](AGENTS.md) · [README](README.md) · [ROADMAP](ROADMAP.md) · [TASK_MANAGEMENT_DESIGN](TASK_MANAGEMENT_DESIGN.md) · [REVIEW_MANAGEMENT_DESIGN](REVIEW_MANAGEMENT_DESIGN.md).
