@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1300" viewBox="0 0 1840 1300" role="img"><title>Агент и сущности: кооперация</title><desc>Диаграмма кооперации агента с нормативами, TODO, архитектурой, исходниками, evidence, review и средой публикации.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#17243a"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1559a6"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#087c79"/></marker>
+<marker id="purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7044a0"/></marker>
+<marker id="gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#52647a"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b23240"/></marker>
+</defs>
+<rect x="0" y="0" width="1840" height="1300" rx="0" fill="#f6f8fc" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1840" height="125" rx="0" fill="#17243a" stroke="none" stroke-width="1"/>
+<text x="40" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#a9c8ed" text-anchor="start">
+<tspan x="40" dy="0">02 / COMMUNICATION • СЦЕНАРИЙ A</tspan>
+</text>
+<text x="40" y="72" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="40" dy="0">Кооперация: агент и его рабочие сущности</tspan>
+</text>
+<text x="40" y="104" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#d7e5f5" text-anchor="start">
+<tspan x="40" dy="0">Номера сообщений задают логический порядок; цикл исправления возвращается к затронутому шагу. Не все операции обязательны.</tspan>
+</text>
+<rect x="36" y="144" width="548" height="1110" rx="14" fill="#eef4fc" stroke="#c4d5e9" stroke-width="1"/>
+<text x="58" y="176" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#1559a6" text-anchor="start">
+<tspan x="58" dy="0">НОРМЫ, РЕШЕНИЯ И ЗАДАЧА</tspan>
+</text>
+<rect x="1256" y="144" width="548" height="1110" rx="14" fill="#eef8f7" stroke="#c3dfdc" stroke-width="1"/>
+<text x="1278" y="176" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#087c79" text-anchor="start">
+<tspan x="1278" dy="0">АРХИТЕКТУРНЫЕ И ФАКТИЧЕСКИЕ ДАННЫЕ</tspan>
+</text>
+<rect x="608" y="144" width="624" height="1110" rx="14" fill="#ffffff" stroke="#9badc1" stroke-width="1"/>
+<rect x="65" y="194" width="485" height="115" rx="10" fill="#ffffff" stroke="#1559a6" stroke-width="1.6"/>
+<rect x="65" y="194" width="485" height="35" rx="9" fill="#1559a6" stroke="none" stroke-width="1"/>
+<text x="79" y="218" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="79" dy="0">Владелец / делегированный authority</tspan>
+</text>
+<text x="80" y="254" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="80" dy="0">1 · Задание, согласие, полномочия</tspan>
+<tspan x="80" dy="24">9 · Решение о приёмке / следующий шаг</tspan>
+</text>
+<rect x="65" y="336" width="485" height="139" rx="10" fill="#ffffff" stroke="#1559a6" stroke-width="1.6"/>
+<rect x="65" y="336" width="485" height="35" rx="9" fill="#1559a6" stroke="none" stroke-width="1"/>
+<text x="79" y="360" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="79" dy="0">AGENTS (L0) / PROGRESS</tspan>
+</text>
+<text x="80" y="396" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="80" dy="0">2 · Вход: правила, HEAD, handoff</tspan>
+<tspan x="80" dy="24">Маршрутизация к PLAYBOOK / policies</tspan>
+<tspan x="80" dy="24">Проектные ограничения и разрешения</tspan>
+</text>
+<rect x="65" y="502" width="485" height="139" rx="10" fill="#ffffff" stroke="#1559a6" stroke-width="1.6"/>
+<rect x="65" y="502" width="485" height="35" rx="9" fill="#1559a6" stroke="none" stroke-width="1"/>
+<text x="79" y="526" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="79" dy="0">PLAYBOOK + нормативы</tspan>
+</text>
+<text x="80" y="562" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="80" dy="0">3 · Trigger, required reading, gates</tspan>
+<tspan x="80" dy="24">DOCUMENTATION / WORKFLOW / policies</tspan>
+<tspan x="80" dy="24">Выбор WF-03/04/05/06/07/08/21</tspan>
+</text>
+<rect x="65" y="668" width="485" height="165" rx="10" fill="#ffffff" stroke="#1559a6" stroke-width="1.6"/>
+<rect x="65" y="668" width="485" height="35" rx="9" fill="#1559a6" stroke="none" stroke-width="1"/>
+<text x="79" y="692" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="79" dy="0">TODO · каноническая запись</tspan>
+</text>
+<text x="80" y="728" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="80" dy="0">4 · Scope / AC / hard dependencies</tspan>
+<tspan x="80" dy="24">Архитектурное влияние и DoD</tspan>
+<tspan x="80" dy="24">8 · Факты, gates, coverage, Result</tspan>
+<tspan x="80" dy="24">CLOSED только с полномочиями</tspan>
+</text>
+<rect x="65" y="860" width="485" height="139" rx="10" fill="#ffffff" stroke="#1559a6" stroke-width="1.6"/>
+<rect x="65" y="860" width="485" height="35" rx="9" fill="#1559a6" stroke="none" stroke-width="1"/>
+<text x="79" y="884" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="79" dy="0">ADR / Requirements</tspan>
+</text>
+<text x="80" y="920" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="80" dy="0">4a · Принятое решение и причины</tspan>
+<tspan x="80" dy="24">Нормативные требования и ограничения</tspan>
+<tspan x="80" dy="24">ADR ↔ TODO: ACOV-09 ещё не принято</tspan>
+</text>
+<rect x="65" y="1026" width="485" height="160" rx="10" fill="#ffffff" stroke="#7044a0" stroke-width="1.6"/>
+<rect x="65" y="1026" width="485" height="35" rx="9" fill="#7044a0" stroke="none" stroke-width="1"/>
+<text x="79" y="1050" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="79" dy="0">Git / GDI / CI · по проекту</tspan>
+</text>
+<text x="80" y="1086" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="80" dy="0">0 · Проверить snapshot / pull при необходимости</tspan>
+<tspan x="80" dy="24">8a · Commit / push, receipt при разрешении</tspan>
+<tspan x="80" dy="24">8b · CI и результаты — отдельно</tspan>
+<tspan x="80" dy="24">Не часть универсальной методологии</tspan>
+</text>
+<rect x="1290" y="194" width="480" height="139" rx="10" fill="#ffffff" stroke="#087c79" stroke-width="1.6"/>
+<rect x="1290" y="194" width="480" height="35" rx="9" fill="#087c79" stroke="none" stroke-width="1"/>
+<text x="1304" y="218" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="1304" dy="0">L1 · SYSTEM_MAP</tspan>
+</text>
+<text x="1305" y="254" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="1305" dy="0">5 · Найти механизм / owner / aliases</tspan>
+<tspan x="1305" dy="24">New: регистрация до реализации</tspan>
+<tspan x="1305" dy="24">Карта — навигация, не нормативный контракт</tspan>
+</text>
+<rect x="1290" y="360" width="480" height="139" rx="10" fill="#ffffff" stroke="#087c79" stroke-width="1.6"/>
+<rect x="1290" y="360" width="480" height="35" rx="9" fill="#087c79" stroke="none" stroke-width="1"/>
+<text x="1304" y="384" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="1304" dy="0">L2 · System Card / Overview</tspan>
+</text>
+<text x="1305" y="420" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="1305" dy="0">5a · Scope / границы / interfaces / reuse</tspan>
+<tspan x="1305" dy="24">Design / Implementation / Verification</tspan>
+<tspan x="1305" dy="24">Может быть разделом L3</tspan>
+</text>
+<rect x="1290" y="526" width="480" height="139" rx="10" fill="#ffffff" stroke="#087c79" stroke-width="1.6"/>
+<rect x="1290" y="526" width="480" height="35" rx="9" fill="#087c79" stroke="none" stroke-width="1"/>
+<text x="1304" y="550" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="1304" dy="0">L3 · Specification / Contract</tspan>
+</text>
+<text x="1305" y="586" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="1305" dy="0">5b · Поведение / инварианты / ошибки</tspan>
+<tspan x="1305" dy="24">Общий контракт допустим</tspan>
+<tspan x="1305" dy="24">Единственный нормативный источник</tspan>
+</text>
+<rect x="1290" y="692" width="480" height="139" rx="10" fill="#ffffff" stroke="#087c79" stroke-width="1.6"/>
+<rect x="1290" y="692" width="480" height="35" rx="9" fill="#087c79" stroke="none" stroke-width="1"/>
+<text x="1304" y="716" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="1304" dy="0">L4 · Source / Tests</tspan>
+</text>
+<text x="1305" y="752" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="1305" dy="0">6 · Независимый поиск механизмов</tspan>
+<tspan x="1305" dy="24">Проверить реальную реализацию и тесты</tspan>
+<tspan x="1305" dy="24">Не ограничиваться списком из L1</tspan>
+</text>
+<rect x="1290" y="858" width="480" height="139" rx="10" fill="#ffffff" stroke="#087c79" stroke-width="1.6"/>
+<rect x="1290" y="858" width="480" height="35" rx="9" fill="#087c79" stroke="none" stroke-width="1"/>
+<text x="1304" y="882" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="1304" dy="0">Evidence · компактный результат</tspan>
+</text>
+<text x="1305" y="918" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="1305" dy="0">6a · Exact revision, scope, метод, limits</tspan>
+<tspan x="1305" dy="24">Ссылка на внешний артефакт при наличии</tspan>
+<tspan x="1305" dy="24">Не подменять результат заявлением</tspan>
+</text>
+<rect x="1290" y="1024" width="480" height="164" rx="10" fill="#ffffff" stroke="#087c79" stroke-width="1.6"/>
+<rect x="1290" y="1024" width="480" height="35" rx="9" fill="#087c79" stroke="none" stroke-width="1"/>
+<text x="1304" y="1048" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">
+<tspan x="1304" dy="0">Checkers + REVIEW / Findings</tspan>
+</text>
+<text x="1305" y="1084" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="1305" dy="0">7 · Формальные проверки + WF-21</tspan>
+<tspan x="1305" dy="24">SELF_REVIEW или independent</tspan>
+<tspan x="1305" dy="24">Сверка L1–L4 ↔ source; finding → triage</tspan>
+<tspan x="1305" dy="24">Verdict не равен закрытию TODO</tspan>
+</text>
+<rect x="740" y="423" width="360" height="370" rx="18" fill="#17243a" stroke="none" stroke-width="1"/>
+<text x="920" y="460" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="400" fill="#b4d2f3" text-anchor="middle">
+<tspan x="920" dy="0">«actor»</tspan>
+</text>
+<text x="920" y="503" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">
+<tspan x="920" dy="0">АГЕНТ</tspan>
+</text>
+<path d="M 775 525 L 1065 525" fill="none" stroke="#526780" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="920" y="555" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#ffffff" text-anchor="middle">
+<tspan x="920" dy="0">Читает нормативы</tspan>
+<tspan x="920" dy="32">Определяет owner / scope</tspan>
+<tspan x="920" dy="32">Синхронизирует L1–L4</tspan>
+<tspan x="920" dy="32">Проверяет в обе стороны</tspan>
+<tspan x="920" dy="32">Фиксирует evidence</tspan>
+<tspan x="920" dy="32">Останавливается при blocker</tspan>
+</text>
+<rect x="772" y="755" width="296" height="22" rx="6" fill="#245a89" stroke="none" stroke-width="1"/>
+<text x="920" y="771" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">
+<tspan x="920" dy="0">Работает только в разрешённом scope</tspan>
+</text>
+<path d="M 550 252 L 570 252 L 570 454 L 740 454" fill="none" stroke="#1559a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#blue)"/>
+<text x="720" y="447" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1559a6" text-anchor="end" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="720" dy="0">1 / 9</tspan>
+</text>
+<path d="M 740 500 L 594 500 L 594 406 L 550 406" fill="none" stroke="#1559a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#blue)"/>
+<text x="720" y="493" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1559a6" text-anchor="end" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="720" dy="0">2</tspan>
+</text>
+<path d="M 740 548 L 618 548 L 618 572 L 550 572" fill="none" stroke="#1559a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#blue)"/>
+<text x="720" y="541" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1559a6" text-anchor="end" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="720" dy="0">3</tspan>
+</text>
+<path d="M 740 598 L 642 598 L 642 748 L 550 748" fill="none" stroke="#1559a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#blue)"/>
+<text x="720" y="591" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1559a6" text-anchor="end" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="720" dy="0">4 / 8</tspan>
+</text>
+<path d="M 740 650 L 666 650 L 666 929 L 550 929" fill="none" stroke="#1559a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#blue)"/>
+<text x="720" y="643" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1559a6" text-anchor="end" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="720" dy="0">4a</tspan>
+</text>
+<path d="M 740 704 L 690 704 L 690 1106 L 550 1106" fill="none" stroke="#7044a0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#purple)"/>
+<text x="720" y="697" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#7044a0" text-anchor="end" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="720" dy="0">0 / 8a / 8b</tspan>
+</text>
+<path d="M 1100 454 L 1270 454 L 1270 263 L 1290 263" fill="none" stroke="#087c79" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<text x="1120" y="447" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#087c79" text-anchor="start" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="1120" dy="0">5</tspan>
+</text>
+<path d="M 1100 500 L 1246 500 L 1246 429 L 1290 429" fill="none" stroke="#087c79" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<text x="1120" y="493" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#087c79" text-anchor="start" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="1120" dy="0">5a</tspan>
+</text>
+<path d="M 1100 548 L 1222 548 L 1222 595 L 1290 595" fill="none" stroke="#087c79" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<text x="1120" y="541" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#087c79" text-anchor="start" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="1120" dy="0">5b</tspan>
+</text>
+<path d="M 1100 598 L 1198 598 L 1198 761 L 1290 761" fill="none" stroke="#087c79" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<text x="1120" y="591" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#087c79" text-anchor="start" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="1120" dy="0">6</tspan>
+</text>
+<path d="M 1100 650 L 1174 650 L 1174 927 L 1290 927" fill="none" stroke="#087c79" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<text x="1120" y="643" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#087c79" text-anchor="start" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="1120" dy="0">6a</tspan>
+</text>
+<path d="M 1100 704 L 1150 704 L 1150 1106 L 1290 1106" fill="none" stroke="#087c79" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<text x="1120" y="697" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#087c79" text-anchor="start" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">
+<tspan x="1120" dy="0">7</tspan>
+</text>
+<rect x="666" y="185" width="508" height="167" rx="10" fill="#f3f6fa" stroke="#9badc1" stroke-width="1"/>
+<text x="685" y="213" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#17243a" text-anchor="start">
+<tspan x="685" dy="0">Логика обмена</tspan>
+</text>
+<text x="685" y="242" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#52647a" text-anchor="start">
+<tspan x="685" dy="0">0–3: вход и нормативный маршрут</tspan>
+<tspan x="685" dy="25">4–6a: TODO, архитектура и реальные L4</tspan>
+<tspan x="685" dy="25">7–9: проверки, checkpoint и приёмка</tspan>
+<tspan x="685" dy="25">Стрелка — основной запрос; ответы обратно.</tspan>
+</text>
+<rect x="740" y="870" width="360" height="170" rx="10" fill="#fff5e3" stroke="#e6c898" stroke-width="1"/>
+<text x="757" y="900" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#a66a13" text-anchor="start">
+<tspan x="757" dy="0">Границы ответственности</tspan>
+</text>
+<text x="757" y="929" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="757" dy="0">Код — объект исследования.</tspan>
+<tspan x="757" dy="24">Ревизия не разрешает исправления,</tspan>
+<tspan x="757" dy="24">CI или публикацию. SELF_REVIEW</tspan>
+<tspan x="757" dy="24">не заменяет независимый verdict.</tspan>
+</text>
+<rect x="740" y="1085" width="360" height="101" rx="10" fill="#e6f3eb" stroke="#b4d5c2" stroke-width="1"/>
+<text x="757" y="1114" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#187552" text-anchor="start">
+<tspan x="757" dy="0">Обратная связь</tspan>
+</text>
+<text x="757" y="1140" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#17243a" text-anchor="start">
+<tspan x="757" dy="0">Finding / blocker → согласованный шаг</tspan>
+<tspan x="757" dy="23">или handoff, не автоисправление.</tspan>
+</text>
+<path d="M 40 1262 L 1800 1262" fill="none" stroke="#9badc1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="40" y="1288" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#52647a" text-anchor="start">
+<tspan x="40" dy="0">ЭКСПЕРИМЕНТ • 16.12.2026 • agent-driven-development / dev @ 30ed8f56bb953b9cdb735fdd0a56ea114ba6cc5a</tspan>
+</text>
+<text x="1800" y="1288" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#52647a" text-anchor="end">
+<tspan x="1800" dy="0">ACOV-01–07: принято в design; реализация не начата. ACOV-08–10: открыты.</tspan>
+</text>
+</svg>
