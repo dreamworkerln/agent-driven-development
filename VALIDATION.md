@@ -1378,3 +1378,20 @@ Raw output local temporary path remains `/mnt/data/exchange/agent-driven-develop
 | `run.sh` | `b449838e129d724c1276de187f2b0447e1949517d2b0b8e88f0bfde26eac86b5` |
 
 Test environment Linux x86_64 / Python 3.13.5 only; no external CI or different Python/OS validation in this checkpoint. No independent review, SELF_REVIEW verdict, agent behavior trial, or actual IQScope migration performed. Stop after publishing evidence; owner must authorize the next step. Passing tests do not establish P7 or upstream independent acceptance.
+
+## P7.6.3 — static SELF_REVIEW (2026-12-17, RED)
+
+See [SELF_REVIEW_P7](history/SELF_REVIEW_P7.md) for target/base, static audit
+coverage, ACOV-01–10 traceability, seven findings with source locations,
+contract, impact, proposed independent reproduction and acceptance criteria.
+Implementation-author review only; the restored GDI HEAD was
+`27f9d5c1a25c11321e44f60873abd5528e4e674e`, with starter/templates/tests
+identical to tested implementation `eb71bfae8106d3733f403edc14e9eb52c87fd1b6`.
+One static delta pass, RED (3 HIGH, 4 MEDIUM); not dynamic test results
+and not an independent IAR. Previous P7.6.1 observed PASS 173/173 is unchanged.
+Every new negative/positive reproduction in the report is NOT_RUN.
+No checker, unittest, CI, agent trials, remediation or IQScope operations
+were performed here. Preserve the existing matrix and evidence; F006
+identifies an exact X07 diagnostic mismatch rather than changing the oracle.
+Owner decision required before remediation; repeat affected and full
+regression checks on the actual corrected candidate before advancing.
