@@ -62,6 +62,13 @@ Architecture status axes выше не заменять TODO или REVIEW enums
 предметные модели независимы. Утверждённая архитектурная норма не должна
 оставаться только в тексте задачи или ревью.
 
+Связи ADR ↔ TODO типизированы (IMPLEMENTS, AFFECTED_BY, PROPOSES_CHANGE,
+VERIFIES), многие-ко-многим, с конкретным scope и каноническими metadata
+в TODO. Обратный поиск включает active/archive, не дублировать ручной реестр
+в ADR. При supersession проверить затронутые задачи и текущие контракты;
+не переписывать историю и не выводить реализацию ADR из CLOSED TODO.
+См. [TODO policy](TODO_MANAGEMENT_POLICY.md#architecture-coverage-and-adr-traceability).
+
 ## Architecture coverage: L1–L4
 
 Самостоятельный механизм — значимая единица ответственности, контракта,

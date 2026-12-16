@@ -207,7 +207,7 @@ Handoff не расширяет ранее согласованные полно
 
 ### Procedure
 
-Сравнить альтернативы и обосновать reuse/extend/new. Сохранить draft в соответствующих specs/contracts, значимое решение в ADR; обновить map, L2 и связанный TODO draft, не дублировать нормативный источник. По DOCUMENTATION разделить design/implementation/verification.
+Сравнить альтернативы и обосновать reuse/extend/new. Сохранить draft в соответствующих specs/contracts, значимое решение в ADR; обновить map, L2 и связанный TODO draft с типизированными related_adrs по TODO policy, не дублировать нормативный источник. По DOCUMENTATION разделить design/implementation/verification.
 
 ### Checkpoints
 
@@ -248,7 +248,7 @@ python3 tools/tasks.py new "Cache timeout" --description "Actual observed proble
 python3 tools/tasks.py index
 ```
 
-Использовать выданный ID, не угадывать номер. Заполнить описание, связанные requirements/findings и реальные hard deps; при remediation взаимно обновить triage по WF-14. Начальная запись DRAFT/OPEN/NOT_RUN. Определить затронутые механизмы; для нового подготовить начальные L1–L3 до реализации по WF-04.
+Использовать выданный ID, не угадывать номер. Заполнить описание, связанные requirements/findings и реальные hard deps; при remediation взаимно обновить triage по WF-14. Начальная запись DRAFT/OPEN/NOT_RUN и architecture_coverage UNASSESSED/NOT_RUN. Зафиксировать достоверные related_adrs/origin_adrs. Определить затронутые механизмы; для нового подготовить начальные L1–L3 до реализации по WF-04.
 
 ### Checkpoints
 
@@ -286,7 +286,7 @@ python3 tools/tasks.py index
 
 ### Checkpoints
 
-Обновить inventory/PROGRESS, проверить готовность L1–L3 для нового механизма.
+Обновить inventory/PROGRESS, проверить готовность L1–L3 для нового механизма, оценить impact и scope в architecture_coverage до реализации.
 
 ### Result
 
@@ -357,7 +357,7 @@ python3 tools/tasks.py evidence TODO_042
 python3 tools/tasks.py evidence TODO_042 --hash
 ```
 
-Сверить достаточность, applicability и независимость вручную. Оценить Architecture Coverage в обоих направлениях для scope TODO; отсутствие архитектурного влияния обосновать, не создавать фиктивные документы.
+Сверить достаточность, applicability и независимость вручную. Оценить Architecture Coverage в обоих направлениях для scope TODO; записать result и точный assessment по TODO policy; отсутствие архитектурного влияния обосновать, не создавать фиктивные документы. Проверить применимые related_adrs, при замене ADR выполнить read-only related-adr и impact analysis без переписывания истории.
 
 ### Checkpoints
 

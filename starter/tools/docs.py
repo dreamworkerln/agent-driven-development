@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 
 from common import ContractError, Diagnostics, project_root
 from architecture_support import (inspect_architecture, inspect_normative_routes,
-                                  DESIGN, ADR_NAME)
+                                  ADR_NAME, adr_path_id, adr_status)
 from markdown_support import (Markdown, local_destination, local_link,
                               supported_anchor)
 
@@ -122,8 +122,16 @@ def inspect(root):
                 if adr_id in ids:
                     diagnostics.add('ERROR', f'{rel}: duplicate ADR ID {adr_id} (also {ids[adr_id]})')
                 ids[adr_id] = rel
-            if len(metadata['Status']) != 1 or metadata['Status'][0] not in DESIGN:
-                diagnostics.add('ERROR', f'{rel}: missing/invalid ADR Status')
+                try:
+                    if path.parent != root / 'docs/adr':
+                        raise ContractError('ADR must be directly under docs/adr')
+                    adr_path_id(path)
+                except ContractError as exc:
+                    diagnostics.add('ERROR', f'ACOV-ADR-REF {rel}: {exc}')
+            try:
+                adr_status(md)
+            except ContractError as exc:
+                diagnostics.add('ERROR', f'{rel}: {exc}')
             if metadata['Status'] == ['Superseded']:
                 targets = []
                 for number, raw in md.link_uses():

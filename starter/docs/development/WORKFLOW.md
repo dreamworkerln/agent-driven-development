@@ -79,7 +79,9 @@ static/complexity, performance/hardware/independent review, если требу�
 необходимые документы. Неподтверждённое обязательное покрытие блокирует closure
 независимо от CI. Отдельная ревизия — [WF-21](PLAYBOOK.md#wf-21-architecture-and-documentation-audit)
 по scope/риску и полномочиям; она не требуется как отдельный REVIEW для каждого
-локального изменения. Формат метаданных оценки реализуется отдельным этапом.
+локального изменения. Заполнить architecture_coverage и связанные ADR согласно
+[TODO policy](TODO_MANAGEMENT_POLICY.md#architecture-coverage-and-adr-traceability).
+Результат PASS требует фактической оценки, а не одного exit 0 checker.
 CLOSED только после явного Task Closure Gate по TODO policy; checker,
 успешная сборка или GREEN review сами по себе не закрывают задачу.
 

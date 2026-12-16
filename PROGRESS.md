@@ -155,3 +155,24 @@ SELF_REVIEW/INDEPENDENT и два независимых перечня; маш�
 Следующий шаг: P7.3 только по разрешению владельца; обязательные проверки
 P7.1/P7.2 и всего комплекса остаются открыты до разрешённых прогонов.
 IQScope и диаграммы не изменять. Сохранить commit/GDI и фактический receipt.
+
+## P7.3 — кандидат TODO/ADR, проверки отложены (2026-12-16)
+
+Владелец разрешил продолжение P7.3, сохранив запрет на запуск проверок до
+отдельного поручения. P7.2 receipt применён штатным GDI, PUBLISHED;
+исходный чистый HEAD `975fff1fb245d5824a575b936e9ea85a57e229fa`, push
+`17126db1ba954aebb7d59e13df1a6f04`. Реализован кандидат P7.3: обязательная
+architecture_coverage metadata, scoped assessment и EvidenceCatalog,
+CLOSED gate отдельно от aggregate(validation_gates), строгая форма legacy
+и предупреждение (подлинность истории проверяется по baseline/diff),
+related_adrs/origin_adrs и read-only related-adr по active/archive TODO.
+Внутренний task_architecture использует общую grammar и snapshot TaskStore;
+проверяет заявленные механизм/ADR ID и L2 активной задачи, а не заменяет
+глобальный docs.py или семантический WF-21. ADR identity/status согласованы
+между CLI. Нормативы/templates обновлены; старые TODO fixtures адаптированы
+к новой обязательной metadata без изменения прежних assertions. 15 новых
+тестовых методов, результаты NOT_RUN (см. VALIDATION). Никакие checker,
+unittest, CI или агентские испытания не запускались. Не является приёмкой.
+Следующее действие: P7.4 (машинный профиль REVIEW для WF-21) по разрешению
+владельца. Затем P7.5 integration/migration; проверки P7.1–P7.3 и всего
+комплекса остаются открыты. IQScope и диаграммы не изменялись.

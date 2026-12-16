@@ -97,6 +97,7 @@ WF, точные anchors, структуру H3 и ссылки именно в 
 | blocked | WAITING/BLOCKED/DEFERRED и причины | Нет |
 | graph | depends_on и superseded_by edges | Нет |
 | show ID | Путь и основной TODO.md | Нет |
+| related-adr ADR-ID | Типизированные отношения и origin-only active/archive TODO | Нет |
 | search QUERY | Поиск в записях и связанных Markdown внутри их каталогов, включая архив | Нет |
 | new TITLE --description TEXT | Создать DRAFT/OPEN/NOT_RUN | Да |
 | evidence ID [--hash] | Выбранная цепочка evidence: availability / integrity | Нет |
@@ -109,7 +110,17 @@ python3 tools/tasks.py blocked
 python3 tools/tasks.py graph
 python3 tools/tasks.py search "cache"
 python3 tools/tasks.py show TODO_042
+python3 tools/tasks.py related-adr ADR-001
 ```
+
+`related-adr` проверяет канонический ADR ID и наличие решения, выводит статус,
+TODO ID, execution, relation, scope, active/archive и путь; отсутствие связей
+известного ADR — INFO/0, неизвестный ADR — ERROR/1, недоступная обязательная
+проверка — SKIPPED/2. Не переписывает ссылки и не является impact analysis.
+`check` проверяет architecture_coverage и его применимые механизмы, локальную
+assessment и связанные ADR; CLOSED без допустимого PASS — ERROR, исторический
+legacy — WARNING, подлинность baseline проверяется отдельно. Отдельный
+`docs.py check` нужен для полного покрытия документации; exit 0 не приёмка.
 
 search — case-insensitive substring, вспомогательный поиск, не semantic
 dedup и не обход всего дерева исходников, чужих задач или внешних журналов.
@@ -313,6 +324,8 @@ Evidence самого finding.
 | record_support.py | Record identity/discovery/reservations и exclusive creation |
 | record_validation.py | Shared schema primitives, graphs, search и inventory cell escaping |
 | task_model.py | Общий project snapshot, TODO validation/scheduling/inventory |
+| architecture_support.py | Общая grammar L1–L4, ADR identity, normative routing |
+| task_architecture.py | TODO architecture coverage, scoped assessment и ADR resolver через snapshot |
 | review_model.py | REVIEW schema/history/triage/inventory, shared reciprocal checks |
 | evidence_support.py | Shared evidence discovery, structure, availability/hash |
 

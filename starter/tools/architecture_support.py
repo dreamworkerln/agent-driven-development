@@ -37,6 +37,40 @@ class Mechanism:
     replacement: str = ''
 
 
+def adr_id(value):
+    """Canonical positive numeric ADR identity (same normalization in both CLIs)."""
+    match = re.fullmatch(r'ADR-([0-9]+)', value) if isinstance(value, str) else None
+    if not match or int(match[1]) <= 0 or value != f'ADR-{int(match[1]):03d}':
+        raise ContractError(f'noncanonical ADR ID {value!r}')
+    return value
+
+
+def adr_path_id(path):
+    match = ADR_NAME.fullmatch(path.name)
+    if not match:
+        raise ContractError(f'{path.name}: expected ADR-NNN-topic.md')
+    return adr_id('ADR-' + match[1])
+
+
+def adr_status(md):
+    values = [m[1] for _, line in md.visible
+              if (m := re.fullmatch(r'- Status:\s*(.*?)\s*', line))]
+    if len(values) != 1 or values[0] not in DESIGN:
+        raise ContractError('missing/invalid ADR Status')
+    return values[0]
+
+
+def mechanism_rows(md):
+    """Read the canonical tables; optional retirement table is not a second registry."""
+    start, end = md.section('Mechanisms')
+    for number, row in table(md, start, end, MAP_HEADER):
+        yield False, number, row
+    if any(h.level == 2 and h.title == 'Retired mechanisms' for h in md.headings):
+        start, end = md.section('Retired mechanisms')
+        for number, row in table(md, start, end, RETIRED_HEADER):
+            yield True, number, row
+
+
 def meaningful(value):
     """Reject empty and obvious placeholders, not engineering prose by heuristic."""
     value = value.strip()
@@ -328,6 +362,11 @@ class ArchitectureCatalog:
                 self.emit('ACOV-REF', path, number, f'{mid} {role}: index is not a typed artifact')
             if role == 'ADR' and (file.parent != self.root / 'docs/adr' or not ADR_NAME.fullmatch(file.name)):
                 self.emit('ACOV-REF', path, number, f'{mid}: noncanonical ADR reference')
+            if role == 'ADR' and file.parent == self.root / 'docs/adr' and ADR_NAME.fullmatch(file.name):
+                try:
+                    adr_path_id(file)
+                except ContractError as exc:
+                    self.emit('ACOV-REF', path, number, f'{mid}: {exc}')
             if role == 'Specification':
                 self.l3_targets.add(file)
                 tmd = self.parsed[file]

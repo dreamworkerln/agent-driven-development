@@ -1180,3 +1180,19 @@ unsupported required anchor и read-only. Ожидания заданы в те�
 регрессионных, структурных, CI или поведенческих результатов не заявлено.
 Необходимы проверка P7.1/P7.2 на точной ревизии, полная регрессия P0–P6/P7,
 анализ конкретных диагностик, проверка поведения агентов и independent IAR.
+
+### P7.3 — кандидат TODO/ADR (2026-12-16)
+
+В `tests/test_task_architecture.py` добавлено 15 тестовых методов:
+initial/missing metadata, closure, impact и mechanism schema, assessment
+anchor/placeholder/remote, typed evidence, legacy/reopen, map and L2 lookup,
+retired ID, reverse lookup active/archive/origin ordering and read-only,
+unknown/noncanonical ADR, relation scope/duplicate, superseded history,
+Draft implementation, unavailable catalog and concurrent catalog change.
+Existing TODO fixture builders дополнены scoped architecture_coverage без
+изменения прежних assertions; используются также в integration/evidence tests.
+Все эти сценарии NOT_RUN. Не выполнялись syntax/structural checker,
+регрессионные прогоны, CI, agent behavioral tests или independent review.
+Требуется полная проверка точного интегрированного снимка P7, в том числе
+безопасности snapshot/recheck, scoped evidence, historical migration и
+совместимости P0–P6. Нельзя считать реализацию принятой по наличию тестов.

@@ -18,6 +18,12 @@ def metadata(tid='TODO_001', **updates):
     m = dict(id=tid, title='Cache', design='DRAFT', execution='OPEN', verification='NOT_RUN',
              created='2026-12-15', updated='2026-12-15')
     m.update(updates)
+    # Explicit fixture assessment, independent of production defaults.
+    if 'architecture_coverage' not in m:
+        if m['execution'] == 'CLOSED' or (m['design'] == 'ACCEPTED' and m['execution'] in {'IN_PROGRESS', 'PARTIAL', 'IMPLEMENTED'}):
+            m['architecture_coverage'] = dict(impact='NONE', mechanisms=[], result='PASS' if m['execution'] == 'CLOSED' else 'NOT_RUN', assessment='#architecture-coverage')
+        else:
+            m['architecture_coverage'] = dict(impact='UNASSESSED', mechanisms=[], result='NOT_RUN')
     return m
 
 
@@ -30,6 +36,8 @@ def gate(result='PASS', required=True, name='UNIT', evidence='evidence/result.md
 
 
 def document(m, body):
+    if m.get('architecture_coverage', {}).get('assessment') == '#architecture-coverage' and '## Architecture Coverage' not in body:
+        body += '\n\n## Architecture Coverage\n\nFixture scope: local task behavior; no architecture changes. Scoped fixture assessment.'
     return '# Record\n\n## Metadata\n\n```json\n' + json.dumps(m, ensure_ascii=False) + '\n```\n\n' + body + '\n'
 
 

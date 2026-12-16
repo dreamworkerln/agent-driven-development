@@ -893,7 +893,9 @@ reconstructible dirty identity, actual assessed scope, затронутые ме
 нормативный scope. Формально проверять наличие substantive visible content
 (не пустое поле/placeholder), local reference и обязательные metadata; не
 выводить правдивость из текста. Задекларированные evidence links подчинены
-EVIDENCE_POLICY; подключить assessment к существующему EvidenceCatalog как
+EVIDENCE_POLICY; ссылки на compact evidence в оценке размещать в дочернем
+подразделе Evidence (или обычном Evidence разделе detail), не считать
+все архитектурные ссылки доказательствами. Подключить assessment к существующему EvidenceCatalog как
 typed compact link (не verdict dependency). Если обязательный независимый
 review является основанием технического gate, сохранить прямой existing
 validation_gate→REVIEW с проверкой verdict/independence по прежним нормам.
@@ -1004,7 +1006,8 @@ constants, parser for selected tables/L2 sections, local managed reference
 resolution, ID/ADR catalog и результаты scan (path+line+status, not global
 mutable state). Переиспользовать `Markdown`, `Diagnostics`, common strict
 validators. Без circular imports: architecture_support → common/markdown_support;
-docs.py и task_model → architecture_support; review_model — существующие
+docs.py и task_architecture → architecture_support; task_model → task_architecture;
+review_model — существующие
 validators. Не добавлять API/server/configuration subsystem. `TaskStore`
 читает map/ADR/assessment через snapshot adapter `read` и учитывает каталог
 в `recheck()` до записей, чтобы новый record/index не использовал stale data;
@@ -1138,7 +1141,7 @@ Detailed file list (not all must receive edits if already satisfies):
   needed to clarify applicability, no project-specific CI changes.
 - templates/{SYSTEM_CARD,SPECIFICATION,CONTRACT,TODO,ADR,REVIEW,README,
   MIGRATION_MAP}.md (template examples align with exact grammar).
-- starter/tools/{architecture_support,docs,task_model,tasks,review_model,reviews}.py;
+- starter/tools/{architecture_support,docs,task_architecture,task_model,tasks,review_model,reviews}.py;
   evidence_support/common/markdown_support/record_validation only for actual
   shared primitive need (no unrelated refactor); preserve stdlib and 3.9+.
 - tests/test_architecture_coverage.py (proposed new focused unittest module),
