@@ -1261,3 +1261,51 @@ python3 -B -m unittest discover -s tests -v
    isolation and resources; independent IAR separately. P7.7 after upstream
    technical acceptance; preserve actual IQScope history and separately select
    practical product task. No P7 acceptance at this checkpoint.
+
+
+### P7.6.1 — intermediate technical validation (2026-12-16; in progress)
+
+Owner authorized only local P7.6.1 technical trials, with periodic commit/GDI publication; no defect remediation, CI, agent trials, independent IAR or IQScope migration. Candidate: `eb71bfae8106d3733f403edc14e9eb52c87fd1b6` (`dev`), previous Push `4e5fe8bddeaa42bdad1c8c265dde4bac` receipt PUBLISHED and applied; clean tracked/untracked state before execution. Linux x86_64, Python 3.13.5, Git 2.47.3; started 20:33:27 UTC. Tested Git tree IDs: `starter` = `2cad9a1f617ec72ae86b1a3bfd9f152f40efbf39`, `tests` = `588dec71a4dc094c025939bfb60fbf0a90b7e862`.
+
+All commands invoked from methodology root with `PYTHONDONTWRITEBYTECODE=1`, stdout/stderr captured separately outside Git. Completed commands and observed results:
+
+| Command | Exit | Wall seconds | Result |
+| --- | ---: | ---: | --- |
+| `python3 -B -c (compile every .py under starter/tools and tests in memory)` | 0 | 1 | Compiled 23 Python source files without writing bytecode |
+| `python3 -B starter/tools/docs.py --root starter check` | 0 | 1 | 29 Markdown documents; 0 errors; 0 warnings; 0 skipped |
+| `python3 -B starter/tools/tasks.py --root starter check` | 0 | 1 | 0 TODO records; no formal errors (not acceptance) |
+| `python3 -B starter/tools/reviews.py --root starter check` | 0 | 0 | INFO: Review Management not activated; 0 REVIEW records; no formal errors (not acceptance) |
+| `python3 -B -m unittest discover -s tests -p test_architecture_coverage.py -v` | 0 | 12 | 26/26 PASS |
+| `python3 -B -m unittest discover -s tests -p test_normative_coverage.py -v` | 0 | 6 | 18/18 PASS |
+| `python3 -B -m unittest discover -s tests -p test_task_architecture.py -v` | 0 | 5 | 15/15 PASS |
+| `python3 -B -m unittest discover -s tests -p test_review_architecture.py -v` | 0 | 4 | 12/12 PASS |
+| `python3 -B -m unittest discover -s tests -p test_integration.py -v` | 0 | 239 | 32/32 PASS |
+
+Focused suites: 71/71 P7.1–P7.4 and 32/32 integration (103 completed test methods, not an additive full-suite count). Both P7.5 cross-CLI tests passed: `test_p7_cross_cli_architecture_and_review_gate`, `test_p7_legacy_closed_migration_preserves_review_and_acceptance`. Baseline starter has zero TODO/REVIEW records; the INFO for inactive Review Management is not a failure. Fixtures exercise nonempty records. No failure observed in completed commands.
+
+Full `python3 -B -m unittest discover -s tests -v` started 20:37:56 UTC and remains IN_PROGRESS at this checkpoint. The checkpoint changes only root validation/progress records; production code, starter and tests are not modified. The source/test tree identity will be checked again after the full run. No final P7.6.1 gate or acceptance claimed.
+
+Raw logs (local temporary storage, not a durable external journal): `/mnt/data/exchange/agent-driven-development/p7-6-1-eb71bfa/`. SHA-256 of completed stdout/stderr streams (names and digests only, not raw logs):
+
+| File | SHA-256 |
+| --- | --- |
+| `syntax.stdout` | `4ac92ab07f63e447f4788e65e25223fa307595af512f68ac3a3b57dec5eacfd7` |
+| `syntax.stderr` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `docs.stdout` | `696a527faa018f99cb5b9d56fbe5c8a0cfbadce0b15ba58becb119add05c2036` |
+| `docs.stderr` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `tasks.stdout` | `f61501c0a43c55275edf2e00f61f9e7cbd182f0c2c8fb904c7b563d04db96b6b` |
+| `tasks.stderr` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reviews.stdout` | `77e78bd0924a82ee6a0196c9fddc950697f50d00ef1a0ff76ddbb43e6d43a058` |
+| `reviews.stderr` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `p7_1.stdout` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `p7_1.stderr` | `41da166f52d6cf2da7940d0a3d5e3845933e9bdb83eaa0c17f00de5f9294883b` |
+| `p7_2.stdout` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `p7_2.stderr` | `ff26384527cdbe90480e25bec4cd87c55c6431947e711a707ad762df3e81393e` |
+| `p7_3.stdout` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `p7_3.stderr` | `508924d92f2f6d6d8c39114ec0c861aa12255ca9cc4eabde9d033a22a7df2658` |
+| `p7_4.stdout` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `p7_4.stderr` | `a7f8845c5c881c03c4b48ac516cb90f8f9e0f2dc09ed837389484ac2564c41f0` |
+| `p7_5.stdout` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `p7_5.stderr` | `b0276b636cc705a31659ef869d264d417d5eb503b2f6454f133910d8ea29d052` |
+
+Remaining: full regression result, coverage-to-test mapping/limitations and final technical checkpoint. Hold at P7.6.1 after report, awaiting owner decision. No other operations authorized.
