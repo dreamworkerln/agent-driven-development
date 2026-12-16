@@ -100,3 +100,21 @@ IQScope приостановлена. Downstream-агент сообщил об 
 карточек и индекса L3; это не является независимой приёмкой P7.
 
 Маршрут: [AGENTS](AGENTS.md) · [README](README.md) · [ROADMAP](ROADMAP.md) · [TASK_MANAGEMENT_DESIGN](TASK_MANAGEMENT_DESIGN.md) · [REVIEW_MANAGEMENT_DESIGN](REVIEW_MANAGEMENT_DESIGN.md).
+
+## P7 — проект технического контракта (2026-12-16)
+
+ACOV-01–10 приняты владельцем. Предыдущий GDI receipt ACOV-10: PUBLISHED,
+HEAD `c3e741a355cb324e534dc635f3866c140a3faeea`. Восстановлен незавершённый
+черновик после прерывания интерфейса; проверены принятые design norms,
+существующие task/review models, normative paths, templates и test inventory.
+Подготовлены [технический контракт §11](TECHNICAL_CONTRACTS.md#11-p7-architecture-coverage-проект-технического-контракта)
+и [проект программы испытаний](VALIDATION.md#p7-architecture-coverage-проект-программы-испытаний).
+Статус Proposed. Новые форматы, legacy migration, profile WF-21, diagnostics
+и slices P7.1–P7.7 ещё требуют согласования; инструменты/starter/IQScope не
+менялись. 39 исходных A–D регрессий, 18 дополнительных R/X, 12 агентских
+сценариев с предложенными 5 повторными прогонами; новые испытания не
+запускались. Стандартный агент — возможный координатор; изоляция и доступность
+субагентов требуют проверки и отдельного разрешения на испытания.
+Следующее действие: согласовать технический контракт и программу испытаний,
+получить явное разрешение на реализацию P7.1 upstream. Продуктовая работа
+IQScope, CI и развитие диаграмм остаются отложенными.

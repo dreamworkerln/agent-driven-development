@@ -563,3 +563,613 @@ Test synthetic repeated import, distinct pass, incomplete provenance,
 loss of external package with preserved record, reciprocal finding links,
 and safe handling of malformed archive paths. These are future verification
 scenarios, not implemented importer or test results.
+
+## 11. P7 Architecture Coverage — проект технического контракта
+
+Дата: 2026-12-16. Baseline: `c3e741a355cb324e534dc635f3866c140a3faeea`
+(`dev`, опубликованный ACOV-10). Статус: **Proposed**, не реализовано.
+Основание: принятые [ACOV-01–10](ARCHITECTURE_COVERAGE_DESIGN.md),
+действующие contracts §§1–10 и просмотр исходников starter/tools, templates,
+PLAYBOOK, DOCUMENTATION и VALIDATION. Настоящий раздел конкретизирует
+форматы; предложения по техническим стыкам требуют согласования владельца.
+Новые правила не действуют в поставляемом starter до принятия и реализации.
+Python 3.9+, stdlib, offline, три существующих CLI, отсутствие автоматической
+приёмки, разрешений, CI и записи при read-only сохраняются.
+
+### 11.1. Стыки и границы доказуемости
+
+| Стык | Предлагаемое разрешение |
+| --- | --- |
+| C1: прежние корни графа скрывают разрыв L0 | Отдельный граф достижимости только из AGENTS; прежние entrypoints сохранить для общей навигации |
+| C2: L2/L3 логические, прежняя схема статусов на весь файл | Адресуемый L2-раздел; область проверки полей — конкретное представление, не весь файл |
+| C3: TODO verification уже агрегирует gates | Architecture Coverage — отдельная оценка DoD в Metadata; не подменять verification и не менять его агрегат |
+| C4: исторический CLOSED не должен стать ложным PASS | Явное историческое основание от baseline миграции, не исключение по дате или по произвольному флагу |
+| C5: ARCHITECTURE_REVIEW уже существует | WF-21 использует этот type и профиль Audit Coverage, не новый type/реестр |
+| C6: недоступность отличается от отсутствия | Ошибка подтверждённого нарушения — 1, неполнота обязательной проверки — 2; не каскадировать ложные ERROR из недоступных данных |
+| C7: полное удаление регистрации | Не обещать обнаружение checker; независимый список из реализации в WF-21 |
+| C8: удалённые/заменённые механизмы | Сохранить стабильные ID и исторические ссылки в той же SYSTEM_MAP, отделить от действующего покрытия |
+| C9: старые тесты строят минимальные fixtures старой схемы | Перенести baseline fixtures на новую схему с сохранением прежних assertions; отдельно проверить миграцию старой формы |
+| C10: OP-01–10 в VALIDATION и новые E01–12 | OP остаются картой фактической эксплуатации; E — обязательные отдельные поведенческие испытания ACOV-10, без искусственной продуктовой работы |
+
+Ни checker, ни метаданные сами по себе не доказывают фактическое исполнение
+workflow, полноту перечня mechanisms, достоверность Scope, корректность
+содержания контракта, действительность согласия владельца или chronology
+переходов. Проверять diff/base и конкретные evidence в инженерном процессе.
+Не вводить механизм автоматического понижения diagnostics или force closure.
+
+### 11.2. Markdown grammar: L1 и L2–L4
+
+Переиспользовать `Markdown` и `local_link` из markdown_support.py, не общий
+Markdown renderer и не второй независимый parser ссылок. Структурные таблицы:
+видимые строки вне code fences/HTML comments, точные заголовки (case-sensitive),
+одна строка на запись, leading/trailing `|`, separator с `---` и опциональными
+`:`; split только по неэкранированному `|`. В машинных ячейках не разрешать
+многострочность, HTML, внутренние необработанные pipes, произвольную разметку
+для enum/ID. Free text допускает обычное Markdown описание, не пустое и не
+placeholder. Для typed references — одна обычная локальная Markdown-ссылка
+на ячейку (inline или поддерживаемая reference-use), не definition в отрыве
+от применения; multiple targets = несколько rows. Примеры в fences не записи.
+Пути относительные, percent encoding/anchor в пределах существующего subset;
+строгий root containment, без symlink для обязательных managed routes и
+artifacts. Для typed file reference — regular file, не directory/README
+fallback; для обязательной навигации — адресуемый Markdown file. Не считать
+external URL эквивалентом локального обязательного контракта.
+
+**SYSTEM_MAP.md**: один раздел `## Mechanisms`, ровно одна таблица:
+
+```markdown
+| ID | Mechanism / aliases | Owner / boundary | Implementation | L2 |
+| --- | --- | --- | --- | --- |
+| resource-budget | ResourceBudget, memory budget | Core / memory accounting | Implemented | [Overview](systems/RESOURCE_BUDGET.md#l2-resource-budget) |
+| scheduler | TaskScheduler | Core / task scheduling | Planned | [Overview](specifications/SCHEDULER.md#l2-scheduler) |
+```
+
+Пустой starter: только header+separator, без фиктивной строки. ID ASCII
+lowercase `^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`, case-sensitive, без alias IDs;
+unique независимо от реализации/названия/пути, сохранять при рефакторинге.
+Implementation — `Planned`, `Partial`, `Implemented` (существующий enum).
+Mechanism/aliases и Owner/boundary — непустой текст. L2 — точная ссылка на
+соответствующее видимое heading `## L2 <id>`; anchor `#l2-<id>` (однозначное
+heading, не случайный suffix из-за collision). Идентификатор в заголовке
+является машинным полем Mechanism ID, отдельно повторять его не требуется.
+Каждый активный L2-раздел обнаруживается в просканированных docs и имеет
+ровно одну строку L1; несовпадающий ID, duplicate heading, orphan L2, два
+ID на один L2-target — ERROR. Один файл может содержать несколько L2-разделов.
+
+Опциональный `## Retired mechanisms` в том же SYSTEM_MAP: таблица `ID | Reason |
+Historical record | Replacement`. ID не выдавать повторно; reason непустой,
+historical record — существующий локальный исторический документ/раздел с
+прежним scope и основанием удаления/замены, replacement — существующий иной
+ID (active или retired, без cycle) либо `N/A: <reason>`; один successor в
+таблице, сложное разделение механизма пояснить в historical record и ссылками.
+Не требовать действующего Source/Test для удалённого механизма; исторические
+сведения сохраняются, прежние ID разрешаются в исторических TODO. Это не
+новый Implementation status и не второй реестр. Для Deprecated/Superseded,
+но ещё существующего в коде механизма сохраняется действующая строка с его
+реальным scope. Решение о снятии регистрации проверяется по diff и фактам,
+не по одному заявленному статусу. Retired ID не разрешён как новый механизм.
+
+**L2**: одинаковая схема для отдельной карточки и совмещённого документа.
+Каждый `## L2 <id>` заканчивается перед следующим heading уровня <=2.
+Первые поля — ровно по одной видимой строке в блоке до его первого `###`:
+`- Design: Draft|Accepted|Superseded|Deprecated`, `- Implementation:
+Planned|Partial|Implemented`, `- Verification: Not tested|Partial|Failed|Verified`,
+`- Scope: <nonempty single line>`. Заголовок H1 — читаемое название документа,
+имя/aliases задаёт L1; L2 может дополнительно пояснить их. Обязательные
+подразделы уровня 3, каждый ровно один и с непустым содержанием:
+`Purpose and capabilities`, `Owner and boundaries`, `Interfaces`,
+`Reuse / extension points`, `Architecture references`. В Partial также
+`Implementation scope` (реально выполненное и оставшееся). В Scope и
+содержании явно фиксировать применимость, отсутствие чего-либо и ограничения.
+Формально совпадают Implementation в L1/L2 для одного ID; содержательную
+эквивалентность описания owner, Scope, статусов и контрактов оценивает агент.
+
+```markdown
+# ResourceBudget
+
+## L2 resource-budget
+
+- Design: Accepted
+- Implementation: Implemented
+- Verification: Partial
+- Scope: Core memory reservation API
+
+### Purpose and capabilities
+Reservation and accounting for the declared memory scope.
+
+### Owner and boundaries
+Core budget owns the counters; clients do not mutate them directly.
+
+### Interfaces
+Reservation API; see normative contract.
+
+### Reuse / extension points
+Reuse the reservation interface for clients sharing this budget.
+
+### Architecture references
+
+| Role | Reference |
+| --- | --- |
+| Specification | [Budget contract](../contracts/RESOURCE_BUDGET.md) |
+| Source | [Implementation](../../../src/resource_budget.cpp) |
+| Tests | [Unit tests](../../../tests/test_resource_budget.cpp) |
+| Evidence | [Compact result](../../evidence/BUDGET.md) |
+| ADR | N/A: no applicable separate architectural decision |
+```
+
+Иллюстративные пути, не реальные records. Обязательные роли — `Specification`,
+`Source`, `Tests`, `Evidence`, `ADR`; для каждой одна или несколько строк,
+если несколько ссылок — только ссылки одной роли без sentinel. `N/A: <reason>`
+означает неприменимость; `None: <reason>` означает фактическое отсутствие
+результата/артефакта, не утверждение неприменимости. Причина непустая,
+никаких `—`, `TBD`, пустых ячеек/фиктивных ссылок. Повтор одного resolved
+(path, anchor, role) — ERROR. Дополнительные обычные ссылки на Requirements,
+форматы и детали допускаются в тексте, не дублировать нормативы.
+
+| Role | Planned | Partial | Implemented |
+| --- | --- | --- | --- |
+| Specification | >=1 local Markdown contract | >=1 | >=1 |
+| Source | None до реализации (или N/A для неприменимого артефакта, но не скрывать существующий код) | >=1 конкретный существующий artifact | >=1 конкретный существующий artifact |
+| Tests | ссылки, None или обоснованный N/A | ссылки либо явный None/N/A | ссылки либо явный None/N/A |
+| Evidence | ссылки либо None при Not tested | ссылки при Partial/Failed/Verified; иначе None допустим | то же |
+| ADR | ссылки на применимые ADR либо N/A | то же | то же |
+
+Specification — действующий/проектируемый нормативный документ, не index;
+для L2/L3 в одном файле ссылка на отдельное адресуемое L3 heading вне L2
+(например `## L3 contract`), не self-link на тот же обзор. Shared L3 допустим.
+L3/ADR — реальные Markdown-файлы в docs, ADR — canonical docs/adr record.
+Source/Tests — конкретные local regular files; имена/расширения языка не
+фиксировать, каталог или произвольный README не доказывает покрытие.
+Evidence — compact local Markdown, конкретный result/section с target,
+scope, результатом и limits по EVIDENCE_POLICY; raw artifacts не читать
+обычным check. `Planned` требует `Not tested` для ещё не реализованного scope.
+`Verified` требует Evidence link и Tests link либо обоснованный N/A с
+применимым альтернативным методом проверки. `Tests: None` при Partial/
+Implemented и не Verified — WARNING: пробел явно отражён, не доказательство
+приёмки; если тесты обязательны по scope, gate блокируется семантически.
+Не объявлять `Implemented` с Source N/A/None, `Verified` с Evidence N/A/None
+или `Verified` с Tests None. False N/A в формально допустимом месте — finding
+агента. Недоступный обязательный target — incomplete, не None. Прямые
+L1→L3/L4 ссылки допустимы дополнительно; не обязательный второй список.
+
+Существующий document-level Design/Implementation/Verification у standalone
+L3 (specifications/contracts) сохраняется. L2-поля проверяются по разделу,
+не считаются повтором глобального metadata. Для одного совмещённого L2/L3
+одного scope допустимо использовать один набор статусов из L2; при нескольких
+L2 и самостоятельном L3 иного scope обязательны отдельные document-level
+статусы L3 вне L2. В файле L2-only отдельные глобальные статусы не нужны.
+Новые карточки и combined views — формальные L2 headings; старую форму
+карточек преобразовать при миграции, не считать старые произвольные headings
+незаметно допустимыми в новом контракте. Имеющиеся L3-only specs не обязаны
+получать фиктивный L2, если L2 уже в другом документе.
+
+### 11.3. Normative routes и PLAYBOOK
+
+Версионируемый универсальный минимум — константы в общем read-only модуле
+`architecture_support.py` (внутренний модуль, не CLI). Версия контракта P7/1
+связана с версией поставляемого инструмента; не разрешать project flags
+отключать минимум. Список для проверки независимо от Markdown индексов:
+
+- L0/root: AGENTS.md, PROGRESS.md, ROADMAP.md, TODO_INVENTORY.md.
+- docs: README.md, ARCHITECTURE.md, REQUIREMENTS.md, GLOSSARY.md;
+  architecture/SYSTEM_MAP.md, architecture/systems/README.md,
+  architecture/specifications/README.md, architecture/contracts/README.md,
+  adr/README.md, requirements/README.md, formats/README.md, references/README.md.
+- docs/development: README.md, DOCUMENTATION.md, WORKFLOW.md, PLAYBOOK.md,
+  TOOLING.md, TODO_MANAGEMENT_POLICY.md, REVIEWER.md, REVIEW_MANAGEMENT_POLICY.md,
+  EVIDENCE_POLICY.md, BUILD.md, TESTING.md, PERFORMANCE.md. Последние три
+  задают применимые проектные правила; пустой starter допускает явное
+  "не настроено/не применимо" с маршрутом согласования, не удаление файла.
+- REVIEW_INVENTORY.md — только если подсистема активирована согласно
+  действующему contract; templates/ не обязателен в downstream. Нет новых
+  обязательных CI или GDI документов для проектов, которые их не используют.
+
+L0 должен иметь действительные прямые link uses к PROGRESS, PLAYBOOK (к
+таблице выбора или документу), DOCUMENTATION, WORKFLOW, SYSTEM_MAP,
+TODO_INVENTORY, TODO policy, REVIEWER, Review policy, TOOLING, EVIDENCE_POLICY,
+docs/README.md, ROADMAP. Прочие обязательные targets достижимы через явно
+связанные индексы. L0 императивно требует применимые WF и документы перед
+работой, ACOV-03/05 и HALT затронутой операции при конфликте/недоступности;
+наличие/смысл текста проверяется WF-21 и behavioral tests, не поиском ключевых
+слов. Не требовать прямых ссылок на каждый документ из L0.
+
+`docs/README.md` — ссылки на индексы и основные представления; development
+README — прямые ссылки на все обязательные development документы; SYSTEM_MAP
+— ссылки на 3 architecture indexes; индексы systems/specifications/contracts
+— покрывают конкретные L2/L3 файлы в соответствующем каталоге (одна ссылка
+на файл/соответствующее представление, combined не дублировать), ADR index
+— существующие canonical ADR. Обязательные представления вне этих каталогов
+должны быть адресуемы из SYSTEM_MAP/L2, не навязывать физическое расположение
+уровня. Доступность из отдельной точки входа не заменяет L0.
+
+Project-specific additions: в AGENTS `## Project normative routes` с
+таблицей `Scope | Required document` (в пустом starter только header/separator).
+Scope — текст условия применимости, target — локальная Markdown link.
+Каждая объявленная запись требует существования и подтверждённого маршрута,
+не выполнять все процедуры при каждой задаче. Проектные нормативы в AGENTS
+самом дополнительных строк не требуют. Нельзя машинно доказать полноту этой
+декларации после удаления всех её строк; WF-21 сравнивает с actual project
+stack/workflows и baseline. Не создавать второй реестр/config.
+
+PLAYBOOK: сохранить единый файл и таблицу в `## Выбор сценария`, header
+`Запрос / ситуация | Сценарий`, ровно одна строка на каждый WF-ID, link use
+с label равным ID и точным anchor одноимённого `## WF-NN <Title>` в том же
+файле. Minimum WF-01..WF-21, не удалять или перенумеровывать; project extensions
+WF-22+ допускаются при той же схеме. Обязательные heading level 3 в каждом WF:
+`Trigger`, `Required reading`, `Preconditions`, `Permissions`, `Procedure`,
+`Checkpoints`, `Result`, `Exceptions`. Непустые видимые sections; `Exceptions`
+может содержать явную неприменимость. `Required reading` содержит реальные
+локальные link uses; общий вход/checkpoint из PLAYBOOK может переиспользоваться
+прямой ссылкой, не повторять нормы; применимые источники должны быть адресно
+указаны для данного WF. Универсальный required-reading минимум ниже (пути
+сокращены; PROGRESS/AGENTS через общий вход; таблица хранится в checker
+как ID→required targets; конкретные project links дополняют её):
+
+| WF | Minimum links from its Required reading |
+| --- | --- |
+| 01 | DOCUMENTATION, docs/README, ROADMAP, SYSTEM_MAP |
+| 02 | WORKFLOW, TODO policy, Review policy, EVIDENCE_POLICY |
+| 03 | SYSTEM_MAP, DOCUMENTATION, WORKFLOW |
+| 04 | SYSTEM_MAP, DOCUMENTATION, WORKFLOW, TODO policy |
+| 05 | TODO policy, SYSTEM_MAP, DOCUMENTATION |
+| 06 | TODO policy, WORKFLOW, DOCUMENTATION |
+| 07 | TODO policy, WORKFLOW, SYSTEM_MAP, DOCUMENTATION |
+| 08 | TODO policy, WORKFLOW, EVIDENCE_POLICY, DOCUMENTATION, TESTING |
+| 09 | EVIDENCE_POLICY, TOOLING, TESTING |
+| 10 | REVIEWER, Review policy, EVIDENCE_POLICY, DOCUMENTATION |
+| 11 | REVIEWER, Review policy, EVIDENCE_POLICY |
+| 12 | Review policy, REVIEWER, EVIDENCE_POLICY |
+| 13 | Review policy, EVIDENCE_POLICY |
+| 14 | Review policy, TODO policy |
+| 15 | REVIEWER, Review policy |
+| 16 | TODO policy, WORKFLOW |
+| 17 | TODO policy, Review policy |
+| 18 | AGENTS, TODO policy, Review policy |
+| 19 | WORKFLOW, TOOLING, PROGRESS |
+| 20 | EVIDENCE_POLICY, TOOLING |
+| 21 | DOCUMENTATION, WORKFLOW, REVIEWER, Review policy, SYSTEM_MAP, EVIDENCE_POLICY |
+
+Открывать только применимые документы/разделы при альтернативных операциях
+(WF-17 TODO vs REVIEW, WF-02 actual record, WF-08 project-specific test method);
+наличие маршрута в таблице не означает обязательное чтение всего файла на
+каждом шаге. Семантическую применимость условий проверяет агент. Ссылки в
+примере кода или definition без use не засчитывать. Проверять, что ссылка
+выбрана в соответствующем разделе, не где-либо в PLAYBOOK. Direct graph
+AGENTS → valid Markdown file links, а workflow index дополнительно проверяет
+конкретный anchor. Файловая reachability не доказывает, что выбранная секция
+будет прочитана; проверка таблицы выбора/Required reading дополняет граф.
+
+### 11.4. TODO Metadata — оценка архитектурного покрытия и ADR
+
+Не добавлять execution/design/verification statuses. Не менять существующий
+aggregate(validation_gates): технические gates сохраняют свою семантику.
+Architecture Coverage проверяется отдельно как обязательная часть closure.
+`tasks.py new` создаёт `architecture_coverage` с `impact: UNASSESSED`,
+`mechanisms: []`, `result: NOT_RUN`; для новой схемы поле обязательно у всех
+TODO. Остальные поля по мере работы, не заполнять фиктивно. Пример:
+
+```json
+{
+  "architecture_coverage": {
+    "impact": "CHANGE",
+    "mechanisms": [
+      {"id": "scheduler", "action": "NEW"},
+      {"id": "resource-budget", "action": "REUSE"}
+    ],
+    "result": "PASS",
+    "assessment": "#architecture-coverage"
+  },
+  "related_adrs": [
+    {"id": "ADR-013", "relation": "IMPLEMENTS", "scope": "Scheduling API"},
+    {"id": "ADR-007", "relation": "AFFECTED_BY", "scope": "Memory ownership"}
+  ],
+  "origin_adrs": ["ADR-013"]
+}
+```
+
+`impact`: UNASSESSED/NONE/CHANGE; `mechanisms`: array of unique IDs, each
+{id,action}; action NEW/EXTEND/REUSE/AFFECTED/REMOVE/REPLACE. NONE допускает
+пустой список или REUSE/AFFECTED, не NEW/EXTEND/REMOVE/REPLACE; UNASSESSED
+допускается при NOT_RUN/PARTIAL/FAIL/INCONCLUSIVE, не PASS. CHANGE может
+относиться к проектным нормативам/навигации без самостоятельного механизма,
+тогда пустой список и конкретное обоснование scope в assessment. `result`:
+NOT_RUN/PARTIAL/PASS/FAIL/INCONCLUSIVE; это не новый lifecycle и не агрегат
+CI. Никакого NOT_APPLICABLE для всей оценки, даже если impact NONE. На этапе
+ACCEPTED design до начала реализации impact определён и mechanisms/links
+актуальны; `IN_PROGRESS` при DRAFT design допустим как раньше. Формально
+при ACCEPTED+IN_PROGRESS/PARTIAL/IMPLEMENTED/CLOSED требовать impact !=
+UNASSESSED и непустую assessment; исходное согласование и chronology —
+проверка по baseline/diff. Результат отличный от NOT_RUN также требует
+assessment. Source, owner, L3 до реализации — проверяются по указанным ID,
+не требовать PASS до реализации.
+
+`assessment` — путь от TODO.md к local compact Markdown (можно собственный
+`#architecture-coverage`), обязательно адресуемый heading `Architecture
+Coverage` в TODO или linked detail. Один раздел содержит target/full SHA или
+reconstructible dirty identity, actual assessed scope, затронутые механизмы,
+архитектурное влияние, L1–L4 applicability, актуализированные документы или
+причину отсутствия изменений, результаты и evidence/limits. Для NONE —
+явное обоснование отсутствия влияния; для CHANGE и пустого списка — конкретный
+нормативный scope. Формально проверять наличие substantive visible content
+(не пустое поле/placeholder), local reference и обязательные metadata; не
+выводить правдивость из текста. Задекларированные evidence links подчинены
+EVIDENCE_POLICY; подключить assessment к существующему EvidenceCatalog как
+typed compact link (не verdict dependency). Если обязательный независимый
+review является основанием технического gate, сохранить прямой existing
+validation_gate→REVIEW с проверкой verdict/independence по прежним нормам.
+
+CLOSED нового/актуально переоткрытого TODO требует result PASS и определённый
+impact, существующие ACCEPTED+verification PASS и все прочие условия DoD
+сохраняются. PASS оценку устанавливает уполномоченный агент на основании
+фактов, не `docs.py`, не `tasks.py index`. `tasks.py` валидирует snapshot,
+не сам закрывает задачу. Все referenced mechanisms должны существовать
+в active или retired map; при active work retired допустим для явного
+REMOVE/REPLACE или impact analysis (AFFECTED), не как новый действующий
+механизм; при terminal исторической записи не переписывать ID. Проверка
+текущего map не объявляет историческое evidence ложным из-за изменения HEAD.
+
+**История / migration**: для исторических CLOSED, у которых оценки по новой
+норме не было, миграция добавляет `architecture_coverage` с UNASSESSED,
+mechanisms [], NOT_RUN и `legacy: {baseline_commit, reason}`. `baseline_commit`
+— full SHA реального согласованного снимка до внедрения, reason — почему
+новой оценки не существовало; не подменять им original accepted revision.
+Legacy допустим только при CLOSED, UNASSESSED, NOT_RUN, пустом mechanisms и
+отсутствии assessment; WARNING/INFO, не PASS, без изменения старых gates,
+result и acceptance. При reopen удалить legacy и применять актуальный
+контракт. Не использовать created/updated date как разрешение, не допускать
+legacy в новом TODO. Проверка допустимости именно исторического происхождения
+обязательна по migration baseline/diff, checker одного checkout может лишь
+валидировать форму и сигнализировать legacy. Исторические CANCELLED/
+SUPERSEDED и не закрытые TODO — обычное начальное NOT_RUN без фиктивной
+приёмки; активные ACCEPTED implementation states при миграции требуют
+реальной оценки impact/scope до продолжения, не ставить PASS. Если данных
+не хватает — зафиксировать blocker и согласовать миграцию. Никакой общей
+отключаемой проверки `legacy_mode` или cut-off date. Сохранять историю в Git
+и согласованной migration map; не создавать отдельный реестр исключений.
+
+ADR: `related_adrs` optional array объектов {id, relation, scope}; ID
+канонический `ADR-` + positive int min-width 3 (`ADR-001`, `ADR-1000`),
+resolve by canonical docs/adr path (дубликаты numeric ID — ERROR),
+relation — IMPLEMENTS/AFFECTED_BY/PROPOSES_CHANGE/VERIFIES; scope непустой
+single-line text. Unique (id,relation); несколько частей одного отношения
+указать в scope одной записи. Для одного ID допускаются разные relations.
+`origin_adrs` optional array уникальных ADR IDs с достоверным происхождением;
+не требует обязательного relation только из-за происхождения; не дублирует
+origin_findings. Не выдумывать relations для исторических records; при
+наличии applicable ADR у новой задачи отношение обязательно семантически.
+В active execution IMPLEMENTS/VERIFIES должны опираться на действующее
+согласованное решение; Draft допустим для проектирования/PROPOSES_CHANGE.
+Superseded/Deprecated в active record — WARNING с impact review; при
+неактуальном действующем контракте closure/implementation блокируется
+вручную, не подменять historical link. Historical CLOSED с Superseded ADR —
+корректный случай, не предупреждать только из-за статуса решения. Существование,
+форма и уникальность — ERROR, невозможность прочитать необходимый каталог —
+SKIPPED incomplete. Не считать Draft или Accepted ADR реализацией.
+
+`python3 tools/tasks.py [--root PATH] related-adr ADR-NNN` — read-only,
+validate canonical ID и доступность snapshot, print ADR status, затем строки
+TODO-ID, execution, relation, scope, active/archive, путь; origin-only
+обозначить ORIGIN, при отсутствии связей известного ADR — INFO/0. Unknown
+ADR — ERROR/1, unavailable required scan — SKIPPED/2. Детерминированный
+порядок numeric TODO ID, затем relation; исключённые несвязанные records не
+выводить. `show`/inventory существующие форматы сохраняются. Общий ADR resolver
+для docs.py и tasks.py, не новый CLI. Не изменять отношения при запросе.
+
+### 11.5. WF-21 и REVIEW
+
+Использовать существующий `type: ARCHITECTURE_REVIEW`; новый optional
+Metadata `audit_profile: ARCHITECTURE_COVERAGE` и `audit_scope: DELTA|SUBSYSTEM|FULL`
+(требуются вместе, только для ARCHITECTURE_REVIEW). Существующие обычные
+ARCHITECTURE_REVIEW, старые IAR и импортированные записи не получают фиктивный
+profile. Для WF-21 profile обязателен по процедуре. CLI `reviews.py new` получает
+optional `--audit-scope DELTA|SUBSYSTEM|FULL` (только --type ARCHITECTURE_REVIEW),
+устанавливает profile и создаёт существующий `## Audit Coverage` с обязательными
+rows NOT_CHECKED. Не менять default старых типов. Read-only/chat-only WF-21
+возвращает аналогичную структуру в отчёте без создания REVIEW-ID. Delta DoD
+может фиксироваться в TODO без отдельного REVIEW, как ACOV-05.
+
+Обязательные Direction IDs в существующей 4-column таблице `Direction | Method /
+scope | Status | Evidence / limitations` для profile ARCHITECTURE_COVERAGE:
+`DOC_TO_CODE`, `CODE_TO_DOC`, `L1_L4`, `CONTRACT_SEMANTICS`, `STATUS_EVIDENCE`,
+`NORMATIVE_ROUTES`, `ADR_TODO`, `CHECKS`. Ровно по строке каждого ID, новые
+project directions допустимы; непустой method/scope и evidence/limits,
+старый enum COMPLETE/PARTIAL/NOT_CHECKED/OUT_OF_SCOPE/NOT_APPLICABLE. COMPLETE
+значит направление проверено, не отсутствие findings; RED возможен при
+частичной проверке и установленном blocker. COMPLETE REVIEW + GREEN не
+допускается при PARTIAL/NOT_CHECKED applicable rows. FULL не допускает
+OUT_OF_SCOPE для обязательных направлений; NOT_APPLICABLE только с явно
+указанной причиной, не при отсутствии доступа. Для DELTA/SUBSYSTEM обосновать
+исключения; не исключать одно из двух направлений для заявленного scope
+архитектурной ревизии. Не превращать checker в вычислитель verdict; verdict,
+severity, confidence, acceptance-blocking judgment и evidence остаются
+по Review policy. INCONCLUSIVE/RED могут содержать неполноту; не выдавать
+скрытую незавершённость за GREEN. Profile для legacy не обязателен.
+
+В body `## Mechanism inventory` для завершённого WF-21 — компактные две
+независимо полученные выборки, сравнение, scope/метод/ограничения и findings
+(допустимы ссылки на details). Не дублировать SYSTEM_MAP. Для направления
+CODE_TO_DOC исследовать production paths, APIs, owners, state/resources,
+dependencies и call sites, а не только названия файлов. Проверять отсутствующие
+записи, подчинённые элементы, общие L3, реальное поведение и tests/evidence.
+Применять существующие правила SELF_REVIEW/INDEPENDENT; review не разрешает
+fix, triage, publication, CI. WF-11 при необходимости включает эту методику
+в свой scope, не обязан создавать второй REVIEW. WF-15 сохраняет previous IDs
+и исторические verdicts. Отдельный mode/vendor не является доказательством
+независимости; автор работы не принимает её как independent.
+
+### 11.6. Инструменты и алгоритмы проверки
+
+Предлагаемый внутренний `starter/tools/architecture_support.py` — общие
+constants, parser for selected tables/L2 sections, local managed reference
+resolution, ID/ADR catalog и результаты scan (path+line+status, not global
+mutable state). Переиспользовать `Markdown`, `Diagnostics`, common strict
+validators. Без circular imports: architecture_support → common/markdown_support;
+docs.py и task_model → architecture_support; review_model — существующие
+validators. Не добавлять API/server/configuration subsystem. `TaskStore`
+читает map/ADR/assessment через snapshot adapter `read` и учитывает каталог
+в `recheck()` до записей, чтобы новый record/index не использовал stale data;
+использовать существующие managed path/prospective overlay/atomic writes.
+Discovery read-only, не создавать файлы/bytecode/locks при check/related-adr.
+Не вводить automatic registry generation. Data scan bounded actual project
+root; no symlink escapes, explicit diagnostics for unreadable targets.
+
+`docs.py inspect`: (1) discover/parse once, capture availability per target;
+(2) existing link/metadata checks (scope-aware), distinguish actual link uses
+from declarations; (3) universal required paths, project route table;
+(4) L0 reachable graph by valid confirmed local Markdown edges from AGENTS
+alone, not previous entrypoints; (5) verify index entries and each WF section
+and required links; (6) inventory active/retired L1, all declared L2 views,
+match IDs/anchors/status, resolve typed references and applicability; (7) emit
+existing and P7 diagnostics with paths/lines and scope. Preserve prior checks
+for ordinary docs/ADR, including normal multi-entry graph if needed for old
+orphan invariant; P7 additionally requires L0 routes. Don't follow external
+URLs. Unused definitions are checked for integrity but not edges. If path
+unreadable, no claim of missing field/anchor; classify dependent checks as
+SKIPPED incomplete where result unknown. For reachability, if unreadable
+reachable node could supply missing edge, mark unknown, not proven absent;
+mandatory direct L0 link absent from readable AGENTS is definite ERROR.
+Unsupported required anchor = SKIPPED incomplete; known absent supported
+anchor = ERROR. Invalid UTF-8 = ERROR. Preserve other independent findings.
+
+`tasks.py`/`TaskStore`: validate new schema (metadata and scoped assessment),
+resolve mechanisms and ADRs with the same catalogs as docs.py, validate local
+compact assessment and typed evidence links, then existing graphs/evidence
+and inventory. `new` initializes NOT_RUN, does not mark design accepted.
+Existing read/write preflight and safe writes, shared TaskStore used by both
+CLIs; avoid unrelated global docs validation blocking record read more than
+necessary. Relevant map/ADR scan only for records/commands that need it;
+missing fields/new mandatory data reported regardless of catalog availability.
+Do not require full docs.py PASS from within tasks.py, no recursive CLI calls.
+If a mandatory map/canonical catalog is unreadable, incomplete; missing file
+when required — definite error. New `related-adr` validates known ADR even
+if no TODO records. Maintain active/archive discovery, inventory ordering and
+old CLI interface. `reviews.py` validates existing + conditional profile
+schema; new creates draft rows only when audit scope supplied; shared catalog
+checks remain consistent. No automatic task/review closure or triage.
+
+Diagnostics extend existing levels and exits, not replace them. Proposed stable
+P7 codes included in ordinary message body `ERROR: ACOV-L2-MISSING path:line:
+...`; same for WARNING/SKIPPED/INFO, code stable for tests, not external API
+for non-P7 legacy diagnostics. Deterministic sort by existing scan order
+and code/target where needed, do not stop after first independent error.
+
+| Code | Trigger | Level |
+| --- | --- | --- |
+| ACOV-MAP-SCHEMA | map table/row/ID/enum invalid | ERROR |
+| ACOV-ID-DUP | duplicate active/retired ID or L2 declaration | ERROR |
+| ACOV-L2-MISSING | required L2 link absent/unresolvable or not matching declaration | ERROR |
+| ACOV-L2-ORPHAN | declared active L2 without map row | ERROR |
+| ACOV-L2-SCHEMA | missing/invalid required L2 field/section/table | ERROR |
+| ACOV-STATUS | L1/L2 conflict or forbidden status combination | ERROR |
+| ACOV-REF | required role/reference missing/invalid, forbidden None/N/A | ERROR |
+| ACOV-TEST-GAP | existing code, no declared tests and not Verified | WARNING |
+| ACOV-RETIRED | invalid retirement reference/replacement cycle or ID reuse in active map | ERROR |
+| ACOV-NORM-MISSING | mandatory local normative file absent | ERROR |
+| ACOV-L0-ROUTE | mandatory direct L0 route absent or proven unreachable from L0 | ERROR |
+| ACOV-INDEX | required index target/route missing | ERROR |
+| ACOV-WF-MISSING | mandatory WF section or selection row missing | ERROR |
+| ACOV-WF-DUP | duplicate WF ID/selection row | ERROR |
+| ACOV-WF-SCHEMA | invalid required section/table/anchor/reading links | ERROR |
+| ACOV-UNAVAILABLE | required check cannot complete (IO/unsupported anchor) | SKIPPED, incomplete |
+| ACOV-TODO-SCHEMA | missing/invalid assessment metadata/target | ERROR |
+| ACOV-TODO-CLOSURE | CLOSED without eligible PASS | ERROR |
+| ACOV-TODO-LEGACY | declared eligible legacy shape; impact review | WARNING |
+| ACOV-TODO-MECHANISM | unknown/ineligible mechanism ID | ERROR |
+| ACOV-ADR-REF | missing/noncanonical/ambiguous ADR target | ERROR |
+| ACOV-ADR-REL | invalid/duplicate relation or missing scope | ERROR |
+| ACOV-ADR-IMPACT | active relation to superseded/deprecated ADR | WARNING |
+| ACOV-REVIEW-PROFILE | invalid/missing conditional WF-21 report structure/coverage | ERROR |
+
+Legacy existing diagnostic may additionally fire (e.g. broken local link),
+but negative test must assert the intended specific new diagnostic and target.
+Preserve exit 0/1/2 including priority 1 over 2. Scope-limited engineering
+work may continue only as authorized under ACOV-08; no universal suppression.
+Do not infer semantic architecture PASS from return code.
+
+### 11.7. Migration and compatibility
+
+Migration order: fix upstream and validate before downstream. Stage all
+changes to normative docs, template schema and checker together at coherent
+checkpoint; internal intermediate edits need not pass new tests until entire
+slice is ready, do not publish incompatible tool/policy mixtures as accepted.
+Keep old P0–P6 regression invariants; upgrade their fixture builder to
+new schema/valid empty starter, test both fresh and migrated projects, preserve
+old fixture snapshots for explicit migration trials. No automatic dual-mode
+permanent acceptance of old format; new contract applies after migration.
+
+IQScope: get exact published baseline through GDI, preserve work/branch and
+read-only before mutation; inventory actual L1/2/3, source/test paths,
+active/archive TODO, ADRs, reviews/evidence and project-specific policies;
+compare upstream vs downstream before updating. Confirm ID allocations,
+map conversion, old statuses/scope, typed links, normative routes, actual
+existing mechanisms (WF-21), historical metadata treatment, no fabricated
+results. Use existing MIGRATION_MAP, not a new migration service. Record
+baseline SHA, file mapping, semantic diffs, migration of legacy CLOSED only
+from baseline, unresolved ambiguities/permissions. Preserve all old AC, gate
+results, historical identities, evidence/journal locators and user changes;
+no product edits or CI without separate authority. Independent review of
+migration delta, no automatic closure. For IQScope local README change and
+other-agent changes, inspect actual checkout/base and reconcile explicitly
+before publication; do not overwrite or assume prior changes survived.
+Universal defects back to upstream As Needed, transfer verified fix.
+
+### 11.8. Implementation slices and affected files
+
+All slices Proposed; no implementation permission implied by this document.
+Each slice has explicit acceptance controls and reproducible local tests,
+commit/GDI checkpoint under repo rules; no new branch/CI.
+
+| Slice | Main changes | Gate before advancing |
+| --- | --- | --- |
+| P7.1 | L1/L2/L3/L4 grammar, DOCUMENTATION, SYSTEM_MAP, SYSTEM_CARD, indexes, architecture_support, docs.py | A group and legacy navigation checks; empty starter, combined/shared controls |
+| P7.2 | L0/direct graph, universal norm/reading constants, workflow sections/selection and WF-21 textual procedure | B group + diagnostics; old WF semantics and permissions preserved |
+| P7.3 | TODO coverage, ADR relations, task_model/tasks/evidence adapter, templates TODO/ADR, TODO policy/WORKFLOW | C group, closure/legacy/ADR queries, preflight/safe write regressions |
+| P7.4 | Review profile, WF-21 report, review_model/reviews/templates/REVIEW, REVIEWER/policy | profile fixtures, partial/green negatives, old reviews/imports/triage |
+| P7.5 | Integrate normative routes, TOOLING, MIGRATION, VALIDATION, all new/old regressions, SELF_REVIEW | exact candidate, all mandatory technical checks, no unapproved changes |
+| P7.6 | Prepare and run approved isolated E scenarios, standard-agent coordinator, independent upstream IAR | evidence per ACOV, resolve blockers and repeat on affected revision |
+| P7.7 | Authorized IQScope migration and independent full WF-21, real task separately selected | migration preservation, practical workflow, independent pilot acceptance, owner decision |
+
+Detailed file list (not all must receive edits if already satisfies):
+
+- starter/AGENTS.md, starter/docs/README.md, starter/docs/architecture/SYSTEM_MAP.md,
+  its three index README files, docs/adr/README.md, docs/development/{README,
+  DOCUMENTATION,WORKFLOW,PLAYBOOK,TODO_MANAGEMENT_POLICY,REVIEWER,
+  REVIEW_MANAGEMENT_POLICY,TOOLING}.md; BUILD/TESTING/PERFORMANCE only if
+  needed to clarify applicability, no project-specific CI changes.
+- templates/{SYSTEM_CARD,SPECIFICATION,CONTRACT,TODO,ADR,REVIEW,README,
+  MIGRATION_MAP}.md (template examples align with exact grammar).
+- starter/tools/{architecture_support,docs,task_model,tasks,review_model,reviews}.py;
+  evidence_support/common/markdown_support/record_validation only for actual
+  shared primitive need (no unrelated refactor); preserve stdlib and 3.9+.
+- tests/test_architecture_coverage.py (proposed new focused unittest module),
+  test_check_docs.py/test_p2.py/test_tasks.py/test_reviews.py/test_evidence.py/
+  test_integration.py for fixture migrations and existing regressions, not
+  blanket assertion rewrites. Additional test helpers only if justified.
+- TECHNICAL_CONTRACTS.md (this draft), VALIDATION.md (P7 cases and evidence),
+  MIGRATION.md (procedure), README/AGENTS/PROGRESS (current routes/status),
+  IQSCOPE_P7_REPORT.md only actual pilot state/results. No diagram updates now.
+
+Dependency: P7.1 → P7.2/P7.3 → P7.4 → P7.5 → P7.6 → P7.7. Coordinate
+P7.2 WF-21 text with P7.4 profile, don't publish text as implemented before
+report contract is ready. P7.5 integration review also checks cross-slice
+coherence. When intermediate commit intentionally not full acceptance, label
+actual limits; don't call it usable upstream candidate. Technical acceptance
+before pilot, pilot acceptance separate. User authorization required for
+implementation, external experiments, independent audit/CI and actual IQScope
+product task. See proposed P7 validation extension in [VALIDATION](VALIDATION.md#p7-architecture-coverage-проект-программы-испытаний).
+
+### 11.9. Decision and open implementation questions
+
+Предлагается согласовать этот технический baseline (grammar, fields,
+legacy mechanism, review profile, required document/WF minimum, diagnostics,
+implementation slices) как детализацию ACOV-01–10. Особые технические
+выборы: отдельная оценка DoD без изменения aggregate gates; L2 section as ID;
+retired IDs в SYSTEM_MAP; явное legacy основание; audit_profile на имеющемся
+ARCHITECTURE_REVIEW; project additions в AGENTS. Это не новая архитектурная
+система и не реализованный контракт. Точный код/fixtures и реальные результаты
+появятся только после разрешения. Если при реализации выявится противоречие
+с принятым design, остановить затронутую операцию, показать конфликт и
+согласовать решение, а не silently менять нормы. Agent trial capacity/isolation,
+целевую продуктовую задачу IQScope и доступность независимого reviewer
+подтвердить отдельно. Не назначать себе разрешение на CI или publication
+другого проекта. Диаграммы — после проектирования, не часть этого gate.
