@@ -61,5 +61,7 @@ L0 — верхний уровень, L4 — наиболее детализир
 Текущее состояние и следующие шаги описаны в [PROGRESS](PROGRESS.md) и
 [ROADMAP](ROADMAP.md). Результаты регрессий и независимых аудитов собраны
 в [VALIDATION](VALIDATION.md). Правила работы с этим репозиторием находятся
-в [AGENTS.md](AGENTS.md). Отчёты P6 и ранний handoff хранятся
+в [AGENTS.md](AGENTS.md). P7: [Architecture Coverage — принятые решения](ARCHITECTURE_COVERAGE_DESIGN.md),
+[технический контракт](TECHNICAL_CONTRACTS.md#11-p7-architecture-coverage-проект-технического-контракта).
+Реализация идёт по этапам, P7 ещё не принят. Отчёты P6 и ранний handoff хранятся
 в [history/](history/).

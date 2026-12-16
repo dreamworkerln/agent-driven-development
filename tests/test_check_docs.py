@@ -8,6 +8,7 @@ import unittest
 TEMPLATE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TEMPLATE / 'starter/tools'))
 import docs as checker
+from architecture_fixture import populate, CARD
 
 
 class CheckDocsTest(unittest.TestCase):
@@ -45,10 +46,11 @@ class CheckDocsTest(unittest.TestCase):
         self.assertEqual(self.errors(), [])
 
     def test_status_fields(self):
-        self.write('docs/architecture/systems/CACHE.md', '# Cache\n- Design: Accepted\n- Implementation: Partial\n- Verification: Bad')
-        self.append('docs/architecture/SYSTEM_MAP.md', '[Cache](systems/CACHE.md)')
+        populate(self.root, self.write)
+        card = (self.root / CARD).read_text(encoding='utf-8')
+        self.write(CARD, card.replace('Verification: Not tested', 'Verification: Bad'))
         self.assertTrue(any('invalid Verification' in item for item in self.errors()))
-        self.write('docs/architecture/systems/CACHE.md', '# Cache\n- Design: Accepted\n- Implementation: Partial\n- Verification: Not tested')
+        self.write(CARD, card)
         self.assertEqual(self.errors(), [])
 
     def test_adr_duplicate_and_supersession(self):
@@ -66,9 +68,9 @@ class CheckDocsTest(unittest.TestCase):
     def test_third_iar_status_token_boundaries(self):
         adr = 'docs/adr/ADR-001-cache.md'
         self.append('docs/adr/README.md', '[Cache](ADR-001-cache.md)')
-        system = 'docs/architecture/systems/CACHE.md'
-        self.append('docs/architecture/SYSTEM_MAP.md', '[Cache](systems/CACHE.md)')
-        self.write(system, '# Cache\n- Design: Accepted\n- Implementation: Partial\n- Verification: Not tested')
+        populate(self.root, self.write)
+        system = CARD
+        card = (self.root / system).read_text(encoding='utf-8')
         for invalid in ('Ac`pending`cepted', 'Accepted `pending`', '`pending`Accepted', 'AcPendingcepted'):
             with self.subTest(value=invalid):
                 self.write(adr, '# Cache\n- Status: ' + invalid)
@@ -77,7 +79,7 @@ class CheckDocsTest(unittest.TestCase):
         self.assertEqual(self.errors(), [])
         for field, value in [('Design', 'Ac`pending`cepted'), ('Implementation', 'Par`pending`tial'),
                              ('Verification', 'Not `pending`tested')]:
-            self.write(system, '# Cache\n- Design: Accepted\n- Implementation: Partial\n- Verification: Not tested'.replace(
+            self.write(system, card.replace(
                 field + ': ' + {'Design': 'Accepted', 'Implementation': 'Partial', 'Verification': 'Not tested'}[field], field + ': ' + value))
             self.assertTrue(any('invalid ' + field in e for e in self.errors()))
 

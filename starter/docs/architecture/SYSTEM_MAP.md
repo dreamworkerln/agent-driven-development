@@ -1,23 +1,20 @@
 # System Map (L1)
 
-Компактная карта возможностей для поиска и переиспользования. Читать целиком
-перед проектированием нового механизма, далее — только нужные карточки,
-спецификации, контракты и код. Это навигация, не нормативный контракт.
+Канонический реестр самостоятельных архитектурных механизмов, а не классов
+или файлов. Читать перед проектированием; отсутствие строки не доказывает
+отсутствие кода. Стабильный ID сохраняется при рефакторинге. Регистрировать
+новый механизм до реализации и ссылаться на его адресуемый L2-раздел.
+Правила: [DOCUMENTATION](../development/DOCUMENTATION.md).
 
-## Existing mechanisms
+## Mechanisms
 
-| Capability / aliases | Owner / boundary | Card or specification | Implementation / verification |
-| --- | --- | --- | --- |
-| — | Нет инвентаризации | — | Not assessed |
+| ID | Mechanism / aliases | Owner / boundary | Implementation | L2 |
+| --- | --- | --- | --- | --- |
 
-## Planned mechanisms
-
-| Capability | Scope / dependencies | Accepted specification or draft | Stage |
-| --- | --- | --- | --- |
-| — | Нет согласованных записей | — | — |
+## Navigation
 
 [System cards](systems/README.md) · [Specifications](specifications/README.md) ·
 [Cross-cutting contracts](contracts/README.md) · [Architecture](../ARCHITECTURE.md)
 
-Нет строки в карте — искать в исходниках, тестах и истории, прежде чем создавать
-новый механизм. Не перечислять в карте все классы и численные параметры.
+При удалении/замене механизма сохранять его ID и историческую запись в
+необязательной таблице `Retired mechanisms` согласно DOCUMENTATION.

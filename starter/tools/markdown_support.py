@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 import re
+import stat
 from urllib.parse import unquote, urlsplit
 
 from common import ContractError, strict_object
@@ -362,7 +363,8 @@ def visible_lines(content):
     yield from Markdown(content).visible
 
 
-def local_link(root, source, raw, *, reject_symlinks=False, prospective=None):
+def local_link(root, source, raw, *, reject_symlinks=False, prospective=None,
+               directory_index=True):
     """Resolve ordinary local paths, including same-document fragments.
 
     Return (target, fragment); remote URLs are (None, ''). Root containment
@@ -391,9 +393,16 @@ def local_link(root, source, raw, *, reject_symlinks=False, prospective=None):
         target = unresolved.resolve()
         if not target.is_relative_to(root):
             raise ContractError('link escapes project root')
-        if not target.exists() and target != prospective:
-            raise ContractError('missing target')
-        if target.is_dir() and (target / 'README.md').is_file():
+        # stat distinguishes a missing path from unavailable access.
+        try:
+            mode = target.stat().st_mode
+        except (FileNotFoundError, NotADirectoryError) as exc:
+            if directory_index and target == prospective:
+                return target, fragment
+            raise ContractError('missing target') from exc
+        if not directory_index and not stat.S_ISREG(mode):
+            raise ContractError('expected regular file')
+        if directory_index and stat.S_ISDIR(mode) and (target / 'README.md').is_file():
             readme = target / 'README.md'
             if reject_symlinks and readme.is_symlink():
                 raise ContractError(f'{readme}: symlink is not a managed path')

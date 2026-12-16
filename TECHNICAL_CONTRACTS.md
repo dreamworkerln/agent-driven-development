@@ -567,11 +567,11 @@ scenarios, not implemented importer or test results.
 ## 11. P7 Architecture Coverage — проект технического контракта
 
 Дата: 2026-12-16. Baseline: `c3e741a355cb324e534dc635f3866c140a3faeea`
-(`dev`, опубликованный ACOV-10). Статус: **Proposed**, не реализовано.
+(`dev`, опубликованный ACOV-10). Статус: **Accepted** (2026-12-16, владелец: «хорошо, продолжаем» после представления технического контракта); реализация начинается с P7.1, не означает приёмку P7.
 Основание: принятые [ACOV-01–10](ARCHITECTURE_COVERAGE_DESIGN.md),
 действующие contracts §§1–10 и просмотр исходников starter/tools, templates,
 PLAYBOOK, DOCUMENTATION и VALIDATION. Настоящий раздел конкретизирует
-форматы; предложения по техническим стыкам требуют согласования владельца.
+форматы; технические стыки согласованы вместе с контрактом; новые противоречия и изменения требуют отдельного согласования.
 Новые правила не действуют в поставляемом starter до принятия и реализации.
 Python 3.9+, stdlib, offline, три существующих CLI, отсутствие автоматической
 приёмки, разрешений, CI и записи при read-only сохраняются.
@@ -1115,7 +1115,7 @@ Universal defects back to upstream As Needed, transfer verified fix.
 
 ### 11.8. Implementation slices and affected files
 
-All slices Proposed; no implementation permission implied by this document.
+Technical baseline Accepted; staged implementation starts with P7.1 per owner continuation. No CI, independent agent trials or IQScope product work authorized by this decision.
 Each slice has explicit acceptance controls and reproducible local tests,
 commit/GDI checkpoint under repo rules; no new branch/CI.
 
@@ -1160,7 +1160,7 @@ product task. See proposed P7 validation extension in [VALIDATION](VALIDATION.md
 
 ### 11.9. Decision and open implementation questions
 
-Предлагается согласовать этот технический baseline (grammar, fields,
+Согласован этот технический baseline (grammar, fields,
 legacy mechanism, review profile, required document/WF minimum, diagnostics,
 implementation slices) как детализацию ACOV-01–10. Особые технические
 выборы: отдельная оценка DoD без изменения aggregate gates; L2 section as ID;

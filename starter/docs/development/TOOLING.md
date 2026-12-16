@@ -53,7 +53,7 @@ python3 tools/reviews.py check
 
 | Команда | Действие | Запись |
 | --- | --- | --- |
-| check | Markdown-пути, поддерживаемые anchors, reachability docs/, ADR ID/status/replacement, архитектурные поля L2/L3 | Нет |
+| check | Markdown-пути, поддерживаемые anchors, reachability docs/, ADR ID/status/replacement, формальное покрытие SYSTEM_MAP/L2–L4 | Нет |
 
 Проверяет обязательные entrypoints, опциональные README/inventories и
 Markdown под docs/, todos/, reviews/, включая архив. Не требует архитектурной
@@ -70,7 +70,11 @@ fenced blocks, literal inline code, images и HTML comments. Это не
 непроверенные heading fragments не гарантированно покрыты; см. DOCUMENTATION.
 Source line fragments — проверка существования пути, не проверка номера строки.
 Symlink trees/documents не обходятся; local target не должен выходить из root.
-Не проверяет семантическое соответствие code/contracts.
+P7.1: проверяет активные/retired mechanism IDs, адресуемые L2-разделы,
+структуру полей, статусы и typed L3/L4/ADR references. Для обязательных
+ссылок не подставляет README вместо файла; недоступный target не считается
+отсутствующим. Не обнаруживает гарантированно механизм, отсутствующий во всех
+архитектурных записях, и не проверяет семантическое соответствие code/contracts.
 
 ## tasks.py
 
