@@ -233,3 +233,21 @@ Checkpoint меняет только корневые журналы, не `star
 окончания полной регрессии проверить неизменность деревьев, сохранить
 результаты, commit/GDI и остановиться на P7.6.1. Исправления, SELF_REVIEW,
 CI, субагентские испытания и IQScope не разрешены на текущем шаге.
+
+
+## P7.6.1 — технические испытания завершены (2026-12-16)
+
+Локальные испытания сохранённого кандидата `eb71bfae8106d3733f403edc14e9eb52c87fd1b6` завершены:
+23 Python source syntax PASS; три checker PASS, 29 Markdown без errors/warnings/skips;
+103/103 в отдельных наборах P7.1–P7.5; полный `unittest discover -s tests -v`
+173/173 PASS, exit 0, 354.796 s, failures/errors/skips 0. Все десять команд exit 0.
+Промежуточный commit `f4e9b00987852247bf4b9c04e1a282c473ea8a27`, GDI Push `82aa6b73035247329df7a0c6ac455784`,
+receipt PUBLISHED применён; `starter`, `tests` и `templates` побайтово
+соответствуют исходным Git trees. Финальные результаты, identities, traceability
+и ограничения — [VALIDATION](VALIDATION.md#p761--completed-local-technical-validation-2026-12-16).
+Исполняемый код и тесты не изменялись. Только локальные прогоны,
+без CI, исправлений, SELF_REVIEW, независимого ИАР, субагентов или IQScope.
+P7.6.1 execution complete/PASS; это не принятие P7 и не подтверждение
+семантического покрытия. Останов после сохранения результатов через GDI;
+следующие шаги (P7.6.2 при наличии дефектов, P7.6.3 SELF_REVIEW и далее)
+только по отдельному разрешению владельца.
