@@ -57,9 +57,12 @@
 Семь контрольных прогонов docs.py на временных копиях выявили границы
 формального контроля. Владелец 2026-12-16 принял ACOV-01 — определение
 самостоятельного архитектурного механизма; см.
-[Architecture Coverage Design](ARCHITECTURE_COVERAGE_DESIGN.md). Следующее
-согласование — обязательное покрытие L1–L4. Остальные нормы не приняты.
+[Architecture Coverage Design](ARCHITECTURE_COVERAGE_DESIGN.md). Владелец
+2026-12-16 принял ACOV-02 — обязательное архитектурное покрытие L1–L4
+по стадии и смысловое наполнение L2; отдельные файлы не обязательны.
+ACOV-03 (момент регистрации и жизненный цикл) предложен, не принят.
 Обсудить решения до изменения starter/tools; P7 открыт, продуктовая работа
-IQScope приостановлена.
+IQScope приостановлена. Downstream-агент сообщил об устранении пробелов
+карточек и индекса L3; это не является независимой приёмкой P7.
 
 Маршрут: [AGENTS](AGENTS.md) · [README](README.md) · [ROADMAP](ROADMAP.md) · [TASK_MANAGEMENT_DESIGN](TASK_MANAGEMENT_DESIGN.md) · [REVIEW_MANAGEMENT_DESIGN](REVIEW_MANAGEMENT_DESIGN.md).
