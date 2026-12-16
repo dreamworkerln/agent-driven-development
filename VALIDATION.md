@@ -1212,3 +1212,52 @@ NOT_RUN; checker, syntax/regression tests, CI, агентские испытан
 запускались по поручению владельца. Старые тесты не изменены. Требуется
 подтверждение на точном интегрированном снимке, включая взаимодействие
 с TaskStore, inventory, evidence, импортом, triage и повторным ревью.
+
+### P7.5 — интегрированный кандидат, выполнение отложено (2026-12-16)
+
+P7.4 published baseline: `99003c0696d5872219f022f728661c455b2ef754`,
+push `112fb3efcc274f86abf97b18344b6d96`. По поручению владельца выполнена
+статическая сверка контрактов и изменяемых участков без запуска инструментов
+валидации. Уточнены актуальные маршруты/статус P7 в AGENTS/README/ROADMAP,
+инструкции первой активации REVIEW inventory в PLAYBOOK/TOOLING и перенос
+P7/1 в MIGRATION/MIGRATION_MAP. Ни один старый AC, diagnostic или acceptance
+не отменён. Добавлены два cross-CLI метода в `tests/test_integration.py`:
+
+| Scenario | Expected control (NOT_RUN) |
+| --- | --- |
+| P7 cross-CLI map/card/ADR/TODO/profile gate | Valid declared fixture passes three CLI checks; related-adr finds the task. Profiled GREEN with incomplete CHECKS rejected by both task/review CLI with ACOV-REVIEW-PROFILE and review ID. Restored valid GREEN cannot replace missing TODO PASS: ACOV-TODO-CLOSURE and TODO ID. Read-only and restoration controls. |
+| P7 historical CLOSED migration | Missing new metadata rejected; explicit historical shape yields ACOV-TODO-LEGACY warning without changing prior acceptance or REVIEW bytes. Reopened record retaining legacy rejected; old metadata/body comparison. |
+
+These complement A–D/R/X and existing P6 integration tests, not replace them.
+The migration trial is a synthetic fixture, not an actual IQScope migration;
+full migration equivalence and legacy provenance still require baseline review.
+Tests were authored but not executed; no new PASS, no accepted SELF_REVIEW
+verdict. No syntax run, checker, regression, external CI or agent experiments.
+
+**Next authorized validation checkpoint (P7.5 gate, before P7.6)**:
+
+1. Apply GDI receipt, verify actual branch/full HEAD and clean state. Record
+   environment, interpreter/version, snapshot and commands in compact evidence;
+   if the candidate changes, identify which prior evidence no longer applies.
+2. With explicit permission, run from methodology root (examples; NOT_RUN):
+
+```sh
+python3 -B starter/tools/docs.py --root starter check
+python3 -B starter/tools/tasks.py --root starter check
+python3 -B starter/tools/reviews.py --root starter check
+python3 -B -m unittest discover -s tests -v
+```
+
+3. Record per-command exit, actual test identities/counts, stdout/stderr and
+   limits. Confirm baseline/negative controls and specific diagnostics for
+   A–D/R/X, old P0–P6 assertions and both cross-CLI scenarios. Review ACOV-01–10
+   mapping; note absent tests as gaps, not PASS; verify read-only/safe-write
+   properties and migration fixtures. Raw logs outside Git per project policy.
+4. Review the exact integrated candidate and test sensitivity. Resolve
+   discovered blockers, rerun affected/full regressions on final candidate,
+   save actual results and commit/GDI checkpoint. No external CI by default.
+5. P7.6 only after sufficient technical evidence: obtain permission for
+   isolated E01–12 + repeats with standard-agent coordinator, confirm context
+   isolation and resources; independent IAR separately. P7.7 after upstream
+   technical acceptance; preserve actual IQScope history and separately select
+   practical product task. No P7 acceptance at this checkpoint.

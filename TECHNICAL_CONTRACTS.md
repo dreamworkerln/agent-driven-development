@@ -1152,6 +1152,13 @@ Detailed file list (not all must receive edits if already satisfies):
   MIGRATION.md (procedure), README/AGENTS/PROGRESS (current routes/status),
   IQSCOPE_P7_REPORT.md only actual pilot state/results. No diagram updates now.
 
+Execution-order checkpoint 2026-12-16: owner authorized saving P7.1–P7.5
+candidates before running their final checks. This defers gates, not waives them.
+After explicit permission validate the exact integrated candidate against all
+slice requirements and the existing P0–P6 suite before starting behavioral
+trials or independent acceptance. No checker/tests/CI/agent runs until permitted.
+See [VALIDATION](VALIDATION.md) for the actual status and next execution plan.
+
 Dependency: P7.1 → P7.2/P7.3 → P7.4 → P7.5 → P7.6 → P7.7. Coordinate
 P7.2 WF-21 text with P7.4 profile, don't publish text as implemented before
 report contract is ready. P7.5 integration review also checks cross-slice

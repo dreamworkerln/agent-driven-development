@@ -56,7 +56,9 @@ dirty state (включая значимые untracked), действующее 
    нормативных specs, tests и compact evidence; не в одном PROGRESS.
 2. Обновить только затронутые inventories; index может писать файлы.
    Ручной next-action order отражает согласованный порядок, не auto-ready.
-   REVIEW inventory не активировать без причины.
+   REVIEW inventory не активировать без причины. При первой разрешённой
+   активации связать REVIEW_INVENTORY.md из достижимого от AGENTS индекса
+   (например docs/README.md); index не меняет документационные маршруты.
 3. Обновить PROGRESS: exact ref/HEAD или dirty identity, active work, actual
    evidence, blockers, remaining и next action. Проверить ссылки.
 4. Выполнить применимые проверки. Минимальный структурный набор:

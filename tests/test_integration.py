@@ -194,6 +194,98 @@ class IntegrationTest(unittest.TestCase):
         self.assertIn('RED', self.cli('reviews', 'show', 'REVIEW_009'))
         self.assertEqual((self.root / 'todos/TODO_007_CACHE/legacy.md').read_bytes(), old_task_bytes)
 
+    def test_p7_cross_cli_architecture_and_review_gate(self):
+        # Valid declared map, actual files and independently specified profile
+        # rows. This tests formal cross-CLI integration, not engineering truth.
+        from architecture_fixture import populate, CARD, index_file
+        from test_review_architecture import table, INVENTORY, GREEN_BODY
+        populate(self.root, self.write, implementation='Implemented')
+        adr = 'docs/adr/ADR-001-cache.md'
+        self.write(adr, '# Cache decision\n\n- Status: Accepted\n\n## Decision\n\nCore owns cache entries.\n')
+        index_file(self.root, adr)
+        card = self.root / CARD
+        self.write(CARD, card.read_text(encoding='utf-8').replace(
+            'N/A: no separate architectural decision', '[Decision](../../adr/ADR-001-cache.md)'))
+        review = self.review(body=GREEN_BODY + table() + INVENTORY,
+                             type='ARCHITECTURE_REVIEW', verdict='GREEN',
+                             audit_profile='ARCHITECTURE_COVERAGE', audit_scope='FULL',
+                             related_todos=['TODO_001'])
+        ac = {'impact': 'CHANGE', 'mechanisms': [{'id': 'cache', 'action': 'EXTEND'}],
+              'result': 'PASS', 'assessment': '#architecture-coverage'}
+        assessment_body = BODY + ('\n\n## Architecture Coverage\n\n'
+                                  'Synthetic target ' + 'a' * 40 + ': cache lookup scope; L1–L4 and ADR-001 assessed.\n')
+        todo = self.task(body=assessment_body, design='ACCEPTED', execution='CLOSED', verification='PASS',
+                         architecture_coverage=ac,
+                         related_adrs=[{'id': 'ADR-001', 'relation': 'IMPLEMENTS', 'scope': 'Cache lookup'}],
+                         validation_gates=[gate(evidence='../../reviews/REVIEW_001_AUDIT/REVIEW.md')])
+        self.cli('tasks', 'index')
+        self.index('reviews')
+        self.checks()
+        self.assertIn('TODO_001', self.cli('tasks', 'related-adr', 'ADR-001'))
+        # A formally incomplete profiled GREEN cannot establish a review gate.
+        original = review.read_bytes()
+        self.write(review.relative_to(self.root), original.decode().replace(
+            '| CHECKS | Scoped review | COMPLETE |', '| CHECKS | Scoped review | PARTIAL |'))
+        before = self.snapshot()
+        for tool in ('tasks', 'reviews'):
+            out = self.cli(tool, 'check', code=1)
+            self.assertIn('ACOV-REVIEW-PROFILE', out)
+            self.assertIn('REVIEW_001', out)
+        self.assertEqual(before, self.snapshot())
+        self.write(review.relative_to(self.root), original)
+        # A valid independent review cannot substitute for explicit TODO coverage.
+        original = todo.read_bytes()
+        changed = Markdown(original.decode()).metadata()
+        changed['architecture_coverage']['result'] = 'NOT_RUN'
+        self.write(todo.relative_to(self.root), document(changed, assessment_body))
+        before = self.snapshot()
+        for tool in ('tasks', 'reviews'):
+            out = self.cli(tool, 'check', code=1)
+            self.assertIn('ACOV-TODO-CLOSURE', out)
+            self.assertIn('TODO_001', out)
+        self.assertEqual(before, self.snapshot())
+        self.write(todo.relative_to(self.root), original)
+        self.checks()
+
+    def test_p7_legacy_closed_migration_preserves_review_and_acceptance(self):
+        # Synthetic historical fixture: the pre-P7 metadata and body are
+        # preserved independently of the migrated representation.
+        review = self.review(body=BASE + '\n## Findings\n\nNo findings established.\n' + END,
+                             type='ARCHITECTURE_REVIEW', verdict='GREEN')
+        original_review = review.read_bytes()
+        old = metadata(design='ACCEPTED', execution='CLOSED', verification='PASS',
+                       validation_gates=[gate(evidence='../../reviews/REVIEW_001_AUDIT/REVIEW.md')])
+        old.pop('architecture_coverage')
+        old_body = BODY + '\n\nOriginal acceptance revision: ' + 'a' * 40 + '.\n'
+        name = 'todos/TODO_001_CACHE/TODO.md'
+        path = self.write(name, document(old, old_body))
+        old_bytes = path.read_bytes()
+        for tool in ('tasks', 'reviews'):
+            out = self.cli(tool, 'check', code=1)
+            self.assertIn('ACOV-TODO-SCHEMA', out)
+            self.assertIn('TODO_001', out)
+        migrated = dict(old, architecture_coverage={
+            'impact': 'UNASSESSED', 'mechanisms': [], 'result': 'NOT_RUN',
+            'legacy': {'baseline_commit': 'b' * 40, 'reason': 'Closed in fixture baseline before P7'}})
+        self.write(name, document(migrated, old_body))
+        self.cli('tasks', 'index')
+        self.index('reviews')
+        self.checks()
+        self.assertIn('ACOV-TODO-LEGACY', self.cli('tasks', 'check'))
+        restored = Markdown(path.read_text(encoding='utf-8')).metadata()
+        restored.pop('architecture_coverage')
+        self.assertEqual(restored, old)
+        self.assertEqual(document(restored, old_body).encode(), old_bytes)
+        self.assertEqual(review.read_bytes(), original_review)
+        # A retained legacy exemption is invalid on reopening.
+        migrated['execution'] = 'IMPLEMENTED'
+        self.write(name, document(migrated, old_body))
+        for tool in ('tasks', 'reviews'):
+            out = self.cli(tool, 'check', code=1)
+            self.assertIn('ACOV-TODO-CLOSURE', out)
+            self.assertIn('TODO_001', out)
+        self.assertEqual(review.read_bytes(), original_review)
+
     def test_audit_markdown_usage_and_definitions(self):
         md = Markdown('[`a]b`](real.md)\n`[x](missing.md)`\n[x]`code`(missing.md)\n'
                       '[Label][REF]\n[Ref][]\n[ref]\n![image][ref]\n'
