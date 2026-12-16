@@ -97,8 +97,11 @@ honestly. Use the same verdict/findings/evidence rules as other reviews.
 A delta DoD assessment may be recorded in TODO without a separate REVIEW.
 WF-11 can include this method without allocating a second REVIEW; use WF-15
 for a separate reassessment. Chat-only/read-only means no file or inventory
-changes. Until the structured profile is implemented, record its scope and
-coverage in existing report text; do not assume future CLI options are present.
+changes. For a standalone recorded WF-21 use `ARCHITECTURE_REVIEW`,
+`audit_profile: ARCHITECTURE_COVERAGE`, and `audit_scope: DELTA|SUBSYSTEM|FULL`
+according to [Review policy](REVIEW_MANAGEMENT_POLICY.md#architecture-coverage-profile-wf-21).
+Use the exact mandatory direction IDs and nonempty Mechanism inventory.
+The structural checker does not verify the truth of coverage or independence.
 A review does not authorize fixes, triage, task closure, publication or CI.
 
 ## Findings and verdict

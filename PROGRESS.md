@@ -176,3 +176,25 @@ unittest, CI или агентские испытания не запускал�
 Следующее действие: P7.4 (машинный профиль REVIEW для WF-21) по разрешению
 владельца. Затем P7.5 integration/migration; проверки P7.1–P7.3 и всего
 комплекса остаются открыты. IQScope и диаграммы не изменялись.
+
+
+## P7.4 — кандидат профиля архитектурной ревизии (2026-12-16)
+
+Владелец разрешил продолжить P7.4 без запусков checker, regression/CI.
+Предыдущий GDI receipt P7.3 применён штатно, PUBLISHED; чистый исходный HEAD
+`6953e7a55c42f24787de5b6b5c84cdfa4725c2bf`, push
+`5617f99af3b64fcbad30e64ec6f5f47c`. Реализован кандидат §11.5:
+условный профиль ARCHITECTURE_COVERAGE существующего ARCHITECTURE_REVIEW,
+парные audit_profile/audit_scope, DELTA/SUBSYSTEM/FULL, обязательные восемь
+уникальных direction IDs, ограничения GREEN/FULL и двунаправленности,
+обязательная непустая Mechanism inventory для COMPLETE. RED/INCONCLUSIVE
+сохраняют неполное покрытие. `reviews.py new --audit-scope` создаёт профиль
+с NOT_CHECKED, обычные REVIEW без profile не изменяются. Используется
+существующий parse_review/TaskStore, новые CLI и жизненные циклы не вводятся.
+Обновлены REVIEWER, PLAYBOOK, Review policy, TOOLING, REVIEW template;
+12 новых тестовых методов (VALIDATION). Формальный checker не доказывает
+достоверность scope, evidence или семантической ревизии. Никакие checker,
+syntax/regression tests, CI или агентские испытания не запускались.
+Кандидат не проверен и не принят. Следующее действие P7.5 integration/migration
+по разрешению владельца; обязательная проверка точного снимка P7.1–P7.4
+и старых контрактов отложена. IQScope и диаграммы не изменялись.

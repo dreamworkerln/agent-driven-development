@@ -201,6 +201,19 @@ NOT_CHECKED, не заявленной выполненной coverage. CLI new 
 такой отчёт по Review policy вручную. Не применять new для повторного
 импорта того же pass. Не выдавать self-review за независимое.
 
+Для отдельного WF-21 при разрешённом создании использовать `reviews.py new`
+с `--type ARCHITECTURE_REVIEW --audit-scope DELTA|SUBSYSTEM|FULL` (выбрать
+одно значение), остальными обязательными аргументами выше и фактическими
+scope/contracts. Комбинация с другим type недопустима. CLI создаёт
+`audit_profile: ARCHITECTURE_COVERAGE` и восемь строк Audit Coverage
+NOT_CHECKED; это заготовка, не проведённая ревизия. Без `--audit-scope`
+старые типы и обычный ARCHITECTURE_REVIEW сохраняют прежнее поведение.
+`reviews.py check` проверяет парность полей, обязательные направления,
+совместимость статусов покрытия с GREEN/FULL, наличие Mechanism inventory
+у COMPLETE профиля (`ACOV-REVIEW-PROFILE`). Не оценивает фактическую
+полноту исходного поиска или корректность verdict. См.
+[Review policy](REVIEW_MANAGEMENT_POLICY.md#architecture-coverage-profile-wf-21).
+
 ## Evidence и локальное хранилище
 
 Правила и schema — [EVIDENCE_POLICY](EVIDENCE_POLICY.md).

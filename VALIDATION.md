@@ -1196,3 +1196,19 @@ Existing TODO fixture builders дополнены scoped architecture_coverage �
 Требуется полная проверка точного интегрированного снимка P7, в том числе
 безопасности snapshot/recheck, scoped evidence, historical migration и
 совместимости P0–P6. Нельзя считать реализацию принятой по наличию тестов.
+
+
+### P7.4 — кандидат профиля WF-21 (2026-12-16)
+
+Добавлен `tests/test_review_architecture.py` (12 тестовых методов, R01–R06
+и дополнительные controls): полная coverage и проектное направление,
+missing/duplicate row, несовместимый GREEN, RED/INCONCLUSIVE с неполнотой,
+FULL exclusion, запрет исключения/неприменимости любого из двух направлений,
+metadata pair/type/scope, missing table/inventory, обычный и архивный
+ARCHITECTURE_REVIEW без profile, CLI new с восемью NOT_CHECKED rows,
+wrong type without write, конкретный ACOV-REVIEW-PROFILE при check.
+Ожидаемый набор direction IDs задан независимо от реализации. Все результаты
+NOT_RUN; checker, syntax/regression tests, CI, агентские испытания не
+запускались по поручению владельца. Старые тесты не изменены. Требуется
+подтверждение на точном интегрированном снимке, включая взаимодействие
+с TaskStore, inventory, evidence, импортом, triage и повторным ревью.
