@@ -27,6 +27,23 @@
 | Ревью | [Руководство ревьюера](starter/docs/development/REVIEWER.md) описывает проверку и отчёт. Если в проекте ведётся реестр, записи лежат в `reviews/REVIEW_NNN_NAME/REVIEW.md`. [Правила работы с замечаниями](starter/docs/development/REVIEW_MANAGEMENT_POLICY.md) |
 | Результаты проверок | Краткий результат и ревизия остаются в Git, полные логи и артефакты доступны по ссылкам. [Правила хранения результатов](starter/docs/development/EVIDENCE_POLICY.md) |
 
+
+### Иерархия архитектурной документации
+
+L0 — верхний уровень, L4 — наиболее детализированный. Номер уровня
+увеличивается по мере углубления в детали.
+
+| Уровень | Документ / представление | Назначение |
+| --- | --- | --- |
+| L0 | [AGENTS.md](starter/AGENTS.md) | Точка входа и правила навигации |
+| L1 | [SYSTEM_MAP](starter/docs/architecture/SYSTEM_MAP.md) | Карта механизмов системы |
+| L2 | [System Cards](starter/docs/architecture/systems/README.md) | Карточки отдельных механизмов |
+| L3 | [Specifications](starter/docs/architecture/specifications/README.md) | Подробные спецификации и контракты |
+| L4 | Implementation | Исходный код, тесты и детали реализации |
+
+Это логические уровни, а не обязательная глубина каталогов. Подробные
+правила: [DOCUMENTATION.md](starter/docs/development/DOCUMENTATION.md).
+
 В starter есть три локальные команды для проверки ссылок и структуры
 документации, записей о задачах и отчётов ревью. Команды используют
 стандартную библиотеку Python. [Справочник CLI](starter/docs/development/TOOLING.md)
