@@ -204,6 +204,33 @@ class NormativeCoverageTest(unittest.TestCase):
         self.write(DOC_INDEX, self.read(DOC_INDEX) + '\n[Reviews](../REVIEW_INVENTORY.md)\n')
         self.check()
 
+    def test_l0_playbook_link_must_reach_selection(self):
+        original = self.read(AGENTS)
+        entry = PLAYBOOK + '#выбор-сценария'
+        self.assertIn(entry, original)
+        self.check()
+        self.write(AGENTS, original.replace(entry, PLAYBOOK))
+        self.check()
+        for fragment in ('#wf-08-validate-and-close', '#общий-вход-и-checkpoint'):
+            with self.subTest(fragment=fragment):
+                self.write(AGENTS, original.replace(entry, PLAYBOOK + fragment))
+                self.check(1, 'ACOV-L0-ROUTE', AGENTS, 'PLAYBOOK.md')
+
+    def test_unrelated_tentative_link_does_not_hide_unreachable_review_index(self):
+        self.write('REVIEW_INVENTORY.md', '# Reviews\n')
+        self.write('README.md', self.read('README.md') + '\n[Reviews](REVIEW_INVENTORY.md)\n')
+        self.check(1, 'ACOV-L0-ROUTE', AGENTS, 'REVIEW_INVENTORY.md unreachable')
+        self.write('PROGRESS.md', self.read('PROGRESS.md') +
+                   '\n[Optional complex anchor](docs/README.md#overview%2Eextra)\n')
+        self.check(1, 'ACOV-L0-ROUTE', AGENTS, 'REVIEW_INVENTORY.md unreachable')
+
+    def test_tentative_route_can_reach_only_its_downstream_targets(self):
+        self.write('REVIEW_INVENTORY.md', '# Reviews\n')
+        self.write('project/BRIDGE.md', '# Bridge\n\n[Reviews](../REVIEW_INVENTORY.md)\n')
+        self.write('PROGRESS.md', self.read('PROGRESS.md') +
+                   '\n[Possible route](project/BRIDGE.md#overview%2Eextra)\n')
+        self.check(2, 'ACOV-UNAVAILABLE', AGENTS, 'REVIEW_INVENTORY.md unknown', level='SKIPPED')
+
     def test_unsupported_required_anchor_is_incomplete(self):
         self.change(AGENTS, '[TODO policy](docs/development/TODO_MANAGEMENT_POLICY.md)',
                     '[TODO policy](docs/development/TODO_MANAGEMENT_POLICY.md#some%20heading)')

@@ -566,9 +566,9 @@ class NormativeCoverage:
                 raise ContractError('missing heading anchor')
         return target, anchor, True
 
-    def routes(self, source, bounds=None):
+    def routes(self, source, bounds=None, *, allowed_entries=None):
         """Confirmed and tentative target sets plus unresolvable IO flag."""
-        key = (source, bounds)
+        key = (source, bounds, allowed_entries)
         if key in self.route_cache:
             return self.route_cache[key]
         md = self.load(source)
@@ -579,18 +579,19 @@ class NormativeCoverage:
                 if bounds and not bounds[0] < line < bounds[1]:
                     continue
                 try:
-                    target, _, valid = self.resolve(source, raw)
-                    if target is not None:
+                    target, anchor, valid = self.resolve(source, raw)
+                    if target is not None and (allowed_entries is None or (target, anchor) in allowed_entries):
                         (confirmed if valid else tentative).add(target)
                 except OSError:
                     # No symlink/fallback can be a valid mandatory route. The
                     # decoded lexical candidate therefore identifies exactly
                     # which target could be unavailable, not every direct link.
                     try:
-                        candidate, _ = local_link_candidate(source, raw)
+                        candidate, anchor = local_link_candidate(source, raw)
                         if candidate is not None:
                             candidate = Path(os.path.abspath(candidate))
-                            if candidate.is_relative_to(self.root) and candidate.suffix.lower() == '.md':
+                            if (candidate.is_relative_to(self.root) and candidate.suffix.lower() == '.md'
+                                    and (allowed_entries is None or (candidate, anchor) in allowed_entries)):
                                 tentative.add(candidate)
                     except ValueError:
                         continue
@@ -603,10 +604,10 @@ class NormativeCoverage:
         self.route_cache[key] = result
         return result
 
-    def require_routes(self, source, targets, code, bounds=None, context=''):
+    def require_routes(self, source, targets, code, bounds=None, context='', *, allowed_entries=None):
         if self.load(source) is None:
             return  # require_file or scan already diagnosed the source
-        confirmed, tentative, unknown = self.routes(source, bounds)
+        confirmed, tentative, unknown = self.routes(source, bounds, allowed_entries=allowed_entries)
         for target in sorted(set(targets) - confirmed):
             message = f'{context}required link to {target.relative_to(self.root)}'
             if target in tentative or unknown:
@@ -641,22 +642,31 @@ class NormativeCoverage:
             self.emit('ACOV-L0-ROUTE', agents, 1, str(exc))
         return targets
 
-    def check_reachability(self, agents, required):
-        if self.load(agents) is None:
-            return
-        queue, visited, incomplete = deque([agents]), set(), False
+    def walk_routes(self, agents, *, include_tentative=False):
+        queue, visited, unreadable_source = deque([agents]), set(), False
         while queue:
             source = queue.popleft()
             if source in visited:
                 continue
             visited.add(source)
             confirmed, tentative, unknown = self.routes(source)
-            queue.extend(sorted(confirmed - visited))
-            incomplete |= bool(tentative - confirmed) or unknown
-        for path in sorted(required - visited):
-            if path in self.missing or path in self.invalid:
-                continue  # already a definite file violation
-            if incomplete:
+            targets = confirmed | tentative if include_tentative else confirmed
+            queue.extend(sorted(targets - visited))
+            unreadable_source |= unknown
+        return visited, unreadable_source
+
+    def check_reachability(self, agents, required):
+        if self.load(agents) is None:
+            return
+        confirmed, _ = self.walk_routes(agents)
+        unresolved = required - confirmed - self.missing - self.invalid
+        if not unresolved:
+            return
+        # A tentative edge can matter only if it can extend the confirmed
+        # graph or expose an unreadable source with unknown outgoing links.
+        possible, unreadable_source = self.walk_routes(agents, include_tentative=True)
+        for path in sorted(unresolved):
+            if path in possible or unreadable_source:
                 self.emit('ACOV-UNAVAILABLE', agents, 1,
                           f'L0 reachability of {path.relative_to(self.root)} unknown', 'SKIPPED')
             else:
@@ -762,7 +772,15 @@ class NormativeCoverage:
             self.require_file(path)
         project_documents = self.project_routes(agents)
         required.update(project_documents)
-        self.require_routes(agents, [self.root / n for n in L0_DIRECT], 'ACOV-L0-ROUTE')
+        playbook = self.root / PLAYBOOK
+        self.require_routes(agents, [self.root / n for n in L0_DIRECT if n != PLAYBOOK], 'ACOV-L0-ROUTE')
+        entries = {(playbook, '')}
+        playbook_md = self.load(playbook)
+        if playbook_md is not None:
+            entries.update((playbook, anchor) for heading, anchor in playbook_md.heading_anchors()
+                           if heading.level == 2 and heading.title == 'Выбор сценария')
+        self.require_routes(agents, [playbook], 'ACOV-L0-ROUTE',
+                            context='workflow selection: ', allowed_entries=frozenset(entries))
         self.check_reachability(agents, required)
         self.check_indexes()
         self.check_workflows()
