@@ -44,6 +44,8 @@
    направлениях для scope задачи (в том числе обосновать отсутствие влияния).
    Для ревизии архитектуры и документации применять
    [WF-21](docs/development/PLAYBOOK.md#wf-21-architecture-and-documentation-audit).
+   Проверить evidence обязательного gate TODO, в том числе без запроса на
+   закрытие, можно по read-only части [WF-08](docs/development/PLAYBOOK.md#wf-08-validate-and-close).
    Правила evidence — [EVIDENCE_POLICY](docs/development/EVIDENCE_POLICY.md).
 
 ## Непереговорные правила

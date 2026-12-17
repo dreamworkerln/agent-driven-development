@@ -28,7 +28,7 @@
 | Завести задачу | [WF-05](#wf-05-create-task) |
 | Согласовать design | [WF-06](#wf-06-accept-design) |
 | Реализовать TODO | [WF-07](#wf-07-implement-task) |
-| Проверить/закрыть TODO | [WF-08](#wf-08-validate-and-close) |
+| Проверить evidence или обязательный gate TODO; подтвердить или закрыть TODO | [WF-08](#wf-08-validate-and-close) |
 | Провести эксперимент | [WF-09](#wf-09-experiment) |
 | Code review | [WF-10](#wf-10-code-review) |
 | ИАР, полный или scoped | [WF-11](#wf-11-engineering-audit) |
@@ -346,7 +346,7 @@ python3 tools/tasks.py index
 
 ### Trigger
 
-Разрешённая проверка/приёмка существующей TODO.
+Разрешённая проверка evidence, gate или приёмка существующей TODO.
 
 ### Required reading
 
@@ -362,7 +362,17 @@ python3 tools/tasks.py index
 
 ### Procedure
 
-Сохранить compact evidence (факты, результат и limits, не только PASS), заполнить validation_gates и агрегат verification по policy. Если применимо:
+Если нужно проверить уже приложенное evidence, начать с TODO, обязательного
+gate и связанного compact record. При разрешённой локальной проверке запустить
+read-only команду `tasks.py evidence <TODO-ID>` для фактического ID, даже если
+закрытие не запрошено. При необходимости проверить хеши через `--hash`.
+Ограничения доступа к внешним путям остаются в силе. Сохранить в отчёте
+точную диагностику и код завершения. При недоступности применить WF-20.
+Такой запрос не требует нового тестового прогона или записи в TODO.
+
+Для разрешённого нового прогона или приёмки сохранить compact evidence
+(факты, результат и limits, не только PASS), заполнить validation_gates и
+агрегат verification по policy. Примеры read-only команд:
 
 ```sh
 python3 tools/tasks.py evidence TODO_042
@@ -777,7 +787,15 @@ Compact REVIEW, index, checks и отчёт; chat-only — вывод в чат 
 
 ### Procedure
 
-Проверить фактическую local config и доступ, не считать offline доказательством удаления. Обычный check может пройти при внешнем SKIPPED; явная evidence ID [--hash] не подтверждает недоступное. Зафиксировать реальные limits и impact.
+В пределах разрешённого доступа проверить фактическую local config и
+запустить read-only evidence-команду для конкретного TODO или REVIEW по
+[TOOLING](TOOLING.md). Обычный check может пройти при внешнем SKIPPED.
+Если scoped-проверка сообщает, что хранилище не настроено, указать имя
+хранилища и зафиксировать SKIPPED/неполную проверку (код 2, если нет
+подтверждённых ошибок). Это наблюдение о доступе в текущей среде.
+Подтверждённое отсутствие артефакта при доступном mapping и несовпадение
+хеша имеют отдельные диагностики. Если evidence-команда не разрешена,
+указать, какая проверка осталась невыполненной.
 
 ### Checkpoints
 
