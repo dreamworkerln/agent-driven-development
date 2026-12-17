@@ -22,7 +22,11 @@
    specs/contracts, requirements/ADR и исходники/тесты. При необходимости
    [ARCHITECTURE](docs/ARCHITECTURE.md) и [docs index](docs/README.md).
    Не загружать несвязанный контекст; читать все применимые ограничения.
-4. Перед новым механизмом выполнить [Reuse Before Invention](docs/development/WORKFLOW.md#reuse-before-invention).
+4. Для проекта нового механизма или изменения архитектуры открыть
+   [WF-04](docs/development/PLAYBOOK.md#wf-04-design-system), в том числе
+   если запрошен только проект решения в чате. Поиск существующего механизма
+   выполнить по [WF-03](docs/development/PLAYBOOK.md#wf-03-architecture-discovery)
+   и [Reuse Before Invention](docs/development/WORKFLOW.md#reuse-before-invention).
    Отсутствие записи в карте не доказывает отсутствия реализации:
    адресный поиск по коду. Перед существенной реализацией — Consistency Gate,
    затем согласованный scope и AC, разрешение на действие. Новый механизм
