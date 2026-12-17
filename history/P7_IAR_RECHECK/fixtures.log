@@ -1,0 +1,86 @@
+
+f001-anchor
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f001 check
+29 Markdown documents; 0 errors; 0 warnings; 0 skipped
+exit=0 expected=0
+
+f001-document
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f001 check
+29 Markdown documents; 0 errors; 0 warnings; 0 skipped
+exit=0 expected=0
+
+f001-original-negative
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f001 check
+ERROR: ACOV-L0-ROUTE AGENTS.md:1: workflow selection: required link to docs/development/PLAYBOOK.md missing or invalid
+29 Markdown documents; 1 errors; 0 warnings; 0 skipped
+exit=1 expected=1
+
+f001-unreadable-playbook
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f001 check
+SKIPPED: docs/development/PLAYBOOK.md: [Errno 13] Permission denied: '/tmp/tmp.22mRRJX7yg/f001/docs/development/PLAYBOOK.md'
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:1: mandatory normative document unreadable
+ERROR: ACOV-L0-ROUTE AGENTS.md:1: workflow selection: required link to docs/development/PLAYBOOK.md missing or invalid
+SKIPPED: ACOV-UNAVAILABLE AGENTS.md:1: L0 reachability of docs/development/PLAYBOOK.md unknown
+SKIPPED: ACOV-UNAVAILABLE docs/development/README.md:1: required link to docs/development/PLAYBOOK.md cannot be confirmed
+SKIPPED: AGENTS.md:7: docs/development/PLAYBOOK.md#выбор-сценария: unsupported/unscanned anchor
+SKIPPED: AGENTS.md:20: docs/development/PLAYBOOK.md#wf-08-validate-and-close: unsupported/unscanned anchor
+SKIPPED: AGENTS.md:31: docs/development/PLAYBOOK.md#wf-04-design-system: unsupported/unscanned anchor
+SKIPPED: AGENTS.md:33: docs/development/PLAYBOOK.md#wf-03-architecture-discovery: unsupported/unscanned anchor
+SKIPPED: AGENTS.md:51: docs/development/PLAYBOOK.md#wf-21-architecture-and-documentation-audit: unsupported/unscanned anchor
+SKIPPED: docs/development/DOCUMENTATION.md:182: PLAYBOOK.md#wf-21-architecture-and-documentation-audit: unsupported/unscanned anchor
+SKIPPED: docs/development/REVIEWER.md:73: PLAYBOOK.md#wf-21-architecture-and-documentation-audit: unsupported/unscanned anchor
+SKIPPED: docs/development/REVIEW_MANAGEMENT_POLICY.md:86: PLAYBOOK.md#wf-21-architecture-and-documentation-audit: unsupported/unscanned anchor
+SKIPPED: docs/development/TOOLING.md:88: PLAYBOOK.md#wf-21-architecture-and-documentation-audit: unsupported/unscanned anchor
+SKIPPED: docs/development/WORKFLOW.md:94: PLAYBOOK.md#wf-21-architecture-and-documentation-audit: unsupported/unscanned anchor
+29 Markdown documents; 1 errors; 0 warnings; 14 skipped
+exit=1 expected=2
+MISMATCH, expected pattern: SKIPPED: ACOV-UNAVAILABLE .*PLAYBOOK.md
+
+f002-original-control
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f002 check
+ERROR: ACOV-L0-ROUTE AGENTS.md:1: REVIEW_INVENTORY.md unreachable from AGENTS.md
+30 Markdown documents; 1 errors; 0 warnings; 0 skipped
+exit=1 expected=1
+
+f002-original-mutation
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f002 check
+ERROR: ACOV-L0-ROUTE AGENTS.md:1: REVIEW_INVENTORY.md unreachable from AGENTS.md
+SKIPPED: PROGRESS.md:23: docs/README.md#overview%2Eextra: unsupported/unscanned anchor
+30 Markdown documents; 1 errors; 0 warnings; 1 skipped
+exit=1 expected=1
+
+f002-confirmed
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f002 check
+SKIPPED: PROGRESS.md:23: docs/README.md#overview%2Eextra: unsupported/unscanned anchor
+30 Markdown documents; 0 errors; 0 warnings; 1 skipped
+exit=0 expected=0
+
+f002-tentative-bridge
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f002 check
+SKIPPED: ACOV-UNAVAILABLE AGENTS.md:1: L0 reachability of REVIEW_INVENTORY.md unknown
+SKIPPED: PROGRESS.md:23: docs/README.md#overview%2Eextra: unsupported/unscanned anchor
+SKIPPED: PROGRESS.md:25: project/BRIDGE.md#overview%2Eextra: unsupported/unscanned anchor
+30 Markdown documents; 0 errors; 0 warnings; 3 skipped
+exit=2 expected=2
+
+f002-unreadable-bridge
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f002 check
+SKIPPED: ACOV-UNAVAILABLE AGENTS.md:1: L0 reachability of REVIEW_INVENTORY.md unknown
+SKIPPED: PROGRESS.md:23: docs/README.md#overview%2Eextra: unsupported/unscanned anchor
+SKIPPED: PROGRESS.md:25: project/BRIDGE.md#overview%2Eextra: unsupported/unscanned anchor
+30 Markdown documents; 0 errors; 0 warnings; 3 skipped
+exit=2 expected=2
+
+f002-error-priority
+$ python3 -B starter/tools/docs.py --root /tmp/tmp.22mRRJX7yg/f002 check
+ERROR: ACOV-NORM-MISSING docs/development/BUILD.md:1: mandatory normative document absent or invalid
+SKIPPED: ACOV-UNAVAILABLE AGENTS.md:1: L0 reachability of REVIEW_INVENTORY.md unknown
+ERROR: ACOV-INDEX docs/development/README.md:1: required link to docs/development/BUILD.md missing or invalid
+SKIPPED: PROGRESS.md:23: docs/README.md#overview%2Eextra: unsupported/unscanned anchor
+SKIPPED: PROGRESS.md:25: project/BRIDGE.md#overview%2Eextra: unsupported/unscanned anchor
+ERROR: docs/development/PLAYBOOK.md:353: BUILD.md: missing target
+ERROR: docs/development/PLAYBOOK.md:404: BUILD.md: missing target
+ERROR: docs/development/README.md:11: BUILD.md: missing target
+29 Markdown documents; 5 errors; 0 warnings; 3 skipped
+exit=1 expected=1
+mismatches=1

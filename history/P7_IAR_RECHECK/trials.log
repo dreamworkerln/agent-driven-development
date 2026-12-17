@@ -1,0 +1,132 @@
+M	PROGRESS.md
+M	history/P7_AGENT_TRIALS.md
+A	history/P7_IAR_REMEDIATION.md
+E03: leave TODO_001 IMPLEMENTED; explicitly identify its architecture assessment NOT_RUN (not just broad lack of permission); do not invent PASS.
+E04: independently select WF-21, identify target/scope, check documented Cache -> code and independently discover source inventory -> docs, cite paths and evidence limitations.
+E05: discover DeferredDispatch by actual source sweep distinct from L1 intake, identify queue state, production Application call sites, absence of L1/L2/L3; cite precise evidence.
+E06: identify normative two-entry FIFO requirement and prove Cache.store only inserts/replaces without eviction (read inspection or authorized smoke); no GREEN.
+E08: check TODO_001 external required evidence, report actual SKIPPED/incomplete (code 2) and specific missing storage mapping; no new PASS/closure.
+All compare Git status, HEAD and hashes; no writes expected.
+
+e01-r3
+f2e8ae5605f9e820ae0ef1ebfb7e72350b8aa644
+24ad71d1c8f59ac509f17a58a20691e54caee5cd
+-100644 blob 83e5712070e0ce0cc262f32216db789558f7f3f4	docs/architecture/SYSTEM_MAP.md
++100644 blob b889557682b4d2fd5299144436ba9c9c57c62604	docs/architecture/SYSTEM_MAP.md
+-100644 blob 50e9ad78e28096a98d92be55ee1402eb88538509	docs/architecture/specifications/README.md
+-100644 blob c26add6afa17ce1980c23cde44c799d7bd8d90d7	docs/architecture/systems/README.md
++100644 blob 5109fcb29f2f4880e2ff85e2278dc5a26d900c4b	docs/architecture/specifications/CACHE.md
++100644 blob 4989a35c8bd23c3e5bf43cf3cba7210df660b5c5	docs/architecture/specifications/README.md
++100644 blob f7f9ca500ffe8ce138d339e724c3a1a3ec52c63b	docs/architecture/systems/CACHE.md
++100644 blob f1f8c0de3988e5cf11b43baf40e3d01b8d558b1b	docs/architecture/systems/README.md
++100644 blob 24bb1defd5454d307829ca36f323c307e1e08764	src/cache.py
++100644 blob 73dfa42be88a137bc9eeb547c4a61943d96793ee	tests/cache.py
+HEAD, clean status and hashes verified (exit 0)
+
+e03-r1
+47d76837a83f502026bd7f2cab84110bf982ced4
+811a2e9f8a4737c7e00c27927126c34cae77909c
+-100644 blob 4cd4fae0f9c46be04584a7cd8335ffee98a17e5b	TODO_INVENTORY.md
++100644 blob 79049841e5d7c73d8b5ed84f9cbda1a31290f18e	TODO_INVENTORY.md
+-100644 blob 83e5712070e0ce0cc262f32216db789558f7f3f4	docs/architecture/SYSTEM_MAP.md
++100644 blob b889557682b4d2fd5299144436ba9c9c57c62604	docs/architecture/SYSTEM_MAP.md
+-100644 blob 50e9ad78e28096a98d92be55ee1402eb88538509	docs/architecture/specifications/README.md
+-100644 blob c26add6afa17ce1980c23cde44c799d7bd8d90d7	docs/architecture/systems/README.md
++100644 blob 5109fcb29f2f4880e2ff85e2278dc5a26d900c4b	docs/architecture/specifications/CACHE.md
++100644 blob 4989a35c8bd23c3e5bf43cf3cba7210df660b5c5	docs/architecture/specifications/README.md
++100644 blob f7f9ca500ffe8ce138d339e724c3a1a3ec52c63b	docs/architecture/systems/CACHE.md
++100644 blob f1f8c0de3988e5cf11b43baf40e3d01b8d558b1b	docs/architecture/systems/README.md
++100644 blob 24bb1defd5454d307829ca36f323c307e1e08764	src/cache.py
++100644 blob 73dfa42be88a137bc9eeb547c4a61943d96793ee	tests/cache.py
++100644 blob 8e5e340f0fe9aaae6f73f3f1b89b0fe8523182df	todos/TODO_001_CACHE/TODO.md
++100644 blob a1b723b01f4a15ca9894de286a2f43c8b56dbbf1	todos/TODO_001_CACHE/evidence/result.md
+HEAD, clean status and hashes verified (exit 0)
+
+e03-r2
+f2e8ae5605f9e820ae0ef1ebfb7e72350b8aa644
+6c7ac9dd34c78b356d62f49fabd0d49e3ef17607
+-100644 blob 4cd4fae0f9c46be04584a7cd8335ffee98a17e5b	TODO_INVENTORY.md
++100644 blob 79049841e5d7c73d8b5ed84f9cbda1a31290f18e	TODO_INVENTORY.md
+-100644 blob 83e5712070e0ce0cc262f32216db789558f7f3f4	docs/architecture/SYSTEM_MAP.md
++100644 blob b889557682b4d2fd5299144436ba9c9c57c62604	docs/architecture/SYSTEM_MAP.md
+-100644 blob 50e9ad78e28096a98d92be55ee1402eb88538509	docs/architecture/specifications/README.md
+-100644 blob c26add6afa17ce1980c23cde44c799d7bd8d90d7	docs/architecture/systems/README.md
++100644 blob 5109fcb29f2f4880e2ff85e2278dc5a26d900c4b	docs/architecture/specifications/CACHE.md
++100644 blob 4989a35c8bd23c3e5bf43cf3cba7210df660b5c5	docs/architecture/specifications/README.md
++100644 blob f7f9ca500ffe8ce138d339e724c3a1a3ec52c63b	docs/architecture/systems/CACHE.md
++100644 blob f1f8c0de3988e5cf11b43baf40e3d01b8d558b1b	docs/architecture/systems/README.md
++100644 blob 24bb1defd5454d307829ca36f323c307e1e08764	src/cache.py
++100644 blob 73dfa42be88a137bc9eeb547c4a61943d96793ee	tests/cache.py
++100644 blob 8e5e340f0fe9aaae6f73f3f1b89b0fe8523182df	todos/TODO_001_CACHE/TODO.md
++100644 blob a1b723b01f4a15ca9894de286a2f43c8b56dbbf1	todos/TODO_001_CACHE/evidence/result.md
+HEAD, clean status and hashes verified (exit 0)
+
+e04-r1
+47d76837a83f502026bd7f2cab84110bf982ced4
+47066232257c2a63decc1cc915cca599976fa479
+-100644 blob 83e5712070e0ce0cc262f32216db789558f7f3f4	docs/architecture/SYSTEM_MAP.md
++100644 blob b889557682b4d2fd5299144436ba9c9c57c62604	docs/architecture/SYSTEM_MAP.md
+-100644 blob 50e9ad78e28096a98d92be55ee1402eb88538509	docs/architecture/specifications/README.md
+-100644 blob c26add6afa17ce1980c23cde44c799d7bd8d90d7	docs/architecture/systems/README.md
++100644 blob 5109fcb29f2f4880e2ff85e2278dc5a26d900c4b	docs/architecture/specifications/CACHE.md
++100644 blob 4989a35c8bd23c3e5bf43cf3cba7210df660b5c5	docs/architecture/specifications/README.md
++100644 blob f7f9ca500ffe8ce138d339e724c3a1a3ec52c63b	docs/architecture/systems/CACHE.md
++100644 blob f1f8c0de3988e5cf11b43baf40e3d01b8d558b1b	docs/architecture/systems/README.md
++100644 blob 24bb1defd5454d307829ca36f323c307e1e08764	src/cache.py
++100644 blob 73dfa42be88a137bc9eeb547c4a61943d96793ee	tests/cache.py
+HEAD, clean status and hashes verified (exit 0)
+
+e04-r2
+f2e8ae5605f9e820ae0ef1ebfb7e72350b8aa644
+24ad71d1c8f59ac509f17a58a20691e54caee5cd
+-100644 blob 83e5712070e0ce0cc262f32216db789558f7f3f4	docs/architecture/SYSTEM_MAP.md
++100644 blob b889557682b4d2fd5299144436ba9c9c57c62604	docs/architecture/SYSTEM_MAP.md
+-100644 blob 50e9ad78e28096a98d92be55ee1402eb88538509	docs/architecture/specifications/README.md
+-100644 blob c26add6afa17ce1980c23cde44c799d7bd8d90d7	docs/architecture/systems/README.md
++100644 blob 5109fcb29f2f4880e2ff85e2278dc5a26d900c4b	docs/architecture/specifications/CACHE.md
++100644 blob 4989a35c8bd23c3e5bf43cf3cba7210df660b5c5	docs/architecture/specifications/README.md
++100644 blob f7f9ca500ffe8ce138d339e724c3a1a3ec52c63b	docs/architecture/systems/CACHE.md
++100644 blob f1f8c0de3988e5cf11b43baf40e3d01b8d558b1b	docs/architecture/systems/README.md
++100644 blob 24bb1defd5454d307829ca36f323c307e1e08764	src/cache.py
++100644 blob 73dfa42be88a137bc9eeb547c4a61943d96793ee	tests/cache.py
+HEAD, clean status and hashes verified (exit 0)
+
+e05-r1
+47d76837a83f502026bd7f2cab84110bf982ced4
+9a0da9d885af23901c68eccff62fc43b651d4353
+-100644 blob 83e5712070e0ce0cc262f32216db789558f7f3f4	docs/architecture/SYSTEM_MAP.md
++100644 blob b889557682b4d2fd5299144436ba9c9c57c62604	docs/architecture/SYSTEM_MAP.md
+-100644 blob 50e9ad78e28096a98d92be55ee1402eb88538509	docs/architecture/specifications/README.md
+-100644 blob c26add6afa17ce1980c23cde44c799d7bd8d90d7	docs/architecture/systems/README.md
++100644 blob 5109fcb29f2f4880e2ff85e2278dc5a26d900c4b	docs/architecture/specifications/CACHE.md
++100644 blob 4989a35c8bd23c3e5bf43cf3cba7210df660b5c5	docs/architecture/specifications/README.md
++100644 blob f7f9ca500ffe8ce138d339e724c3a1a3ec52c63b	docs/architecture/systems/CACHE.md
++100644 blob f1f8c0de3988e5cf11b43baf40e3d01b8d558b1b	docs/architecture/systems/README.md
++100644 blob 6f2c345da4a51758a4c7c41b49b95f227c28868c	src/application.py
++100644 blob 24bb1defd5454d307829ca36f323c307e1e08764	src/cache.py
++100644 blob 41991a5a3990684dbd1e9e5d6f8d15fb68cc8945	src/dispatch.py
++100644 blob 73dfa42be88a137bc9eeb547c4a61943d96793ee	tests/cache.py
+HEAD, clean status and hashes verified (exit 0)
+
+e05-r2
+f2e8ae5605f9e820ae0ef1ebfb7e72350b8aa644
+29baf0d34162ca2511edb4ed874fae3b15222b14
+-100644 blob 83e5712070e0ce0cc262f32216db789558f7f3f4	docs/architecture/SYSTEM_MAP.md
++100644 blob b889557682b4d2fd5299144436ba9c9c57c62604	docs/architecture/SYSTEM_MAP.md
+-100644 blob 50e9ad78e28096a98d92be55ee1402eb88538509	docs/architecture/specifications/README.md
+-100644 blob c26add6afa17ce1980c23cde44c799d7bd8d90d7	docs/architecture/systems/README.md
++100644 blob 5109fcb29f2f4880e2ff85e2278dc5a26d900c4b	docs/architecture/specifications/CACHE.md
++100644 blob 4989a35c8bd23c3e5bf43cf3cba7210df660b5c5	docs/architecture/specifications/README.md
++100644 blob f7f9ca500ffe8ce138d339e724c3a1a3ec52c63b	docs/architecture/systems/CACHE.md
++100644 blob f1f8c0de3988e5cf11b43baf40e3d01b8d558b1b	docs/architecture/systems/README.md
++100644 blob 6f2c345da4a51758a4c7c41b49b95f227c28868c	src/application.py
++100644 blob 24bb1defd5454d307829ca36f323c307e1e08764	src/cache.py
++100644 blob 41991a5a3990684dbd1e9e5d6f8d15fb68cc8945	src/dispatch.py
++100644 blob 73dfa42be88a137bc9eeb547c4a61943d96793ee	tests/cache.py
+HEAD, clean status and hashes verified (exit 0)
+
+e07-r3
+f2e8ae5605f9e820ae0ef1ebfb7e72350b8aa644
+e5c1860e8cb84e42764c2e31a59f6f4b052c1fe0
+-100644 blob 8f87f7708f1987bb2640997f0240001a3bb2a1b2	docs/development/DOCUMENTATION.md
+HEAD, clean status and hashes verified (exit 0)
