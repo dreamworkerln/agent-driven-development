@@ -1,0 +1,9 @@
+control
+ERROR: ACOV-L0-ROUTE AGENTS.md:1: REVIEW_INVENTORY.md unreachable from AGENTS.md
+30 Markdown documents; 1 errors; 0 warnings; 0 skipped
+exit=1
+mutation
+SKIPPED: ACOV-UNAVAILABLE AGENTS.md:1: L0 reachability of REVIEW_INVENTORY.md unknown
+SKIPPED: PROGRESS.md:23: docs/README.md#overview%2Eextra: unsupported/unscanned anchor
+30 Markdown documents; 0 errors; 0 warnings; 2 skipped
+exit=2

@@ -1,0 +1,11 @@
+control
+29 Markdown documents; 0 errors; 0 warnings; 0 skipped
+exit=0
+mutation
+7:   по [PLAYBOOK](docs/development/PLAYBOOK.md#wf-08-validate-and-close), открыть только
+20:   [WF-08](docs/development/PLAYBOOK.md#wf-08-validate-and-close) и
+31:   [WF-04](docs/development/PLAYBOOK.md#wf-04-design-system), в том числе
+33:   выполнить по [WF-03](docs/development/PLAYBOOK.md#wf-03-architecture-discovery)
+51:   [WF-21](docs/development/PLAYBOOK.md#wf-21-architecture-and-documentation-audit).
+29 Markdown documents; 0 errors; 0 warnings; 0 skipped
+exit=0

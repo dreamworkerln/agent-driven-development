@@ -1,0 +1,28 @@
+known ADR, no TODO records
+ADR-001 [Accepted] docs/adr/ADR-001-example.md
+INFO: no related TODO records
+exit=0
+unknown ADR
+ERROR: ACOV-ADR-REF: ADR-002: ACOV-ADR-REF: unknown ADR ADR-002
+exit=1
+permission failure ADR
+SKIPPED: ACOV-UNAVAILABLE: ADR-001: [Errno 13] Permission denied: '/tmp/tmp.WlcnQqIZQC/docs/adr/ADR-001-example.md'
+exit=2
+unreadable normative file
+SKIPPED: docs/development/WORKFLOW.md: [Errno 13] Permission denied: '/tmp/tmp.WlcnQqIZQC/docs/development/WORKFLOW.md'
+SKIPPED: ACOV-UNAVAILABLE docs/development/WORKFLOW.md:1: mandatory normative document unreadable
+SKIPPED: ACOV-UNAVAILABLE AGENTS.md:1: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE AGENTS.md:1: L0 reachability of docs/development/WORKFLOW.md unknown
+SKIPPED: ACOV-UNAVAILABLE docs/development/README.md:1: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:132: WF-02: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:166: WF-03: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:202: WF-04: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:283: WF-06: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:317: WF-07: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:351: WF-08: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:640: WF-16: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:742: WF-19: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: ACOV-UNAVAILABLE docs/development/PLAYBOOK.md:818: WF-21: required link to docs/development/WORKFLOW.md cannot be confirmed
+SKIPPED: AGENTS.md:34: docs/development/WORKFLOW.md#reuse-before-invention: unsupported/unscanned anchor
+29 Markdown documents; 0 errors; 0 warnings; 15 skipped
+exit=2
