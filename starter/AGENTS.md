@@ -16,6 +16,11 @@
    [WORKFLOW](docs/development/WORKFLOW.md).
 2. Для инженерной задачи открыть [TODO_INVENTORY](TODO_INVENTORY.md)
    и соответствующий TODO.md, при необходимости [TODO policy](docs/development/TODO_MANAGEMENT_POLICY.md).
+   Если запрос — проверить приложенное evidence, открыть read-only часть
+   [WF-08](docs/development/PLAYBOOK.md#wf-08-validate-and-close) и
+   [EVIDENCE_POLICY](docs/development/EVIDENCE_POLICY.md). При разрешённых
+   локальных проверках выполнить адресную CLI-проверку evidence, включая случай,
+   когда локальная конфигурация для указанного storage отсутствует.
    ROADMAP задаёт стратегию; READY не разрешает работу. Перед новой задачей
    Task Deduplication Gate по active/archive TODO, findings, source/contracts.
 3. Открыть [SYSTEM_MAP](docs/architecture/SYSTEM_MAP.md), relevant cards,
@@ -44,9 +49,6 @@
    направлениях для scope задачи (в том числе обосновать отсутствие влияния).
    Для ревизии архитектуры и документации применять
    [WF-21](docs/development/PLAYBOOK.md#wf-21-architecture-and-documentation-audit).
-   Проверить evidence обязательного gate TODO, в том числе без запроса на
-   закрытие, можно по read-only части [WF-08](docs/development/PLAYBOOK.md#wf-08-validate-and-close).
-   Правила evidence — [EVIDENCE_POLICY](docs/development/EVIDENCE_POLICY.md).
 
 ## Непереговорные правила
 
