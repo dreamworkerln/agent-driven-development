@@ -223,8 +223,10 @@ class EvidenceCatalog:
         for record in list(self.store.records.values()) + list(self.store.reviews.values()):
             try:
                 self.collect(record.path)
-            except (ValueError, OSError, RuntimeError) as exc:
+            except (FileNotFoundError, NotADirectoryError, ValueError, RuntimeError) as exc:
                 self.store.error(record.id, exc)
+            except OSError as exc:
+                self.store.diagnostics.add('SKIPPED', f'ACOV-UNAVAILABLE {record.id}: {exc}', incomplete=True)
 
     def verify(self, record, hashed):
         diagnostics = Diagnostics()

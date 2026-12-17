@@ -1395,3 +1395,12 @@ were performed here. Preserve the existing matrix and evidence; F006
 identifies an exact X07 diagnostic mismatch rather than changing the oracle.
 Owner decision required before remediation; repeat affected and full
 regression checks on the actual corrected candidate before advancing.
+
+## P7.6.2 — F001–F007 и повторная проверка
+
+Исходный снимок `c0ad477`. При выполнении новых и уточнённых отрицательных
+проверок на нём 10 методов обнаружили 16 расхождений с учётом subtests.
+После исправлений 62/62 PASS в адресном наборе и 182/182 PASS в полной
+регрессии (Python 3.10.12, 84.279 s). Все три проверки чистого starter
+завершились с кодом 0. Наблюдения, контроли и область вывода в
+[повторном SELF_REVIEW](history/SELF_REVIEW_P7_RECHECK.md).

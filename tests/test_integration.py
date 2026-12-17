@@ -282,7 +282,7 @@ class IntegrationTest(unittest.TestCase):
         self.write(name, document(migrated, old_body))
         for tool in ('tasks', 'reviews'):
             out = self.cli(tool, 'check', code=1)
-            self.assertIn('ACOV-TODO-CLOSURE', out)
+            self.assertIn('ACOV-TODO-SCHEMA', out)
             self.assertIn('TODO_001', out)
         self.assertEqual(review.read_bytes(), original_review)
 

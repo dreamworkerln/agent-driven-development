@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 from common import ContractError, Diagnostics, project_root
 from architecture_support import (inspect_architecture, inspect_normative_routes,
                                   ADR_NAME, adr_path_id, adr_status)
-from markdown_support import (Markdown, local_destination, local_link,
+from markdown_support import (Markdown, local_link,
                               supported_anchor)
 
 ENTRY_FILES = ('AGENTS.md', 'ROADMAP.md', 'PROGRESS.md', 'docs/README.md',
@@ -79,6 +79,10 @@ def inspect(root):
         except OSError as exc:
             unreadable.add(path)
             diagnostics.add('SKIPPED', f'{path.relative_to(root)}: {exc}', incomplete=True)
+    catalog = inspect_architecture(root, parsed, diagnostics)
+    project_documents = inspect_normative_routes(root, parsed, diagnostics, unreadable, catalog)
+    parsed.update(project_documents)
+    documents.update(project_documents)
     edges = defaultdict(set)
     ids = {}
     for path, md in parsed.items():
@@ -133,22 +137,28 @@ def inspect(root):
             except ContractError as exc:
                 diagnostics.add('ERROR', f'{rel}: {exc}')
             if metadata['Status'] == ['Superseded']:
-                targets = []
+                replacement_found = False
                 for number, raw in md.link_uses():
                     if number not in replacement_lines:
                         continue
                     try:
-                        target = local_destination(root, path, raw)
-                        if (target in parsed and target != path
-                                and target.is_relative_to(root / 'docs/adr')
-                                and ADR_NAME.fullmatch(target.name)):
-                            targets.append(target)
-                    except (ValueError, OSError):
-                        pass
-                if not targets:
+                        target, _ = local_link(root, path, raw, reject_symlinks=True,
+                                               directory_index=False)
+                        if target is None or target == path or target.parent != root / 'docs/adr':
+                            continue
+                        adr_path_id(target)
+                        if target in unreadable:
+                            replacement_found = True  # The read failure already marks the check incomplete.
+                        elif target in parsed:
+                            adr_status(parsed[target])
+                            replacement_found = True
+                    except ValueError:
+                        continue
+                    except OSError:
+                        # Ordinary link validation already reported incomplete target resolution.
+                        replacement_found = True
+                if not replacement_found:
                     diagnostics.add('ERROR', f'{rel}: Superseded ADR requires a local replacement ADR link')
-    catalog = inspect_architecture(root, parsed, diagnostics)
-    inspect_normative_routes(root, parsed, diagnostics, unreadable, catalog)
     # Preserve architecture reachability. Managed task/review records are
     # discovered independently, not required to be linked by docs indexes.
     queue = deque(sorted(entrypoints))

@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from architecture_support import (ArchitectureCatalog, Mechanism, MAP, MECHANISM_ID, FIELDS, adr_id,
-                                  adr_path_id, adr_status, meaningful, mechanism_rows,
+                                  adr_path_id, adr_status, meaningful, has_section_content, mechanism_rows,
                                   section_end)
 from common import ContractError, fields, managed_path, nonempty_string
 from markdown_support import Markdown, local_link, supported_anchor
@@ -69,7 +69,7 @@ def validate_architecture_metadata(m):
                code, 'invalid legacy baseline/reason')
         demand(m['execution'] == 'CLOSED' and ac['impact'] == 'UNASSESSED' and
                not seen and ac['result'] == 'NOT_RUN' and 'assessment' not in ac,
-               'ACOV-TODO-CLOSURE', 'legacy is only for historical CLOSED without assessment')
+               code, 'legacy is only for historical CLOSED without assessment')
     else:
         demand(m['execution'] != 'CLOSED' or ac['result'] == 'PASS' and ac['impact'] != 'UNASSESSED',
                'ACOV-TODO-CLOSURE', 'CLOSED requires eligible Architecture Coverage PASS')
@@ -217,8 +217,7 @@ class TaskArchitecture:
         matches = [h for h, slug in md.heading_anchors() if slug == anchor and h.title == 'Architecture Coverage']
         demand(len(matches) == 1, code, 'assessment must point to Architecture Coverage heading')
         h = matches[0]
-        demand(any(h.line < n < section_end(md, h) and meaningful(line) and not re.match(r'^#{1,6}\s', line)
-                   for n, line in md.prose), code, 'empty assessment or placeholder')
+        demand(has_section_content(md, h.line, section_end(md, h)), code, 'empty assessment or placeholder')
         self.assessments[record.id] = target
 
     def check(self, record):

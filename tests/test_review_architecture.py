@@ -79,6 +79,24 @@ class ArchitectureProfileTest(unittest.TestCase):
         self.invalid(profile(), BODY + table().replace('Actual scope and limits', '') + INVENTORY)
         parsed(profile(status='IN_PROGRESS', verdict='NOT_ISSUED'), BASE + table(dict.fromkeys(DIRECTIONS, 'NOT_CHECKED')))
 
+
+    def test_profile_requires_visible_inventory_and_exclusion_reason(self):
+        m = profile(verdict='GREEN')
+        for body in ('### Registered mechanisms\n### Discovered mechanisms', '- TBD', '[unused]: detail.md'):
+            with self.subTest(body=body):
+                self.invalid(m, GREEN_BODY + table() + '\n## Mechanism inventory\n\n' + body)
+        parsed(m, GREEN_BODY + table() + '\n## Mechanism inventory\n\n[Inventory](detail.md)')
+
+    def test_profile_requires_exclusion_reason(self):
+        m = profile(verdict='GREEN')
+        self.invalid(m, GREEN_BODY + table({'ADR_TODO': 'NOT_APPLICABLE'}).replace(
+            '| ADR_TODO | Scoped review | NOT_APPLICABLE | Actual scope and limits |',
+            '| ADR_TODO | - | NOT_APPLICABLE | - |') + INVENTORY)
+
+    def test_profile_rejects_malformed_duplicate_row(self):
+        duplicate = 'DOC_TO_CODE | Scoped review | NOT_CHECKED | Actual limits |\n'
+        self.invalid(profile(verdict='GREEN'), GREEN_BODY + table() + duplicate + INVENTORY)
+
     def test_ordinary_architecture_review_remains_compatible(self):
         parsed(metadata(type='ARCHITECTURE_REVIEW'), BODY)
         parsed(metadata(type='ARCHITECTURE_REVIEW'), BODY, archived=True)

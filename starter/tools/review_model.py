@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 import re
 from urllib.parse import quote
 
+from architecture_support import cells, has_section_content, meaningful
 from common import ContractError, fields, nonempty_string, replace_generated, strict_object, valid_date
 from markdown_support import Markdown
 from record_support import id_number
@@ -145,10 +146,14 @@ def finding_labels(md, start, end):
         require(label in seen, f'missing finding label {label}')
 
 
-def coverage_table(md):
-    lines = [line.strip() for _, line in body_section(md, 'Audit Coverage') if line.strip().startswith('|')]
-    require(len(lines) >= 3, 'Audit Coverage requires table header, separator and rows')
-    rows = [[c.strip() for c in re.split(r'(?<!\\)\|', l.strip('|'))] for l in lines]
+def coverage_table(md, *, strict=False):
+    lines = body_section(md, 'Audit Coverage')
+    if strict:
+        rows = [cells(line) for _, line in lines if line.strip()]
+    else:
+        rows = [[c.strip() for c in re.split(r'(?<!\\)\|', line.strip().strip('|'))]
+                for _, line in lines if line.strip().startswith('|')]
+    require(len(rows) >= 3, 'Audit Coverage requires table header, separator and rows')
     require(all(len(row) == 4 and all(row) for row in rows), 'Audit Coverage: expected four nonempty columns')
     require(all(re.fullmatch(r':?-{3,}:?', c) for c in rows[1]), 'Audit Coverage: invalid table separator')
     for row in rows[2:]:
@@ -159,12 +164,14 @@ def coverage_table(md):
 def architecture_coverage_table(m, md):
     """Validate declared coverage, not the truth of the audit or its verdict."""
     try:
-        rows = coverage_table(md)
+        rows = coverage_table(md, strict=True)
         require(tuple(rows[0]) == COVERAGE_HEADER, 'Audit Coverage: invalid profile header')
         seen = set()
         for direction, method, status, evidence in rows[2:]:
             require(direction not in seen, f'duplicate direction {direction}')
             seen.add(direction)
+            if status in {'NOT_APPLICABLE', 'OUT_OF_SCOPE'}:
+                require(meaningful(evidence), f'{direction}: exclusion requires an explicit reason')
             if direction in ARCHITECTURE_DIRECTIONS:
                 require(not (m['audit_scope'] == 'FULL' and status == 'OUT_OF_SCOPE'),
                         f'{direction}: FULL cannot exclude mandatory direction')
@@ -177,7 +184,8 @@ def architecture_coverage_table(m, md):
         missing = set(ARCHITECTURE_DIRECTIONS) - seen
         require(not missing, 'missing directions: ' + ', '.join(sorted(missing)))
         if m['status'] == 'COMPLETE':
-            body_section(md, 'Mechanism inventory')
+            require(has_section_content(md, *md.section('Mechanism inventory')),
+                    'Mechanism inventory: empty section or placeholder')
     except ContractError as exc:
         raise ContractError(f'ACOV-REVIEW-PROFILE: {exc}') from exc
 

@@ -97,6 +97,44 @@ class TaskArchitectureTest(unittest.TestCase):
                 self.task(body=body, architecture_coverage=coverage(assessment=ref))
                 self.diagnostics('ACOV-TODO-SCHEMA', 'TODO_001')
 
+
+    def test_closed_assessment_requires_visible_content(self):
+        for body in ('- TBD', '[unused]: evidence/result.md'):
+            with self.subTest(body=body):
+                self.closed(body=BODY + '\n## Architecture Coverage\n\n' + body)
+                self.diagnostics('ACOV-TODO-SCHEMA', 'TODO_001')
+        self.closed(body=BODY + '\n## Architecture Coverage\n\n- [Details](evidence/result.md)')
+        self.assertEqual(TaskStore(self.root).diagnostics.exit_code, 0)
+
+    def test_assessment_evidence_unavailable_missing_and_mixed(self):
+        task = self.task(architecture_coverage=coverage(assessment='DETAIL.md#architecture-coverage'))
+        self.write(task.parent / 'DETAIL.md', '# Detail\n' + ASSESSMENT +
+                   '\n### Evidence\n\n[Child](evidence/child.md)\n')
+        child = self.write(task.parent / 'evidence/child.md', '# Evidence\n')
+        self.assertEqual(TaskStore(self.root).diagnostics.exit_code, 0)
+        original = TaskStore.read
+
+        def read(store, path, *args, **kwargs):
+            if path == child:
+                raise PermissionError(f'{path}: fixture unreadable')
+            return original(store, path, *args, **kwargs)
+
+        with patch.object(TaskStore, 'read', read):
+            diagnostics = TaskStore(self.root).diagnostics
+            self.assertEqual(diagnostics.exit_code, 2, diagnostics.items)
+            self.assertTrue(any('ACOV-UNAVAILABLE' in message and 'child.md' in message
+                                for message in diagnostics.messages('SKIPPED')))
+            other = self.task('TODO_002', architecture_coverage=coverage(assessment='DETAIL.md#architecture-coverage'))
+            self.write(other.parent / 'DETAIL.md', '# Detail\n' + ASSESSMENT +
+                       '\n### Evidence\n\n[Missing](missing.md)\n')
+            diagnostics = TaskStore(self.root).diagnostics
+            self.assertEqual(diagnostics.exit_code, 1, diagnostics.items)
+            self.assertTrue(diagnostics.messages('SKIPPED'))
+            self.assertTrue(any('TODO_002' in message and 'missing target' in message
+                                for message in diagnostics.messages('ERROR')))
+        child.unlink()
+        self.assertEqual(TaskStore(self.root).diagnostics.exit_code, 1)
+
     def test_linked_assessment_and_typed_evidence(self):
         task = self.task(architecture_coverage=coverage(assessment='DETAIL.md#architecture-coverage'))
         self.write(task.parent / 'DETAIL.md', '# Detail\n' + ASSESSMENT + '\n### Evidence\n\n[Result](evidence/result.md)\n')
@@ -112,7 +150,11 @@ class TaskArchitectureTest(unittest.TestCase):
         self.diagnostics('ACOV-TODO-LEGACY', 'TODO_001', 'WARNING')
         self.assertEqual(TaskStore(self.root).diagnostics.exit_code, 0)
         self.task(architecture_coverage=legacy)
-        self.diagnostics('ACOV-TODO-CLOSURE', 'TODO_001')
+        output = self.cli('index', expected=1)
+        self.assertIn('TODO_001: ACOV-TODO-SCHEMA', output)
+        self.assertNotIn('ACOV-TODO-CLOSURE', output)
+        self.task()
+        self.assertEqual(TaskStore(self.root).diagnostics.exit_code, 0)
 
     def test_mechanism_lookup_and_linked_view(self):
         populate(self.root, self.write)

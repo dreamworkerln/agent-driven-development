@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 TEMPLATE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TEMPLATE / 'starter/tools'))
@@ -63,6 +64,40 @@ class CheckDocsTest(unittest.TestCase):
         (self.root / 'docs/adr/ADR-01-new.md').rename(self.root / 'docs/adr/ADR-002-new.md')
         self.write('docs/adr/README.md', '[Old](ADR-001-old.md)\n[New](ADR-002-new.md)')
         self.write('docs/adr/ADR-001-old.md', '# Old\n- Status: Superseded\n- Superseded by: [New](ADR-002-new.md)')
+        self.assertEqual(self.errors(), [])
+
+
+    def test_unavailable_adr_replacement_is_incomplete(self):
+        successor = 'docs/adr/ADR-002-new.md'
+        self.append('docs/adr/README.md', '[Old](ADR-001-old.md)\n[New](ADR-002-new.md)')
+        self.write('docs/adr/ADR-001-old.md',
+                   '# Old\n- Status: Superseded\n- Superseded by: [New](ADR-002-new.md)')
+        self.write(successor, '# New\n- Status: Accepted')
+        self.assertEqual(self.errors(), [])
+        original = Path.read_text
+
+        def read(path, *args, **kwargs):
+            if path == self.root / successor:
+                raise PermissionError('fixture unreadable')
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, 'read_text', read):
+            diagnostics, _ = checker.inspect(self.root)
+            self.assertEqual(diagnostics.exit_code, 2, diagnostics.items)
+            self.assertFalse(diagnostics.messages('ERROR'))
+            self.assertTrue(any(successor in message for message in diagnostics.messages('SKIPPED')))
+        (self.root / successor).unlink()
+        self.assertTrue(any('replacement ADR link' in error for error in self.errors()))
+
+    def test_l2_subsections_require_visible_content(self):
+        populate(self.root, self.write)
+        original = (self.root / CARD).read_text(encoding='utf-8')
+        for body in ('- TBD', '[unused]: #' + 'purpose-and-capabilities'):
+            with self.subTest(body=body):
+                self.write(CARD, original.replace('Lookup of existing entries.', body))
+                self.assertTrue(any('ACOV-L2-SCHEMA' in error and 'empty Purpose' in error
+                                    for error in self.errors()))
+        self.write(CARD, original.replace('Lookup of existing entries.', '- Lookup of existing entries.'))
         self.assertEqual(self.errors(), [])
 
     def test_third_iar_status_token_boundaries(self):

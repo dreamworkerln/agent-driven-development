@@ -78,6 +78,16 @@ def meaningful(value):
                 and not (value.startswith('<') and value.endswith('>')))
 
 
+def has_section_content(md, start, end, *, include_inline=True):
+    """Check for rendered prose, list content or links within section bounds."""
+    excluded = {heading.line for heading in md.headings}
+    excluded.update(number for number, _, _ in md.reference_definitions())
+    lines = md.prose if include_inline else md.visible
+    return any(start < number < end and number not in excluded
+               and meaningful(re.sub(r'^\s*(?:(?:[-+*]|[0-9]+[.)])\s+)+', '', line))
+               for number, line in lines)
+
+
 def cells(line):
     line = line.strip()
     if not line.startswith('|') or not line.endswith('|') or escaped(line, len(line) - 1):
@@ -322,8 +332,7 @@ class ArchitectureCatalog:
             stop = min(end, section_end(md, section))
             if title == 'Architecture references':
                 self.check_refs(path, md, section.line, stop, mid, implementation, verification)
-            elif not any(meaningful(line) and not re.match(r'^#{1,6}\s', line)
-                         for n, line in md.prose if section.line < n < stop):
+            elif not has_section_content(md, section.line, stop):
                 self.emit('ACOV-L2-SCHEMA', path, section.line, f'{mid}: empty {title}')
 
     def check_refs(self, path, md, start, end, mid, implementation, verification):
@@ -729,9 +738,7 @@ class NormativeCoverage:
                         continue
                     sub = sections[0]
                     bounds = (sub.line, section_end(md, sub))
-                    heading_lines = {h.line for h in md.headings}
-                    if not any(bounds[0] < n < bounds[1] and n not in heading_lines and meaningful(line)
-                               for n, line in md.visible):
+                    if not has_section_content(md, *bounds, include_inline=False):
                         self.emit('ACOV-WF-SCHEMA', source, sub.line, f'{wid}: empty {name}')
                     if name == 'Required reading':
                         targets = [self.root / n for n in WF_READING.get(wid, ())]
@@ -753,12 +760,14 @@ class NormativeCoverage:
             required.add(review_index)
         for path in sorted(required):
             self.require_file(path)
-        required.update(self.project_routes(agents))
+        project_documents = self.project_routes(agents)
+        required.update(project_documents)
         self.require_routes(agents, [self.root / n for n in L0_DIRECT], 'ACOV-L0-ROUTE')
         self.check_reachability(agents, required)
         self.check_indexes()
         self.check_workflows()
+        return {path: self.parsed[path] for path in project_documents if path in self.parsed}
 
 
 def inspect_normative_routes(root, parsed, diagnostics, unreadable, catalog):
-    NormativeCoverage(root, parsed, diagnostics, unreadable, catalog).check_all()
+    return NormativeCoverage(root, parsed, diagnostics, unreadable, catalog).check_all()

@@ -154,6 +154,30 @@ class NormativeCoverageTest(unittest.TestCase):
         (self.root / 'project/BUILD.md').unlink()
         self.check(1, 'ACOV-L0-ROUTE', AGENTS)
 
+
+    def test_required_project_document_checks_links_and_fences(self):
+        self.write(AGENTS, self.read(AGENTS) + '| Project build | [Build](project/BUILD.md) |\n')
+        self.write('project/compiler.md', '# Compiler\n')
+        self.write('project/BUILD.md', '# Build\n\n[Compiler](compiler.md)\n')
+        self.check()
+        for content, diagnostic in (('[Compiler](MISSING.md)', 'MISSING.md'),
+                                    ('```text', 'unclosed Markdown fence')):
+            with self.subTest(content=content):
+                self.write('project/BUILD.md', '# Build\n\n' + content + '\n')
+                self.check(1, diagnostic, 'project/BUILD.md')
+
+    def test_workflow_requires_visible_procedure(self):
+        original = self.read(PLAYBOOK)
+        start = original.index('### Procedure', original.index('## WF-21 '))
+        end = original.index('### Checkpoints', start)
+        for body in ('[unused]: DOCUMENTATION.md', '- TBD'):
+            with self.subTest(body=body):
+                self.write(PLAYBOOK, original[:start] + '### Procedure\n\n' + body + '\n\n' + original[end:])
+                self.check(1, 'ACOV-WF-SCHEMA', PLAYBOOK, 'WF-21: empty Procedure')
+        self.write(PLAYBOOK, original[:start] + '### Procedure\n\n[Method][used]\n\n'
+                   '[used]: DOCUMENTATION.md\n\n' + original[end:])
+        self.check()
+
     def test_project_extra_workflow(self):
         original = self.read(PLAYBOOK)
         extra = ('## WF-22 Project build\n\n### Trigger\n\nBuild request.\n\n'
