@@ -216,6 +216,33 @@ class NormativeCoverageTest(unittest.TestCase):
                 self.write(AGENTS, original.replace(entry, PLAYBOOK + fragment))
                 self.check(1, 'ACOV-L0-ROUTE', AGENTS, 'PLAYBOOK.md')
 
+    def test_unreadable_playbook_preserves_route_uncertainty(self):
+        original_read = Path.read_text
+        playbook = self.root / PLAYBOOK
+        original_agents = self.read(AGENTS)
+
+        def read(path, *args, **kwargs):
+            if path == playbook:
+                raise PermissionError('fixture unreadable')
+            return original_read(path, *args, **kwargs)
+
+        with patch.object(Path, 'read_text', read):
+            normal = self.check(2, 'ACOV-UNAVAILABLE', AGENTS, 'workflow selection:', level='SKIPPED')
+            self.assertFalse(normal.messages('ERROR'))
+
+            without_entry = re.sub(r'\[([^\]]+)\]\(docs/development/PLAYBOOK\.md(?:#[^)]+)?\)',
+                                   r'\1', original_agents)
+            self.assertNotEqual(without_entry, original_agents)
+            self.write(AGENTS, without_entry)
+            no_route = self.check(1, 'ACOV-L0-ROUTE', AGENTS, 'workflow selection:')
+            self.assertTrue(any(PLAYBOOK in item for item in no_route.messages('SKIPPED')))
+
+            self.write(AGENTS, original_agents)
+            (self.root / PERFORMANCE).unlink()
+            mixed = self.check(1, 'ACOV-NORM-MISSING', PERFORMANCE)
+            self.assertTrue(any('workflow selection:' in item for item in mixed.messages('SKIPPED')))
+            self.assertFalse(any('workflow selection:' in item for item in mixed.messages('ERROR')))
+
     def test_unrelated_tentative_link_does_not_hide_unreachable_review_index(self):
         self.write('REVIEW_INVENTORY.md', '# Reviews\n')
         self.write('README.md', self.read('README.md') + '\n[Reviews](REVIEW_INVENTORY.md)\n')

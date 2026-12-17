@@ -774,13 +774,16 @@ class NormativeCoverage:
         required.update(project_documents)
         playbook = self.root / PLAYBOOK
         self.require_routes(agents, [self.root / n for n in L0_DIRECT if n != PLAYBOOK], 'ACOV-L0-ROUTE')
-        entries = {(playbook, '')}
         playbook_md = self.load(playbook)
+        allowed_entries = None
         if playbook_md is not None:
-            entries.update((playbook, anchor) for heading, anchor in playbook_md.heading_anchors()
-                           if heading.level == 2 and heading.title == 'Выбор сценария')
+            anchors = {anchor for heading, anchor in playbook_md.heading_anchors()
+                       if heading.level == 2 and heading.title == 'Выбор сценария'}
+            allowed_entries = frozenset((playbook, anchor) for anchor in anchors | {''})
+        # Without readable headings, resolve the link as tentative instead of
+        # rejecting an anchor whose destination cannot be checked.
         self.require_routes(agents, [playbook], 'ACOV-L0-ROUTE',
-                            context='workflow selection: ', allowed_entries=frozenset(entries))
+                            context='workflow selection: ', allowed_entries=allowed_entries)
         self.check_reachability(agents, required)
         self.check_indexes()
         self.check_workflows()

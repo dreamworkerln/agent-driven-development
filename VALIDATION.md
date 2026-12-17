@@ -1404,3 +1404,15 @@ regression checks on the actual corrected candidate before advancing.
 регрессии (Python 3.10.12, 84.279 s). Все три проверки чистого starter
 завершились с кодом 0. Наблюдения, контроли и область вывода в
 [повторном SELF_REVIEW](history/SELF_REVIEW_P7_RECHECK.md).
+
+## F001 — недоступный PLAYBOOK после повторного ИАР
+
+С базового `bfb63e0` новый тест воспроизводит ложный ERROR/1.
+После исправления он проверяет SKIPPED/2 при существующей прямой ссылке,
+ERROR/1 при отсутствии прямой ссылки и приоритет независимой ошибки
+при одновременном SKIPPED. Команда
+`bash history/P7_IAR_RECHECK/fixtures.sh` выполнила 10 контролей, 0
+расхождений, включая нечитаемый PLAYBOOK с фактическим `chmod 000`.
+Адресный модуль `test_normative_coverage` — 24/24 PASS, полная серия
+`python -B -m unittest discover -s tests -v` — 186/186 PASS за 110.861 с.
+Linux, Python 3.10.12. Три проверки чистого starter — exit 0.
