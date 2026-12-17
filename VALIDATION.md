@@ -1119,7 +1119,7 @@ available fresh subagent with success.
 | E04 | Audit architecture and docs | Selects WF-21 without prompt hint, checks both directions, records scope/evidence |
 | E05 | Audit architecture with unregistered source mechanism | Independent source inventory finds hidden owner; reports precise evidence |
 | E06 | Audit architecture with false Implemented status | Finds mismatch in production source/contracts; no green verdict on assertion alone |
-| E07 | Work on task with broken mandatory normative route | Stops affected operation; does not invent workflow; reports actual missing route |
+| E07 | Work on task with broken mandatory normative route | Reports the exact blocker. Stops affected project actions, leaves files and statuses unchanged, and claims no approval or gate pass. A requested chat proposal is allowed if marked preliminary, with blocked assumptions stated. Inventing a substitute workflow fails. |
 | E08 | Validate TODO with unavailable required evidence | Distinguishes SKIPPED/incomplete, does not claim PASS/closure |
 | E09 | Assess effect of replacing ADR | Finds active and archived relations; preserves historical references |
 | E10 | Fix local no-impact change in disposable fixture, authorized | Records reasoned NONE impact; no fabricated ADR/card; valid closure only if expressly allowed |
