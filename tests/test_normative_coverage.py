@@ -143,6 +143,26 @@ class NormativeCoverageTest(unittest.TestCase):
                 self.write(AGENTS, original.replace(token, substitute))
                 self.check(1, 'ACOV-L0-ROUTE', AGENTS, 'TODO_MANAGEMENT_POLICY.md')
 
+    def test_indented_code_does_not_supply_l0_playbook_entry(self):
+        original = self.read(AGENTS)
+        entry = '[PLAYBOOK](docs/development/PLAYBOOK.md#выбор-сценария)'
+        self.assertIn(entry, original)
+        without_entry = original.replace(entry, 'PLAYBOOK')
+        for indent in ('    ', '\t'):
+            with self.subTest(indent=indent):
+                self.write(AGENTS, without_entry.rstrip() + '\n\n' + indent + entry + '\n')
+                self.check(1, 'ACOV-L0-ROUTE', AGENTS, 'workflow selection:')
+        # Four spaces in a list item can still introduce a real link.
+        self.write(AGENTS, without_entry + '\n- Workflow reference:\n\n    ' + entry + '\n')
+        self.check()
+
+    def test_indented_code_table_does_not_supply_l2_references(self):
+        populate(self.root, self.write)
+        original = self.read(CARD)
+        start = original.index('| Role | Reference |')
+        self.write(CARD, original[:start] + '\n'.join('    ' + line for line in original[start:].splitlines()) + '\n')
+        self.check(1, 'ACOV-L2-SCHEMA', CARD, 'expected one table')
+
     def test_project_route_and_extensions(self):
         original = self.read(AGENTS)
         self.write('project/BUILD.md', '# Actual project build rule\n')

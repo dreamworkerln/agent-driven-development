@@ -64,6 +64,48 @@ class IntegrationTest(unittest.TestCase):
     def review(self, rid='REVIEW_001', body=REVIEW_BODY, **updates):
         return self.write(f'reviews/{rid}_AUDIT/REVIEW.md', review_doc(review_meta(rid, **updates), body))
 
+    def test_indented_code_does_not_hide_real_markdown_links(self):
+        md = Markdown('# Example\n'
+                      '    <!-- [literal](missing.md)\n'
+                      '\t[literal](missing.md)\n'
+                      '\n[visible][ref]\n'
+                      '\n[ref]: real.md\n'
+                      '\nParagraph start\n    [continuation](continued.md)\n'
+                      '\n- Item\n\n    [list continuation](listed.md)\n'
+                      '\n      [list code](missing.md)\n'
+                      '\n>     [quote code](missing.md)\n>\n> [quote prose](quoted.md)\n')
+        self.assertEqual([raw for _, raw in md.link_uses()],
+                         ['real.md', 'continued.md', 'listed.md', 'quoted.md'])
+
+    def test_incomplete_assessment_does_not_hide_independent_error(self):
+        first = dict(design='ACCEPTED', execution='IMPLEMENTED', verification='PASS',
+                     validation_gates=[gate()])
+        assessment = {
+            'impact': 'NONE', 'result': 'NOT_RUN', 'mechanisms': [],
+            'assessment': '#architecture.coverage',
+        }
+        self.task(**first)
+        self.task('TODO_002', architecture_coverage=assessment)
+        evidence = 'todos/TODO_001_CACHE/evidence/result.md'
+        self.write(evidence, '# Existing test result\n')
+        for tool in ('tasks', 'reviews'):
+            output = self.cli(tool, 'check', code=2)
+            self.assertIn('SKIPPED: ACOV-UNAVAILABLE: TODO_002', output)
+        self.write(evidence, '# Existing test result\n' + locator_section({'unexpected': True}))
+        for tool in ('tasks', 'reviews'):
+            with self.subTest(tool=tool):
+                output = self.cli(tool, 'check', code=1)
+                self.assertIn('SKIPPED: ACOV-UNAVAILABLE: TODO_002', output)
+                self.assertIn('ERROR: TODO_001: unknown fields: unexpected', output)
+
+        self.task(depends_on=['TODO_002'], **first)
+        self.task('TODO_002', depends_on=['TODO_001'], architecture_coverage=assessment)
+        for tool in ('tasks', 'reviews'):
+            output = self.cli(tool, 'check', code=1)
+            self.assertIn('SKIPPED: ACOV-UNAVAILABLE: TODO_002', output)
+            self.assertIn('ERROR: depends_on: cycle: TODO_001 -> TODO_002 -> TODO_001', output)
+            self.assertIn('ERROR: TODO_001: unknown fields: unexpected', output)
+
     def test_escaped_links_and_inventory(self):
         self.cli('tasks', 'new', r'\[literal](missing.md) | Кэш', '--slug', 'CACHE', '--description', 'Actual problem')
         self.cli('tasks', 'index')

@@ -475,7 +475,7 @@ examples remain opaque. Link and definition destinations/titles protect comment 
 Reference definitions and uses apply the same label parsing and key normalization.
 Code and comments must not synthesize new status values or links when hidden.
 Use angle brackets for spaces or nested
-parentheses in paths. Ignore fenced/inline code examples; percent-decode
+parentheses in paths. Ignore fenced, indented block and inline code examples; percent-decode
 paths, relative link resolver; headings ATX lowercased, punctuation
 stripped, whitespace→hyphen, duplicate suffix -1,-2, document supported
 subset, don't promise GitHub-specific full renderer/HTML parsing.

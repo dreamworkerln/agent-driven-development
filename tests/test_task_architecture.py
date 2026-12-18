@@ -135,6 +135,24 @@ class TaskArchitectureTest(unittest.TestCase):
         child.unlink()
         self.assertEqual(TaskStore(self.root).diagnostics.exit_code, 1)
 
+    def test_unavailable_gate_child_does_not_cascade_to_error(self):
+        task = self.closed()
+        self.write(task.parent / 'evidence/result.md', '# Result\n\n## Evidence\n\n[Child](child.md)\n')
+        child = self.write(task.parent / 'evidence/child.md', '# Child\n\nActual scoped evidence.\n')
+        self.assertEqual(TaskStore(self.root).diagnostics.exit_code, 0)
+        original = TaskStore.read
+
+        def read(store, path, *args, **kwargs):
+            if path == child:
+                raise PermissionError(f'{path}: fixture unreadable')
+            return original(store, path, *args, **kwargs)
+
+        with patch.object(TaskStore, 'read', read):
+            diagnostics = TaskStore(self.root).diagnostics
+            self.assertEqual(diagnostics.exit_code, 2, diagnostics.items)
+            self.assertFalse(diagnostics.messages('ERROR'))
+            self.assertTrue(any('child.md' in message for message in diagnostics.messages('SKIPPED')))
+
     def test_linked_assessment_and_typed_evidence(self):
         task = self.task(architecture_coverage=coverage(assessment='DETAIL.md#architecture-coverage'))
         self.write(task.parent / 'DETAIL.md', '# Detail\n' + ASSESSMENT + '\n### Evidence\n\n[Result](evidence/result.md)\n')
