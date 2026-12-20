@@ -23,11 +23,15 @@
    когда локальная конфигурация для указанного storage отсутствует.
    ROADMAP задаёт стратегию; READY не разрешает работу. Перед новой задачей
    Task Deduplication Gate по active/archive TODO, findings, source/contracts.
-3. Открыть [SYSTEM_MAP](docs/architecture/SYSTEM_MAP.md), relevant cards,
+3. Для архитектурных запросов открыть [SYSTEM_MAP](docs/architecture/SYSTEM_MAP.md), relevant cards,
    specs/contracts, requirements/ADR и исходники/тесты. При необходимости
    [ARCHITECTURE](docs/ARCHITECTURE.md) и [docs index](docs/README.md).
    Не загружать несвязанный контекст; читать все применимые ограничения.
-4. Для проекта нового механизма или изменения архитектуры открыть
+4. До добавления компонента или функциональности, меняющей архитектуру,
+   применить [Architecture change request](docs/development/WORKFLOW.md#architecture-change-request).
+   Сначала оформить и согласовать дизайн, затем получить разрешение
+   на реализацию. Для локальной правки в действующем контракте этот
+   маршрут не требуется. Для архитектурного предложения открыть
    [WF-04](docs/development/PLAYBOOK.md#wf-04-design-system), в том числе
    если запрошен только проект решения в чате. Поиск существующего механизма
    выполнить по [WF-03](docs/development/PLAYBOOK.md#wf-03-architecture-discovery)
