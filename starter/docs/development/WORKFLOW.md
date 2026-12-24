@@ -85,6 +85,13 @@ protocol/codec, resource owner, API и аналогичные архитекту
 ## Consistency Gate and task deduplication
 
 Перед новой задачей — [Task Deduplication Gate](TODO_MANAGEMENT_POLICY.md#records-and-identity).
+
+При ограниченных ресурсах проверьте каждую цель на состоянии после
+предлагаемого действия. Сложите текущую и новую нагрузку, учтите доступные
+в этот момент мощности и зависимости. Если план нарушает условие, проверьте
+другой вариант в рамках полномочий или укажите препятствие. Достаточно
+проверки по ходу работы без отдельного отчёта.
+
 Перед существенной реализацией проверить согласованность requirements,
 ADR/spec/contracts, scope, AC, plan, dependencies, affected source/tests,
 reuse и разрешений. При противоречии записать обе стороны и согласовать
@@ -151,14 +158,14 @@ static/complexity, performance/hardware/independent review, если требу�
 ограничения; синхронизацию требований/spec/cards/ADR/tests; hard dependencies;
 сохранение/публикацию и разрешения согласно проекту. Не требовать фиктивных
 неприменимых gates. Не ослаблять AC или настройки проверок ради PASS.
-Обязательная оценка Architecture Coverage для scope TODO: определить затронутые
-механизмы, проверить L1–L4 и применимые нормативы в обоих направлениях,
-явно записать результат в TODO; отсутствие влияния обосновать. Обновлять только
-необходимые документы. Неподтверждённое обязательное покрытие блокирует closure
-независимо от CI. Отдельная ревизия — [WF-21](PLAYBOOK.md#wf-21-architecture-and-documentation-audit)
-по scope/риску и полномочиям; она не требуется как отдельный REVIEW для каждого
-локального изменения. Заполнить architecture_coverage и связанные ADR согласно
-[TODO policy](TODO_MANAGEMENT_POLICY.md#architecture-coverage-and-adr-traceability).
+Заполните architecture_coverage и связанные ADR по [правилам TODO](TODO_MANAGEMENT_POLICY.md#architecture-coverage-and-adr-traceability).
+Для затронутых механизмов сверьте применимые уровни L1–L4 и нормативы
+в обоих направлениях. Для операции по действующим правилам без влияния
+на механизмы достаточно краткого обоснования NONE. Обновляйте только
+затронутые документы. Неподтверждённое обязательное покрытие блокирует
+закрытие независимо от CI. Отдельную [ревизию WF-21](PLAYBOOK.md#wf-21-architecture-and-documentation-audit)
+проводите с учётом объёма, риска и полномочий. Отдельный REVIEW для каждого
+локального изменения не требуется.
 Результат PASS требует фактической оценки, а не одного exit 0 checker.
 CLOSED только после явного Task Closure Gate по TODO policy; checker,
 успешная сборка или GREEN review сами по себе не закрывают задачу.

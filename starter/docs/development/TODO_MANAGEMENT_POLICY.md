@@ -101,7 +101,12 @@ No stored readiness, archive flag, percentage, AC/plan duplication.
 - `assessment`: локальная ссылка с anchor на heading `Architecture Coverage`
   в TODO или связанном Markdown detail, например `#architecture-coverage`.
   Обязательна для результата кроме NOT_RUN и для ACCEPTED задач в
-  IN_PROGRESS/PARTIAL/IMPLEMENTED/CLOSED. Раздел непустой: точный target
+  IN_PROGRESS/PARTIAL/IMPLEMENTED/CLOSED. Для операции по действующим правилам
+  с impact NONE без затронутых механизмов достаточно одной строки в этом разделе:
+  укажите границы операции и почему она не меняет систему, со ссылкой на
+  проверенный результат или точную ревизию. Перечислять L1–L4 не требуется.
+  Например: «По сводке № 42 передана смена в рамках действующего контракта,
+  изменилось только состояние дежурства». Для остальных работ укажите точный target
   (full SHA/восстановимый dirty identity), scope, затронутые механизмы,
   L1–L4 applicability, фактическое влияние, актуализированные документы
   или обоснование NONE, результат, evidence/limits. Compact evidence links
