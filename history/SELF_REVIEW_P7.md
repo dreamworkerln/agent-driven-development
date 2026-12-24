@@ -28,7 +28,7 @@ verdict **RED**. This is not an independent IAR or a product acceptance.
   requirements with implementation and implementation with requirements.
   Not an exhaustive P0–P6 re-audit or all possible Markdown rendering cases.
 - Previous P7.6.1 actual result: 173/173 full regression, 103/103 focused,
-  ten commands exit 0. See [VALIDATION](../VALIDATION.md#p761--completed-local-technical-validation-2026-12-16).
+  ten commands exit 0. See [VALIDATION](VALIDATION.md#p761--completed-local-technical-validation-2026-12-16).
   This review does not change those results. No checker, unittest, CI,
   experimental fixture execution, agent trial or IQScope operation in this pass.
   Findings below are **source-inspection results**, with precise reproduction

@@ -564,6 +564,7 @@ loss of external package with preserved record, reciprocal finding links,
 and safe handling of malformed archive paths. These are future verification
 scenarios, not implemented importer or test results.
 
+<a id="11-p7-architecture-coverage-проект-технического-контракта"></a>
 ## 11. P7 Architecture Coverage — проект технического контракта
 
 Дата: 2026-12-16. Baseline: `c3e741a355cb324e534dc635f3866c140a3faeea`

@@ -150,7 +150,7 @@
 | --- | --- | --- | --- | --- |
 | LOW | VERIFIED | CONTRACT_INCONSISTENCY | UNKNOWN | Нет |
 
-**Location** — [AGENTS.md:27](../AGENTS.md#L27), [README.md:15](../README.md#L15), [PROGRESS.md:26](../PROGRESS.md#L26), [VALIDATION.md:282](../VALIDATION.md#L282).
+**Location** — [AGENTS.md:27](../AGENTS.md#L27), [README.md:15](../README.md#L15), [PROGRESS.md:26](../PROGRESS.md#L26), [VALIDATION.md:282](VALIDATION.md#L282).
 
 **Governing Contract** — собственный AGENTS считает README актуальным маршрутом, PROGRESS — checkpoint, а старые design assertions хранит как историю. Starter требует единый нормативный источник и progressive disclosure. [AGENTS](../AGENTS.md), [Documentation](../starter/docs/development/DOCUMENTATION.md).
 
