@@ -1100,8 +1100,9 @@ new schema/valid empty starter, test both fresh and migrated projects, preserve
 old fixture snapshots for explicit migration trials. No automatic dual-mode
 permanent acceptance of old format; new contract applies after migration.
 
-IQScope: get exact published baseline through GDI, preserve work/branch and
-read-only before mutation; inventory actual L1/2/3, source/test paths,
+Before migration, identify the exact published baseline using the project's
+approved workflow. Inspect the checkout read-only first. Preserve the branch
+and local work. Inventory actual L1/2/3, source/test paths,
 active/archive TODO, ADRs, reviews/evidence and project-specific policies;
 compare upstream vs downstream before updating. Confirm ID allocations,
 map conversion, old statuses/scope, typed links, normative routes, actual
@@ -1111,14 +1112,16 @@ baseline SHA, file mapping, semantic diffs, migration of legacy CLOSED only
 from baseline, unresolved ambiguities/permissions. Preserve all old AC, gate
 results, historical identities, evidence/journal locators and user changes;
 no product edits or CI without separate authority. Independent review of
-migration delta, no automatic closure. For IQScope local README change and
-other-agent changes, inspect actual checkout/base and reconcile explicitly
-before publication; do not overwrite or assume prior changes survived.
-Universal defects back to upstream As Needed, transfer verified fix.
+migration delta, no automatic closure. Reconcile local and concurrent changes
+against the actual checkout and base before publication. Verify that all user
+changes survived. Report universal defects upstream As Needed and transfer
+the verified fix.
 
 ### 11.8. Implementation slices and affected files
 
-Technical baseline Accepted; staged implementation starts with P7.1 per owner continuation. No CI, independent agent trials or IQScope product work authorized by this decision.
+Technical baseline Accepted. Implementation requires owner authorization.
+Approval of the design alone grants no permission for CI, independent agent
+trials or product work.
 Each slice has explicit acceptance controls and reproducible local tests,
 commit/GDI checkpoint under repo rules; no new branch/CI.
 
@@ -1130,7 +1133,7 @@ commit/GDI checkpoint under repo rules; no new branch/CI.
 | P7.4 | Review profile, WF-21 report, review_model/reviews/templates/REVIEW, REVIEWER/policy | profile fixtures, partial/green negatives, old reviews/imports/triage |
 | P7.5 | Integrate normative routes, TOOLING, MIGRATION, VALIDATION, all new/old regressions, SELF_REVIEW | exact candidate, all mandatory technical checks, no unapproved changes |
 | P7.6 | Prepare and run approved isolated E scenarios, standard-agent coordinator, independent upstream IAR | evidence per ACOV, resolve blockers and repeat on affected revision |
-| P7.7 | Authorized IQScope migration and independent full WF-21, real task separately selected | migration preservation, practical workflow, independent pilot acceptance, owner decision |
+| P7.7 | Authorized migration into an existing project and independent full WF-21, real task separately selected | migration preservation, practical workflow, independent pilot acceptance, owner decision |
 
 Detailed file list (not all must receive edits if already satisfies):
 
@@ -1149,11 +1152,9 @@ Detailed file list (not all must receive edits if already satisfies):
   test_integration.py for fixture migrations and existing regressions, not
   blanket assertion rewrites. Additional test helpers only if justified.
 - TECHNICAL_CONTRACTS.md (this draft), VALIDATION.md (P7 cases and evidence),
-  MIGRATION.md (procedure), README/AGENTS/PROGRESS (current routes/status),
-  IQSCOPE_P7_REPORT.md only actual pilot state/results. No diagram updates now.
+  MIGRATION.md (procedure), README/AGENTS/PROGRESS (current routes/status). No diagram updates now.
 
-Execution-order checkpoint 2026-12-16: owner authorized saving P7.1–P7.5
-candidates before running their final checks. This defers gates, not waives them.
+Saving an intermediate candidate before final checks does not waive any gate.
 After explicit permission validate the exact integrated candidate against all
 slice requirements and the existing P0–P6 suite before starting behavioral
 trials or independent acceptance. No checker/tests/CI/agent runs until permitted.
@@ -1165,8 +1166,8 @@ report contract is ready. P7.5 integration review also checks cross-slice
 coherence. When intermediate commit intentionally not full acceptance, label
 actual limits; don't call it usable upstream candidate. Technical acceptance
 before pilot, pilot acceptance separate. User authorization required for
-implementation, external experiments, independent audit/CI and actual IQScope
-product task. See proposed P7 validation extension in [VALIDATION](VALIDATION.md#p7-architecture-coverage-проект-программы-испытаний).
+implementation, external experiments, independent audit/CI and the actual
+product task in the target project. See proposed P7 validation extension in [VALIDATION](VALIDATION.md#p7-architecture-coverage-проект-программы-испытаний).
 
 ### 11.9. Decision and open implementation questions
 
@@ -1180,6 +1181,6 @@ ARCHITECTURE_REVIEW; project additions в AGENTS. Это не новая арх�
 появятся только после разрешения. Если при реализации выявится противоречие
 с принятым design, остановить затронутую операцию, показать конфликт и
 согласовать решение, а не silently менять нормы. Agent trial capacity/isolation,
-целевую продуктовую задачу IQScope и доступность независимого reviewer
+продуктовую задачу целевого проекта и доступность независимого reviewer
 подтвердить отдельно. Не назначать себе разрешение на CI или publication
 другого проекта. Диаграммы — после проектирования, не часть этого gate.
