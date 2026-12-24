@@ -9,6 +9,7 @@ ROADMAP — стратегические цели, TODO — работа, invent
 
 ## Records and identity
 
+Когда заводить и обновлять карточку, определяет [WORKFLOW](WORKFLOW.md#когда-нужна-карточка).
 Одна задача — один каталог todos/TODO_NNN_NAME/TODO.md, архив —
 todos/archive/TODO_NNN_NAME/TODO.md. NAME — стабильный ASCII slug A–Z, 0–9,
 underscore, без крайних underscore, до 80 символов. ID — TODO_001, TODO_999,

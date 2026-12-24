@@ -14,7 +14,8 @@
    или согласования, не заменять процедуру придуманной. По запросу можно
    описать блокер и предложить несогласованный вариант в чате по правилам
    [WORKFLOW](docs/development/WORKFLOW.md).
-2. Для инженерной задачи открыть [TODO_INVENTORY](TODO_INVENTORY.md)
+2. Сначала определите, [нужна ли карточка](docs/development/WORKFLOW.md#когда-нужна-карточка).
+   Для работы по TODO открыть [TODO_INVENTORY](TODO_INVENTORY.md)
    и соответствующий TODO.md, при необходимости [TODO policy](docs/development/TODO_MANAGEMENT_POLICY.md).
    Если запрос — проверить приложенное evidence, открыть read-only часть
    [WF-08](docs/development/PLAYBOOK.md#wf-08-validate-and-close) и
@@ -48,7 +49,7 @@
    Внешний импорт и triage отдельные действия.
 6. Работать малыми проверяемыми шагами по [WORKFLOW](docs/development/WORKFLOW.md).
    При изменении поведения обновить затронутые нормативные документы,
-   карту, tests, TODO/evidence, inventory и PROGRESS; общий DoD — WORKFLOW.
+   карту и tests. Записи о ходе работы вести по [WORKFLOW](docs/development/WORKFLOW.md#когда-нужна-карточка); общий DoD — WORKFLOW.
    До закрытия инженерного TODO явно проверить Architecture Coverage в обоих
    направлениях для scope задачи (в том числе обосновать отсутствие влияния).
    Для ревизии архитектуры и документации применять
