@@ -116,3 +116,9 @@ prompt, интерфейс CLI/checker и практическую провер�
 [chatter-045]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/todos/TODO_045_ARCHITECTURE_CAPABILITY_MAP_AND_REUSE_GATE.md
 [chatter-046]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/todos/TODO_046_COMPRESS_REPEATED_FAULT_LOGS.md
 [chatter-047]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/todos/TODO_047_SELECTIVE_ACK.md
+
+## Исходное поручение по Review Management
+
+Из [проекта решений D28–D37](../REVIEW_MANAGEMENT_DESIGN.md) на момент обсуждения.
+
+Реализация после согласования обеих подсистем; пилотные проекты не изменять.
