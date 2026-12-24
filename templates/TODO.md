@@ -43,6 +43,11 @@ fields and validation_gates must follow TODO_MANAGEMENT_POLICY. -->
 
 <Actual completed/remaining work and dated significant checkpoints.>
 
+## Решение владельца
+
+<Дата, кто согласовал, версия или объём, разрешённые действия и ограничения.
+Сохраните предыдущие решения. Последним укажите, что именно изменилось.>
+
 ## Architecture Coverage
 
 <For an operational task with NONE and no affected mechanisms, one line suffices:

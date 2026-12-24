@@ -12,6 +12,9 @@
 
 No active tasks recorded. [TODO inventory](TODO_INVENTORY.md).
 
+<!-- Если решение есть, подставьте фактический путь и оставьте только ссылку:
+[TODO_042 — решение владельца](todos/TODO_042_NAME/TODO.md#решение-владельца) -->
+
 ## Next Action
 
 Agree project-specific scope and workflow.
