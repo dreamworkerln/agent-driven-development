@@ -18,32 +18,18 @@ ADR — причины архитектурного выбора, SYSTEM_MAP/car
 код/тесты/evidence — фактическую реализацию и проверку. TODO описывает работу по
 изменению системы, а не заменяет её постоянную спецификацию.
 
-### Опыт LoRa Chatter
+### Как избежать расхождения статусов
 
-Изучены документы ветки `dev_chat_binary` в `dreamworkerln/lora-sack-protocol`:
-[TODO policy][chatter-policy], [inventory][chatter-inventory],
-[PROGRESS][chatter-progress], [каталог todos][chatter-todos], задачи
-[038][chatter-038], [045][chatter-045], [046][chatter-046], [047][chatter-047].
-Полезны стабильные ID, явные scope/non-goals, implementation/validation gates,
-exact revisions, тематические details/evidence, отдельный компактный PROGRESS.
+Сохраняйте постоянные ID, границы задачи и явные исключения. Отдельно
+фиксируйте реализацию и проверку с указанием точных ревизий. Подробные
+материалы и результаты проверок храните в details/evidence, историю изменений
+отделяйте от текущей карточки. Если статус вручную повторяется в карточке,
+реестре и плане, закрытая задача может остаться в очереди на выполнение.
+Формируйте компактный реестр по карточкам и ведите краткую сводку в PROGRESS.
 
-Наблюдения по выборке на 2026-12-12 (не аудит всех задач/firmware):
-
-- 46 нумерованных задач, последний TODO_047; TODO_018 ранее использован и
-  не переиспользуется (согласно inventory). Сохранять такие исторические ID.
-- PROGRESS — 96 строк, policy — 739, inventory — 1279; короткие TODO_046/047
-  — 40/107, TODO_045 — 290, TODO_038 — 656 строк. Inventory снова стал
-  монолитом: старые планы, review, эксперименты и статусы смешаны с реестром.
-- TODO_038 закрыт в ограниченном scope 2026-12-07; начало inventory это отражает,
-  но старый `Current next-action order` требует его выполнения, PROGRESS от
-  2026-11-24 отстаёт. TODO registry заканчивается на 045, хотя 046/047 уже есть.
-  Это конкретные примеры риска дублирования статусов и устаревших указаний.
-- TODO_038_DETAILS полезен для больших задач, но не устраняет накопление истории
-  в основном файле, если текущая карточка не отделена от dated checkpoints.
-
-Вывод: перенять принципы, не копировать существующие файлы как готовую политику.
-IQScope и Chatter пока не мигрировать; переносить Chatter только по отдельному
-заданию после пилота IQScope, сохранив TODO-ID и исходные evidence.
+При миграции по отдельному заданию сохраняйте исходные TODO-ID, включая
+ранее использованные номера, и свидетельства проверок. Переносите принципы,
+адаптируя их к правилам целевого проекта.
 
 ### Сравнение внешних подходов
 
@@ -126,7 +112,7 @@ project/
 ```
 
 Никаких обязательных пустых директорий или фиктивных записей. Политика в
-`docs/development/` вместо корня Chatter; PROJECT_ROOT определяется явным
+`docs/development/`; PROJECT_ROOT определяется явным
 корнем проекта, не каталогом policy. Учитывать самостоятельные подпроекты.
 `docs/plans/` и `docs/progress/` из 0.1 пересмотреть: детальные планы задач,
 история и checkpoints живут вместе с TODO/evidence; не создавать параллельный
@@ -368,7 +354,7 @@ execution, verification, priority (по политике проекта), hard d
 }
 ```
 
-Не утверждает номер задачи IQScope. Не хранить вычисляемый scheduling вручную
+Номер в примере не резервирует ID. Не хранить вычисляемый scheduling вручную
 как второй источник истины.
 
 ### Согласование №2 — базовая схема metadata (D11, D12, D14, D15, D18, D20, D21, D25, D26)
@@ -814,30 +800,18 @@ CLI, безопасность записи и проверка ссылок со
 Три самостоятельные взаимосвязанные подсистемы методологии: Architecture
 Management (нормативная архитектура), TODO Management (инженерные задачи),
 Review & Audit Management (независимая оценка реализации и evidence).
-Сначала завершить согласование TODO Management, затем отдельно детализировать
-REVIEW Management блоком решений начиная с D28. Принято именно включение
-подсистемы и порядок дальнейших согласований, не все предложенные ниже
-форматы, статусы и CLI-контракты. Реализация пока не начата.
+Решения D11–D27 относятся к задачам. Форматы, статусы и CLI для ревью
+согласовывались отдельно, начиная с D28.
 
-Владелец предложил включить существующий механизм Chatter: отдельные reports
-в reviews/ с evidence, независимый REVIEW-ID, reviewer operating contract,
+В исходном предложении предусмотрены отдельные отчёты в reviews/ с evidence,
+независимый REVIEW-ID, reviewer operating contract,
 review management policy, инженерный аудит реализации (ИАР / implementation
-engineering audit) и команду «разбери ревью на TODO». Это дополнительное
+engineering audit) и команда «разбери ревью на TODO». Это дополнительное
 направление, не автоматически утверждённые новые нормы D11–D27.
 
-Изученные документы Chatter зафиксированы на ref
-470cde09b61bd2ac9428d0492bf3842434e8917a:
-- [REVIEWER.md](https://github.com/dreamworkerln/lora-sack-protocol/blob/470cde09b61bd2ac9428d0492bf3842434e8917a/chatter/REVIEWER.md)
-- [REVIEW_MANAGEMENT_POLICY.md](https://github.com/dreamworkerln/lora-sack-protocol/blob/470cde09b61bd2ac9428d0492bf3842434e8917a/chatter/REVIEW_MANAGEMENT_POLICY.md)
-- [REVIEW_INVENTORY.md](https://github.com/dreamworkerln/lora-sack-protocol/blob/470cde09b61bd2ac9428d0492bf3842434e8917a/chatter/REVIEW_INVENTORY.md)
-- [reviews/](https://github.com/dreamworkerln/lora-sack-protocol/tree/470cde09b61bd2ac9428d0492bf3842434e8917a/chatter/reviews)
-
-Наблюдение: реестр содержит REVIEW_001–013, включая независимые и self-review,
-snapshot/диапазонные ИАР, импорт и повторные проверки. Существуют отдельно
-reviews/evidence и ссылки на TODO. Есть пример различия между номером
-внешнего импортированного отчёта и локальным ID, а также dirty patch identity,
-scoped verdict и незакрытые hardware gates. Проверены политики, реестр и
-листинг каталога; это не аудит всех отчётов, исходников или hardware evidence.
+При импорте различайте номер внешнего отчёта и локальный REVIEW-ID.
+Фиксируйте проверенную ревизию и локальные изменения, область применимости
+вердикта и открытые условия приёмки, включая аппаратные проверки.
 
 Включение самостоятельной подсистемы Review & Audit Management принято.
 Дальнейшие согласования ведутся в [REVIEW_MANAGEMENT_DESIGN.md](REVIEW_MANAGEMENT_DESIGN.md):
@@ -849,7 +823,7 @@ R1 / D28 принят 2026-12-13. Ниже сохранён историческ
 каждый новый review pass получает новый ID; findings имеют локальные F001 и
 полную ссылку REVIEW-ID/Fxxx. Точная схема JSON metadata, поля, инструмент
 генерации и проверки, ID reservations и хранение triage — отдельное согласование.
-Не копировать специфичные для Chatter RF/GDI/CI правила как универсальные.
+Не копировать проектные RF/GDI/CI правила как универсальные.
 
 ИАР — широкая независимая оценка реализации относительно задач и контрактов,
 регрессий, состояний, ошибок/частичных отказов/восстановления, concurrency,
@@ -865,7 +839,7 @@ runs или создание TODO без соответствующего зад
 Отдельно фиксировать exact target (при dirty — patch/snapshot), base или
 N/A/UNKNOWN, scope, coverage/exclusions, авторство independent/self/imported,
 severity, location, failure scenario, impact, confidence, evidence и acceptance
-criteria findings. Предлагаемые отдельные оси из Chatter: review status
+criteria findings. Предлагаемые отдельные оси: review status
 IN_PROGRESS/COMPLETE/BLOCKED/CANCELLED; scoped verdict
 NOT_ISSUED/GREEN/RED/INCONCLUSIVE. COMPLETE + RED допустимо; GREEN в software
 scope не закрывает hardware/release gates. Исторический verdict не изменяется
@@ -882,12 +856,6 @@ acceptance или новым review pass. Исходные evidence/выводы
 TODO evidence и review evidence могут ссылаться друг на друга; один артефакт
 хранится один раз. Независимый review gate для задач — по политике и scope
 проекта, не обязательный для каждого локального изменения.
-
-Открыто: определить собственные решения Review Management начиная с D28,
-форму metadata/inventory/triage, границы policy и универсального reviewer
-prompt, интерфейс CLI/checker и практическую проверку. Не начинать реализацию
-или миграцию Chatter без согласования. По принятому порядку TODO Management концептуально согласован (№1–9);
-следующий шаг — детализировать Review Management.
 
 - Acceptance Criteria конкретной задачи: проверяемые свойства, scope и
   ожидаемые результаты (например CacheLease: pinned не evict, invalidation
@@ -1037,8 +1005,8 @@ check_docs.py, tasks.py, migration, validation, tests.
 1. Открыть README, этот документ, D1–D10 (starter documentation/workflow),
    MIGRATION, VALIDATION, REFERENCES и текущие starter/tools/templates/tests.
 2. Согласования TODO Management №1–9 (D11–D27) и Review Management R1–R10
-   (D28–D37, включая уточнение R10.1) завершены 2026-12-13. Следующий шаг:
-   интеграционный анализ D1–D37 перед реализацией обеих подсистем.
+   (D28–D37, включая уточнение R10.1) завершены 2026-12-13. Согласование
+   подсистем перед реализацией описано в [интеграционном анализе](INTEGRATION_ANALYSIS.md).
 3. После согласования обеих подсистем реализовать D11–D27 в переносимом starter: TODO policy, template, inventory,
    ADR/requirements links, DoD, task details/evidence, обновить AGENTS, ROADMAP,
    PROGRESS, документационные индексы и workflow; убрать дублирующие планы/логи
@@ -1050,24 +1018,13 @@ check_docs.py, tasks.py, migration, validation, tests.
    Проверить реальные правила проекта, без фиктивных PASS. Read-only checker,
    CLI tests, локальные ссылки и переходы по навигации. Не вводить mandatory CI.
 5. Проверить переносимость шаблона в чистом starter, commit/publish по workflow
-   самостоятельного репозитория методологии. Только затем начать миграцию IQScope, не теряя ни одного ранее
+   самостоятельного репозитория методологии. Только затем по отдельному заданию начать
+   миграцию целевого проекта, не теряя ни одного ранее
    утверждённого решения, TODO/ADR ID, unique evidence или ограничения.
 6. В пилоте сравнить объём контекста и навигацию на нескольких задачах,
    проверить Task Deduplication и Architecture Reuse, точность статусов и
    восстанавливаемость работы без чата. Доработать шаблон по результатам;
-   эффективность пока не подтверждена. Перенос в отдельный репозиторий уже
-   выполнен по решению владельца от 2026-12-12; адаптация Chatter — отдельное
-   действие после пилота.
+   эффективность оценивать по фактическим результатам.
 
-Все несвязанные продуктовые работы приостановлены до завершения шаблона и
-его проверки. Специфический порядок IQScope сохраняется в ROADMAP/PROGRESS
-хост-проекта, не в универсальной политике.
-
-[chatter-policy]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/TODO_MANAGEMENT_POLICY.md
-[chatter-inventory]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/TODO_INVENTORY.md
-[chatter-progress]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/PROGRESS.md
-[chatter-todos]: https://github.com/dreamworkerln/lora-sack-protocol/tree/dev_chat_binary/chatter/todos
-[chatter-038]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/todos/TODO_038_BLE_STACK_AUDIT_AND_INGRESS_SAFETY.md
-[chatter-045]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/todos/TODO_045_ARCHITECTURE_CAPABILITY_MAP_AND_REUSE_GATE.md
-[chatter-046]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/todos/TODO_046_COMPRESS_REPEATED_FAULT_LOGS.md
-[chatter-047]: https://github.com/dreamworkerln/lora-sack-protocol/blob/dev_chat_binary/chatter/todos/TODO_047_SELECTIVE_ACK.md
+Порядок внедрения и приоритеты продуктовых работ фиксировать в ROADMAP
+и PROGRESS целевого проекта.
